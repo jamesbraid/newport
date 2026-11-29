@@ -6,9 +6,9 @@ This page is the board-level account: what it is, where it sits, how the PROM an
 chip pages: [REX1](../../devices/rex1/README.md), [VC1](../../devices/vc1/README.md),
 [Bt479 and LUT1](../../devices/bt479/README.md).
 
-Grades follow [AGENTS.md](../../AGENTS.md). This is the **Indigo** (IP20 R4000 board; the PROM listing is also the base for the
-IP12 R3000 board, which was not read here). The Entry board of the R3000 Indigo is the same board family; the facts below are
-read from IP20 objects and PROMs and apply to the IP12 only where its PROM or kernel was read (it was not): **inferred** for IP12.
+Grades follow [AGENTS.md](../../AGENTS.md). This is the **Indigo** (IP20 R4000 board). The Entry board of the R3000 Indigo is the same board family; the facts below are
+read from IP20 objects and PROMs and apply to the IP12 only where its PROM or kernel was read: **inferred** for IP12, except
+what [the R3000 Indigo section](#the-r3000-indigo-ip12-what-its-prom-and-kernel-add) reads from its own objects.
 The Crimson also took an LG1; NetBSD says its register offsets differ significantly, so nothing here applies to it.
 
 ## Chips on the board
@@ -249,6 +249,16 @@ Identity (CONFIRMED). `eoe1.sw` 070ab3b3..., `eoe1.idb` b2db306f..., `x_eoe.sw` 
 
 **UNVERIFIED**
 - The 6.5 objects (no 6.5 `lg1mc.so` or `Xsgi` copy was available to re-extract); the `lg1.so` hash; the lowering of the board name in `ddxGetBoardName`; the effect of the commands (all "effect inferred" entries stay so); the FIFO-count readings of bits 12:8 and 28:24 beyond what the polls show.
+
+## The R3000 Indigo (IP12): what its PROM and kernel add
+
+Read on 2026-11-28 from the IRIX 5.3 IP12 `lg1.a` (`light.o`, `light_init.o`, `light_dma.o`; sha256 `49cdfc81...94d2`, extracted from `dist/eoe1.sw` sha256 `070ab3b3...5780`) and the 4.0.1 Rev C PROM for the Indigo (070-8088-xxx, sha256 `00b95651...54c01`). The chips repository's `platforms/ip12/README.md` holds the board, the PIC1 and the PROM order; this section keeps what concerns the LG1 itself. Every routine named was read from first to last instruction. Nothing was measured on a board.
+
+- **Same probe, same constants [binary, established].** IP12 `lightProbe` (`light_init.o` `0x0`) is the IP20 routine: a bus flush, a poll of `CONFIGMODE` (`+0x47f8`) bit 0 for at most 300000 passes of a 1 microsecond delay (a stuck-busy board counts as absent), then `0x12345678` to `+0xc`, 0 to `+0`, a read of `+0x800` whose value is dropped, and a read of `+0x14` compared with `0x033c0000`. The Rev C PROM's probe (`0xbfc1dadc`) is the same four accesses without the wait, and with a flag at `0xa03816b8` that makes it answer "absent" without touching the board.
+- **Four heads, not two [binary, established].** `lg1_earlyinit` (`light.o` `0x249c`) walks the table at `.data+0x0` in 12-byte records until a zero base: `0xbf3f0000`, `0xbf3f8000`, `0xbf3e0000`, `0xbf3e8000`. The IP20 object lists the first two. So with one board fitted an IP12 kernel probes three empty heads per boot, each by two stores and two reads (the PROM probes only the first two).
+- **Probe order in the PROM [binary, established].** The graphics diagnostic always probes head 1 (`0xbf3f8000`) first and head 0 second (`0xbfc062c0`); only when `console` is `g` or `G` does it also run the table scan (`0xbfc1e9a0`, table `0xbfc37250`), head 0 then head 1. A head 1 that answers sets a flag at `0xa0380014`.
+- **What the probes need from an unclaimed head [inferred].** Both probes judge by value only, with no exception guard and no check of the PIC1 error, and a Rev C interrupt diagnostic that runs afterwards fails on a pending INT5. A model of an LG1 with the second head empty therefore has to answer reads and writes at `0x1f3f8000` and the two `0x1f3e....` heads with data other than `0x033c0000` (zero keeps IRIX's busy wait to one pass; a value with bit 0 set at `+0x47f8` makes IRIX wait 0.3 s per head) and raise neither INT5 nor an exception. What a real unclaimed access returns is **unknown**; see the chips repository's `questions/ip12-pic1.md`.
+- **Pixel DMA goes through PIC1, not the MC [binary, established].** IP12 `Lg1PixelDma` (`light_dma.o` `0x784`) bounds its request words (the first at most `0x1000`, the second at most `0x300`, the first and the fourth word each times the second at most `0x40000`), builds PIC1 descriptors (`lg1mkudmada` or, when request flag bit 1 is set, `lg1stridemkudmada`) whose graphics address is the board base plus the low 12 bits of a caller-supplied register offset, stores `CONFIGMODE` = `0x807fe000` (the same word `initRex` stores) after saving the old value, starts the chain with the PIC1 descriptor base and start registers, polls PIC1 `sysid` bit 3 up to 50000 times, waits for `CONFIGMODE` bit 0 to clear and puts the saved value back with bit 31 inverted. The IP20 path in the section above uses the MC's virtual DMA instead. Descriptor word meanings are on the chips repository's `devices/pic1/README.md` (Graphics DMA). The board therefore sees bursts of words at one host-data register address; whether the REX takes each word at its port or the addresses step is **unknown**.
 
 ## Review (2026-11-23)
 
