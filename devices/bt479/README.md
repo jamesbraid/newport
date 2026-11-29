@@ -38,10 +38,11 @@ selector 0 with the value 0x82, then selector 6 with a bank value, then returns 
 mapcolor routine writes 0x0f; the readback routine writes (bank << 4) | 0x0f for banks 0 to 3. The low nibble and what the two
 values (0x0f against 0x00) do: **unknown**. The PROM's colour-set routine (0xbfc2d4e8) writes 0x0f on the Bt479 path, as `lg1_mapcolor` does; 0x3f is the mask `lg2_mapcolor` applies on the LUT1 path. On the LUT1 path the PROM writes (monitor flag | 2) to selector 6.
 
-At the end of `initBt479` the first loop writes selector 0 = i then selector 6 = 0 for i in 0 to 0x7f (clears 128 registers
-at those addresses; role **unknown**), then a command word written three times in a row to selector 6 after selecting address
+At the start of `initBt479` (before the palette) the first loop writes selector 0 = i then selector 6 = 0 for i in 0 to 0x7f (clears 128 registers
+at those addresses; role **unknown**), then four writes in a row to selector 6 after selecting address
 0x82: 0x00, then (monitor argument << 3) | 2, where the argument is 1 unless the monitor type (bits 5:3 of the `WCLOCK`
-read) is 6, then 0x00 twice. Which command bits do what: **unknown**.
+read) is 6 (then 0), then 0x00 twice. Which command bits do what: **unknown**; the fit with the Brooktree family's register selects and
+a reading of the byte are on [command bits](command-bits.md).
 
 The default palette is 256 entries of red, green, blue bytes taken from three consecutive 256-byte arrays in the driver's data
 (red, then green, then blue at +0x100 and +0x200), with the entries on a repeating grayscale/colour-cube pattern; `initBt479`
