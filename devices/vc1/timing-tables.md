@@ -142,3 +142,29 @@ board revision byte (below 2, the first; 2 and above, the second). The kernel's 
 rev below 2   c4 00 10 24 30 40 59 60 72 80 90 ad b6 d1 e0 f0 c4
 rev 2 and up  c4 0c 17 20 30 4f 51 60 71 80 90 ad b6 d1 e0 f0 c4
 ```
+
+## How the tables are put together (read 2026-11-29)
+
+Grades follow [AGENTS.md](../../AGENTS.md). Both tables were split by script from the byte dumps above (kernel and PROM), and every
+statement below is checked against both. The split is **inferred**: no code interprets the bytes, so the boundaries are the ones the data
+themselves mark.
+
+- **Line programs end in a four-byte trailer.** Each program finishes with 0x81 (once 0xf9), 0x00 and a 16-bit big-endian address. The kernel's table
+  holds 15 programs, the PROM's 14. In both, every trailer address is the start of a program. Seven kernel programs (starts 0x000, 0x013, 0x022, 0x034, 0x046,
+  0x1f4, 0x222) name themselves. Eight (0x05a, 0x08c, 0x0c0, 0x0f2, 0x128, 0x15e, 0x190, 0x1c6) name the next one and the last names the first, a ring of eight; the
+  PROM has the same ring from 0x064 to 0x1d6. Read as: the trailer is the next program to run, and the eight ring programs are eight variants of one kind of line that
+  run in turn. **Inferred** from the addresses alone.
+- **The frame table is a header byte and three-byte records.** The header is 3 in both tables. Each record is a line count and a 16-bit big-endian address of a
+  program. In the kernel table the records are 45 at 0x000, 1 at 0x013, 2 at 0x034, 38 at 0x046, 1 at 0x05a, six of 120 at 0x05a, 47 at 0x1f4, 1 at 0x022 and 2 at 0x222, and one
+  byte (0x01) follows. The PROM's are the same through the 47-line record, then 1 at 0x026, and the two bytes 0x03 0x00 follow. Every record address is a program start, in both.
+  **Inferred**; the trailing bytes are **unknown**.
+- **The 120-line records fit the ring.** 120 is a multiple of 8, and the six records that use the ring all have it. Read as: a record runs its count of lines through the
+  ring, so the line count is in whole turns of the ring. **Inferred.**
+- **The Express word format does not apply.** The public Express header (the gr2 repository's `VC1.h`, which says it is reverse engineered and vendor-derived, so
+  a hypothesis only) describes the line table as 16-bit words with an end-of-line bit and a seven-bit duration, and a frame table of three-byte records with a header
+  byte 4 and an 0xffff terminator. The frame record shape (line count, 16-bit address) matches the Entry table. The word shape cannot: the Entry programs are 19, 15, 18,
+  18, 20, 50, 52, 50, 54, 54, 50, 54, 46, 46 and 24 bytes long, and odd lengths are not whole words. The Entry table has no 0xffff terminator either. **Inferred** from the lengths.
+- **What is still unknown.** The grammar inside a program (what the repeated `0c 84 03 0c 87` runs and the `8f 81`, `8d 02` and `d7 01` pieces are), the unit of a line count, why the first
+  record is 45 lines and the sum of the records is 857 (kernel) and 855 (PROM) against the roughly 800 lines a 1024 by 768 frame conventionally has (a general figure, not from a held source), and the trailing bytes. Routes tried: both tables in both
+  objects, the Express `VC1.h`, the Library by name and by part number. Next: the LSI Logic VC1 data sheet.
+

@@ -159,7 +159,7 @@ kernel's and the PROM's tables are different byte strings; both are **establishe
 count, sync polarity), and the 1024 by 768 timing they encode: **unknown**. Route tried: the entries share a
 repeating-record structure (header 0x0c .. 0x8c bytes then counted runs) with the Express board's table at the neighbouring
 PROM address (0xbfc4cf90 starts the table the LG1 code uses; the Express boards use a table after a monitor string just
-before it), but no VC1 datasheet is held and no shipped code interprets the bytes. Next route: the Library for the LSI Logic
+before it), but no VC1 datasheet is held and no shipped code interprets the bytes. The structure around the entries (program trailers, the frame table's three-byte records) is on [timing tables](timing-tables.md#how-the-tables-are-put-together-read-2026-11-29). Next route: the Library for the LSI Logic
 VC1 data sheet, then the Express VC1 headers in the techomancer `gr2` repository (a public reference, whose reading counts as
 exposure for the Express family only).
 

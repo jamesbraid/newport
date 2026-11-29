@@ -20,12 +20,13 @@ The X server's stippled fills (spans and rectangles) store 0 in both repeat byte
 
 `initRex` and the pixel DMA path store 0x807fe000; `lightPcxSwap` saves bit 31 inverted. The X server stores 0xc0180000 | (level << 13) and 0x80180000 | (level << 13) (levels 7 to 31), so bits 17:13 are a level and bits 20:19 are constant ([REX1 register list](../devices/rex1/registers.md)); what bit 31 does, what bits 22:21 do (the kernel sets them, the server does not), and which count crosses the level to raise the interrupt on GIO line 0 are not settled. Routes tried: every kernel and X server user. Next: the ide `lg1_*` tests and any GIO specification section on the FIFO.
 
-### VC1 table entry format and register fields
+### VC1 timing-program grammar and register fields
 
-Owning file: `devices/vc1/README.md` and `devices/vc1/timing-tables.md`. No VC1 data sheet is held. Routes tried: the Library by
-name, the kernel and PROM tables, the shipped diagnostics' strings. Next: the Express VC1 headers in the public techomancer
-`gr2` repository (reading counts as Express-family exposure), the LSI Logic VC1 data sheet if it can be found by part number
-`L1A6654`.
+Owning file: `devices/vc1/README.md` and `devices/vc1/timing-tables.md`. No VC1 data sheet is held. The frame table's three-byte records and the line programs' four-byte
+trailers are now read ([structure](../devices/vc1/timing-tables.md#how-the-tables-are-put-together-read-2026-11-29), inferred); the display-id line records were already settled. Open: the
+grammar inside a line program, the unit of a line count, the frame table's trailing bytes, and the register fields. Routes tried: the Library by name and by part number
+`L1A6654`, the kernel and PROM tables, the shipped diagnostics' strings, and the Express `VC1.h` in the public gr2 repository (its word format does not fit the Entry byte
+stream). Next: the LSI Logic VC1 data sheet if it can be found outside the Library.
 
 ### REX1 chip part number and colour-map part on a revision below 2 board
 
