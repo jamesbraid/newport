@@ -165,3 +165,15 @@ request 21001, `initVC2`, `initNg1Cursor`, `vc2LoadSRAM`, `newportInit`; `rex3Di
 `stand/arcs/include/cursor.h`, `stand/arcs/ide/fforward/graphics/NEWPORT/vc2.c` and `stand/arcs/ide/isddevices/video/MCO/mco_diag.h`
 (constants only: it says it copies the kernel's `vc2.h`, which is not in the tree). Public drivers, same revisions as above: Linux
 `include/video/newport.h` and `drivers/video/console/newport_con.c`; NetBSD `newportreg.h` and `newport.c`.
+
+## Files read for the window origin and clip page (2026-11-29)
+
+IRIX 6.5 base media: the held `lg1.a` (member `light.o`), `lg1mc.so` and the `usr/gfx/arch/IP20LG1MC` `libgl.so` and `libGLcore.so` listed above
+(`light.o` re-read for `lightValidateClip`, `lightComputeSmask1` and `lightComputeSmask2to4`; `lg1mc.so` for `rexValidateClip` and every `XYWIN` store;
+`libgl.so` for `gl_getxywin` and `__subtri_rgb`). New here:
+
+| Item | SHA-256 |
+|---|---|
+| `usr/sbin/bongo` (6.5 base; IRIS GL screen saver "Octahedra"; import table and `.rodata` names only) | `0b195eb8ce20c80b3421d033a36527d152724d452fa195e44c6773c5b3fafed8` |
+
+The REX3 specification listed above was read again for the `LENGTH32` and `ZPATTERN` passages (sections 3.5.4.2 and 3.8.1); used only for the sibling chip.
