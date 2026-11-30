@@ -1,0 +1,247 @@
+{
+  "family": "Newport (LG1 / REX3)",
+  "siblings": {
+    "gr2": "../gr2",
+    "kona": "../kona"
+  },
+  "docs": {
+    "prose": [
+      "platforms/*/*.md",
+      "devices/*/*.md",
+      "questions/*.md",
+      "references/*.md",
+      "README.md"
+    ],
+    "headers": [
+      "generated/c/*.h"
+    ],
+    "index": [
+      "AGENTS.md",
+      "README.md",
+      "references/irix-files.md",
+      "questions/README.md",
+      "devices/README.md",
+      "platforms/README.md"
+    ],
+    "skip": [
+      "generated/inventory/*",
+      "devices/*/registers.md"
+    ]
+  },
+  "binaries": [
+    {
+      "group": "kernel",
+      "role": "board-kernel",
+      "paths": [
+        "usr/cpu/sysgen/IP20boot/lg1.a",
+        "usr/cpu/sysgen/IP22boot/ng1.a"
+      ]
+    },
+    {
+      "group": "kernel-shared",
+      "role": "shared-kernel",
+      "paths": [
+        "usr/cpu/sysgen/IP20boot/gfx.o"
+      ]
+    },
+    {
+      "group": "libraries",
+      "role": "board-library",
+      "paths": [
+        "usr/gfx/arch/IP20LG1MC/libGLcore.so",
+        "usr/gfx/arch/IP20LG1MC/libgl.so"
+      ]
+    },
+    {
+      "group": "x-module",
+      "role": "board-x-module",
+      "paths": [
+        "usr/lib/X11/dyDDX/lg1mc.so",
+        "usr/lib/X11/dyDDX/ng1.so"
+      ]
+    },
+    {
+      "group": "x-shared",
+      "role": "shared-x-server",
+      "paths": [
+        "usr/gfx/arch/GENERIC/Xsgi"
+      ]
+    },
+    {
+      "group": "tools",
+      "role": "shared-tool",
+      "paths": [
+        "usr/gfx/gfxinit"
+      ]
+    },
+    {
+      "group": "demos",
+      "role": "demo",
+      "paths": [
+        "usr/sbin/bongo"
+      ]
+    },
+    {
+      "group": "diagnostics",
+      "role": "board-diagnostic",
+      "paths": [
+        "sbin/stand/ide.IP20"
+      ]
+    },
+    {
+      "group": "firmware",
+      "role": "prom",
+      "paths": [
+        "firmware/*"
+      ]
+    }
+  ],
+  "exclude": [],
+  "windows": [
+    {
+      "name": "rex1",
+      "size": "0x8000",
+      "physical": "0x1f3f0000",
+      "docs": [
+        "devices/rex1/*.md",
+        "devices/vc1/*.md",
+        "devices/bt479/*.md",
+        "platforms/lg1/*.md",
+        "generated/c/rex1.h"
+      ],
+      "regions": [
+        {
+          "name": "rex1-draw",
+          "lo": "0x0",
+          "hi": "0x800"
+        },
+        {
+          "name": "rex1-draw-go",
+          "lo": "0x800",
+          "hi": "0x1000"
+        },
+        {
+          "name": "rex1-config",
+          "lo": "0x4790",
+          "hi": "0x4800"
+        },
+        {
+          "name": "rex1-config-go",
+          "lo": "0x4f90",
+          "hi": "0x5000"
+        }
+      ]
+    },
+    {
+      "name": "rex3",
+      "size": "0x2000",
+      "physical": "0x1f0f0000",
+      "docs": [
+        "devices/rex3/*.md",
+        "devices/xmap9/*.md",
+        "devices/vc2/*.md",
+        "devices/vc1/did-xmap.md",
+        "platforms/newport/*.md",
+        "generated/c/rex3.h"
+      ],
+      "regions": [
+        {
+          "name": "rex3-draw",
+          "lo": "0x0",
+          "hi": "0x800"
+        },
+        {
+          "name": "rex3-draw-go",
+          "lo": "0x800",
+          "hi": "0x1000"
+        },
+        {
+          "name": "rex3-config",
+          "lo": "0x1300",
+          "hi": "0x1400"
+        },
+        {
+          "name": "rex3-config-go",
+          "lo": "0x1b00",
+          "hi": "0x1c00"
+        }
+      ]
+    }
+  ],
+  "bases": [
+    {
+      "type": "argument",
+      "reg": 4,
+      "window": "rex1",
+      "function": ".*",
+      "label": "REX1 base argument",
+      "binaries": [
+        "usr/cpu/sysgen/IP20boot/lg1.a(light_init.o)",
+        "usr/cpu/sysgen/IP20boot/lg1.a(light_tp.o)"
+      ],
+      "why": "the init and text-port routines take the board's register base as their first argument and index REX1 registers from it (platforms/lg1/README.md, Mapping the register file)"
+    },
+    {
+      "type": "argument",
+      "reg": 4,
+      "window": "rex1",
+      "function": "light_read_.*",
+      "label": "REX1 base argument",
+      "binaries": [
+        "usr/cpu/sysgen/IP20boot/lg1.a(light.o)"
+      ],
+      "why": "the colour-map and display read-back routines take the REX1 base as their first argument (platforms/lg1/README.md)"
+    },
+    {
+      "type": "field",
+      "disp": 120,
+      "loads": [
+        "lw"
+      ],
+      "window": "rex1",
+      "label": "board record +0x78",
+      "binaries": [
+        "usr/cpu/sysgen/IP20boot/lg1.a(light.o)",
+        "usr/cpu/sysgen/IP20boot/lg1.a(light_retrace.o)",
+        "usr/cpu/sysgen/IP20boot/lg1.a(light_dma.o)"
+      ],
+      "why": "the cursor, context-switch, read-back and retrace routines load the register base from word 0x78 of the board record (light.o, lightPositionCursor)"
+    },
+    {
+      "type": "argument",
+      "reg": 4,
+      "window": "rex3",
+      "function": "rex3Clear|SetGammaIdentity|initCMAP|vc2LoadSRAM|initVC2|initNg1Cursor|initClock|initRex3|newportInitInfo|initXMAP9|fbdepth|newportInit",
+      "label": "REX3 base argument",
+      "binaries": [
+        "usr/cpu/sysgen/IP22boot/ng1.a(newport_init.o)"
+      ],
+      "why": "the init routines take the REX3 base as their first argument and index registers from it (devices/rex3/README.md)"
+    },
+    {
+      "type": "argument",
+      "reg": 4,
+      "window": "rex3",
+      "function": ".*",
+      "label": "REX3 base argument",
+      "binaries": [
+        "usr/cpu/sysgen/IP22boot/ng1.a(newport_tp.o)"
+      ],
+      "why": "the text-port routines take the REX3 base as their first argument (devices/rex3/README.md)"
+    },
+    {
+      "type": "field",
+      "disp": 120,
+      "loads": [
+        "lw"
+      ],
+      "window": "rex3",
+      "label": "board record +0x78",
+      "binaries": [
+        "usr/cpu/sysgen/IP22boot/ng1.a(newport.o)",
+        "usr/cpu/sysgen/IP22boot/ng1.a(newport_retrace.o)"
+      ],
+      "why": "the cursor and retrace routines load the REX3 base from word 0x78 of the board record (newport.o, newportPositionCursor)"
+    }
+  ]
+}
