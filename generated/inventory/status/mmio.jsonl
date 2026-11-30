@@ -1,0 +1,115 @@
+{"doc":"platforms/lg1/README.md#kernel-probe-and-initialisation","grade":"named-only","row":0,"section":"Kernel: probe and initialisation","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":1,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
+{"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":2,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":3,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-probe-and-initialisation","grade":"named-only","row":4,"section":"Kernel: probe and initialisation","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":5,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#who-loads-banks-0-to-2","grade":"named-only","row":6,"section":"Who loads banks 0 to 2","state":"To do"}
+{"doc":"devices/rex1/README.md#the-off-chip-ports","grade":"named-only","row":7,"section":"The off-chip ports","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#4-rwmask","grade":"named-only","row":8,"section":"4. RWMASK","state":"To do"}
+{"doc":"platforms/lg1/README.md#what-the-model-needs-beyond-the-prom","grade":"named-only","row":9,"section":"What the model needs beyond the PROM","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":10,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-window-context-switch","grade":"named-only","row":11,"section":"Kernel: window context switch","state":"To do"}
+{"doc":"platforms/lg1/README.md#the-r3000-indigo-ip12-what-its-prom-and-kernel-add","grade":"named-only","row":12,"section":"The R3000 Indigo (IP12): what its PROM and kernel add","state":"To do"}
+{"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":13,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
+{"doc":"devices/rex1/README.md#the-off-chip-ports","grade":"named-only","row":14,"section":"The off-chip ports","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-the-user-visible-interface","grade":"named-only","row":15,"section":"Kernel: the user-visible interface","state":"To do"}
+{"doc":"generated/c/rex1.h:363","grade":"named-only","row":16,"section":"","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-the-user-visible-interface","grade":"named-only","row":17,"section":"Kernel: the user-visible interface","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":18,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":19,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
+{"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":20,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":21,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":22,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#who-loads-banks-0-to-2","grade":"named-only","row":23,"section":"Who loads banks 0 to 2","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#who-loads-banks-0-to-2","grade":"named-only","row":24,"section":"Who loads banks 0 to 2","state":"To do"}
+{"doc":"platforms/lg1/README.md#what-the-prom-does-ip20-405d-and-405g","grade":"named-only","row":25,"section":"What the PROM does (IP20 4.0.5D and 4.0.5G)","state":"To do"}
+{"doc":"platforms/lg1/README.md#what-the-prom-does-ip20-405d-and-405g","grade":"named-only","row":26,"section":"What the PROM does (IP20 4.0.5D and 4.0.5G)","state":"To do"}
+{"doc":"platforms/lg1/README.md#what-the-prom-does-ip20-405d-and-405g","grade":"named-only","row":27,"section":"What the PROM does (IP20 4.0.5D and 4.0.5G)","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-probe-and-initialisation","grade":"named-only","row":28,"section":"Kernel: probe and initialisation","state":"To do"}
+{"doc":"platforms/lg1/README.md#what-the-prom-does-ip20-405d-and-405g","grade":"named-only","row":29,"section":"What the PROM does (IP20 4.0.5D and 4.0.5G)","state":"To do"}
+{"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":30,"section":"Review (2026-11-23) of this section","state":"To do"}
+{"doc":"devices/rex1/README.md#the-405g-power-on-test-code-reading-established-binary-405d-has-none","grade":"named-only","row":31,"section":"The 4.0.5G power-on test (code reading established [binary]; 4.0.5D has none)","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":32,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
+{"doc":"devices/rex1/README.md#review-2026-11-23","grade":"named-only","row":33,"section":"Review (2026-11-23)","state":"To do"}
+{"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":34,"section":"Review (2026-11-23) of this section","state":"To do"}
+{"doc":"devices/rex1/shaded-drawing.md#what-the-guest-sends-for-one-shaded-triangle-row","grade":"named-only","row":35,"section":"What the guest sends for one shaded triangle row","state":"To do"}
+{"doc":"devices/rex1/README.md#review-2026-11-23","grade":"named-only","row":36,"section":"Review (2026-11-23)","state":"To do"}
+{"doc":"generated/c/rex1.h:363","grade":"named-only","row":37,"section":"","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":38,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
+{"doc":"platforms/lg1/prototype-hp2-warning.md#where-the-string-is-and-what-prints-it","grade":"named-only","row":39,"section":"Where the string is and what prints it","state":"To do"}
+{"doc":"devices/bt479/banks.md#the-access-bank","grade":"named-only","row":40,"section":"The access bank","state":"To do"}
+{"doc":"generated/c/rex1.h:441","grade":"named-only","row":41,"section":"","state":"To do"}
+{"doc":"devices/rex1/getimage-and-stipple.md#opcode-3-in-the-other-software","grade":"named-only","row":42,"section":"Opcode 3 in the other software","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#4-rwmask","grade":"named-only","row":43,"section":"4. RWMASK","state":"To do"}
+{"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":44,"section":"Review (2026-11-23) of this section","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-interrupts","grade":"named-only","row":45,"section":"Kernel: interrupts","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#the-desktop-icons","grade":"named-only","row":46,"section":"The desktop icons","state":"To do"}
+{"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":47,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-probe-and-initialisation","grade":"named-only","row":48,"section":"Kernel: probe and initialisation","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":49,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":50,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":51,"section":"X server: the drawing commands it issues","state":"To do"}
+{"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":52,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
+{"doc":"generated/c/rex3.h:68","grade":"understood","row":53,"section":"","state":"Done"}
+{"doc":"devices/rex3/host-pixels.md#registers","grade":"named-only","row":54,"section":"Registers","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":55,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-indy-and-indigo2-memory-controller-does","grade":"named-only","row":56,"section":"What the Indy and Indigo2 memory controller does","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":57,"section":"Initial entries","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":58,"section":"Initial entries","state":"To do"}
+{"doc":"generated/c/rex3.h:314","grade":"named-only","row":59,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:132","grade":"named-only","row":60,"section":"","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#sram","grade":"named-only","row":61,"section":"SRAM","state":"To do"}
+{"doc":"generated/c/rex3.h:341","grade":"named-only","row":62,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:350","grade":"named-only","row":63,"section":"","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#mode-word-layout","grade":"named-only","row":64,"section":"Mode word layout","state":"To do"}
+{"doc":"generated/c/rex3.h:385","grade":"named-only","row":65,"section":"","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#registers-window-0-address-counter-set-through-configsel-5-and-4","grade":"named-only","row":66,"section":"Registers (window 0, address counter set through `CONFIGSEL` 5 and 4)","state":"To do"}
+{"doc":"generated/c/rex3.h:68","grade":"understood","row":67,"section":"","state":"Done"}
+{"doc":"devices/rex3/host-pixels.md#registers","grade":"named-only","row":68,"section":"Registers","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":69,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-indy-and-indigo2-memory-controller-does","grade":"named-only","row":70,"section":"What the Indy and Indigo2 memory controller does","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":71,"section":"Initial entries","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":72,"section":"Initial entries","state":"To do"}
+{"doc":"generated/c/rex3.h:314","grade":"named-only","row":73,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:132","grade":"named-only","row":74,"section":"","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#sram","grade":"named-only","row":75,"section":"SRAM","state":"To do"}
+{"doc":"generated/c/rex3.h:350","grade":"named-only","row":76,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:358","grade":"named-only","row":77,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:405","grade":"named-only","row":78,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:414","grade":"named-only","row":79,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:422","grade":"named-only","row":80,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:430","grade":"named-only","row":81,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:439","grade":"named-only","row":82,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:449","grade":"named-only","row":83,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:463","grade":"named-only","row":84,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:471","grade":"named-only","row":85,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:481","grade":"located","row":86,"section":"","state":"Partial"}
+{"doc":"generated/c/rex3.h:489","grade":"named-only","row":87,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:497","grade":"named-only","row":88,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:505","grade":"named-only","row":89,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:513","grade":"named-only","row":90,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:521","grade":"named-only","row":91,"section":"","state":"To do"}
+{"doc":"devices/rex3/host-pixels.md#how-the-x-server-uses-it","grade":"named-only","row":92,"section":"How the X server uses it","state":"To do"}
+{"doc":"devices/rex3/host-pixels.md#how-the-x-server-uses-it","grade":"named-only","row":93,"section":"How the X server uses it","state":"To do"}
+{"doc":"generated/c/rex3.h:621","grade":"named-only","row":94,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:631","grade":"named-only","row":95,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:641","grade":"named-only","row":96,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:651","grade":"named-only","row":97,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:661","grade":"named-only","row":98,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:671","grade":"named-only","row":99,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:681","grade":"named-only","row":100,"section":"","state":"To do"}
+{"doc":"generated/c/rex3.h:691","grade":"named-only","row":101,"section":"","state":"To do"}
+{"doc":"devices/rex3/host-pixels.md#how-the-x-server-uses-it","grade":"named-only","row":102,"section":"How the X server uses it","state":"To do"}
+{"doc":"generated/c/rex3.h:708","grade":"named-only","row":103,"section":"","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":104,"section":"What the published specifications say","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":105,"section":"What the published specifications say","state":"To do"}
+{"doc":"generated/c/rex3.h:755","grade":"named-only","row":106,"section":"","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":107,"section":"What the published specifications say","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":108,"section":"What the drivers do on a big-endian CPU","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":109,"section":"What the drivers do on a big-endian CPU","state":"To do"}
+{"doc":"devices/rex3/host-pixels.md#registers","grade":"named-only","row":110,"section":"Registers","state":"To do"}
+{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":111,"section":"Initial entries","state":"To do"}
+{"doc":"devices/rex3/host-pixels.md#how-the-x-server-uses-it","grade":"named-only","row":112,"section":"How the X server uses it","state":"To do"}
+{"doc":"devices/rex3/host-pixels.md#how-the-x-server-uses-it","grade":"named-only","row":113,"section":"How the X server uses it","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":114,"section":"What the published specifications say","state":"To do"}

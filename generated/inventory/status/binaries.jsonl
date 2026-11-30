@@ -1,0 +1,20 @@
+{"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":3,"section":"Who reads the +0x2c word","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#lg1-how-the-x-server-installs-a-colour-map-and-picks-a-windows-display-id","grade":"named-only","row":4,"section":"LG1: how the X server installs a colour map and picks a window's display ID","state":"To do"}
+{"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":5,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
+{"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":6,"section":"X server: the drawing commands it issues","state":"To do"}
+{"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":7,"section":"Where it sits: GIO and addresses","state":"To do"}
+{"doc":"platforms/lg1/README.md#kernel-interrupts","grade":"named-only","row":8,"section":"Kernel: interrupts","state":"To do"}
+{"doc":"platforms/lg1/colormap-install.md#4-rwmask","grade":"named-only","row":9,"section":"4. RWMASK","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":10,"section":"Sources","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":11,"section":"Sources","state":"To do"}
+{"doc":"platforms/newport/README.md#newport-the-indy-and-indigo2-graphics-board-8-bit-against-24-bit","grade":"named-only","row":12,"section":"Newport: the Indy and Indigo2 graphics board, 8-bit against 24-bit","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":13,"section":"Sources","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":14,"section":"Sources","state":"To do"}
+{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":15,"section":"Sources","state":"To do"}
+{"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":16,"section":"Review (2026-11-23) of this section","state":"To do"}
+{"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":17,"section":"Who reads the +0x2c word","state":"To do"}
+{"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":18,"section":"Who reads the +0x2c word","state":"To do"}
+{"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":19,"section":"Who reads the +0x2c word","state":"To do"}
+{"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"understood","row":20,"section":"Who reads the +0x2c word","state":"Done"}
+{"doc":"platforms/newport/README.md#newport-the-indy-and-indigo2-graphics-board-8-bit-against-24-bit","grade":"named-only","row":21,"section":"Newport: the Indy and Indigo2 graphics board, 8-bit against 24-bit","state":"To do"}
+{"doc":"platforms/lg1/window-origin-and-clip.md#lg1-how-a-windows-origin-and-clip-reach-rex1-and-whether-anything-works-in-16-pixel-units","grade":"named-only","row":22,"section":"LG1: how a window's origin and clip reach REX1, and whether anything works in 16-pixel units","state":"To do"}

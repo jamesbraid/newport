@@ -1,0 +1,41 @@
+{
+  "elf_images": 19,
+  "families": {},
+  "images": 23,
+  "key": "5785af454ab583681bf437cc14fd9e6243789b0d40a58585b2610eff110a9401",
+  "parts": {
+    "config": "3a8481da506cd95168225dc0e3cb7e4ae7def74e57549e482e47c9a518972931",
+    "families": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "inputs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "manifest": "a75886373cdb62541eba5b84a3fc4ebdf289d1336f79c6d5e46a9cef2e6f2e4e",
+    "schema": 1,
+    "tool": "53ad5deb6e7a6b0f980b285726ee6ce44b5e100fcbfaf14cca8c97853cb2d5b8",
+    "toolchain": "GNU objdump (GNU Binutils for Debian) 2.44; dwarfdump /usr/bin/dwarfdump [Mar 24 2025 07:54:16 (libdwarf 1.11.1 dwarfdump 1.11.1)]; pyelftools 0.32; pefile 2024.8.26; capstone 5.0.6"
+  },
+  "resolved_sites": 1535,
+  "root_files": 14,
+  "rows": {
+    "binaries": 23,
+    "functions": 10423,
+    "ioctls": 0,
+    "mmio": 115,
+    "spec-registers": 0,
+    "tokens": 0,
+    "ucode": 0
+  },
+  "schema": 1,
+  "scope_report": [],
+  "sha256": {
+    "binaries.jsonl": "ba8f0272209aa5144b877ad091b32c1e58fc935677eb685e6bf1fdb0512bd382",
+    "families-check.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "functions.jsonl": "a6a4cdcc649c1d1b2df8a50917645b8e163a864e7e4dd9d77d7ac1ca2c9914a6",
+    "ioctls.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mmio.jsonl": "dab8c9ff3287b02e78c840fe8829ae4a821c42d89621bfc51254ee4b0c608bda",
+    "spec-registers.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tokens.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ucode.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "truncated": [],
+  "unresolved_by_window": {},
+  "unresolved_sites": 0
+}
