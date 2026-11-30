@@ -112,3 +112,39 @@ triangle rows and clears write integer ones.
 **What would settle it.** Draw a shaded row or a sloped line that leaves non-zero fractions in the accumulators, then draw a second one
 that rewrites only the integer start and colour registers, once with the flag set and once clear, and compare the pixels (a line's
 minor-axis pixel, or a dithered colour). The question stays in [questions/README.md](../../questions/README.md).
+
+## 3. A row whose end is before its start
+
+The case is `XSTARTI` one more than the end's integer part: a start of 0x836 with an end of 0x835 plus a fraction. Whether the chip draws no
+pixels or one pixel for it is **unknown: no shipped software reads the result back.** The software is split on whether it sends such rows,
+and none shows it relies on either result.
+
+| Software | What it does with a row whose end is one before the start | Grade |
+|---|---|---|
+| X server `rexFillTriangle` (`lg1mc.so` 0x5f100020, 0xb1c bytes; the row loops at 0x5f100460 to 0x5f100a10 read, not the whole function) | Computes the end as the right edge minus one (0x5f100460) and skips the three stores when the right edge equals the start (0x5f100464, 0x5f100894, 0x5f1008ec, 0x5f100984). When the right edge is left of the start it compares first (`slt` at 0x5f10093c and 0x5f1009c8) and takes another branch that stores the right edge as the start (**inferred**: which register holds the other end was not traced). It never sends an end before the start. | established [binary] for the skip |
+| X server `rexSolidSpans` (0x5f0e3094) | Stores `XENDI` = x + width - 1 with no width test. X span widths are at least one, so it never meets the case. | established [binary] |
+| OpenGL `__glRexFillRGBSubTriangle` (`libGLcore.so` 0x0db04258 to 0x0db04324, read in full) | Stores `XENDI` = right edge - 1 and runs the command on every row of the triangle, with no comparison of the two edges. A row with equal edges goes out with the end one before the start. | established [binary] |
+| OpenGL `__glRexFlatRGBSpan` (0x0da4b59c) | `XENDI` = x + width - 1 with no width test. The stippled variants (0x0da4b664, 0x0da4b8a8) skip only the `ZPATTERN` writes when the width is zero or less. | established [binary] |
+| IRIS GL `__subtri_rgb`, `__subtri`, `__subtri_sh` | Per row: the start from an integer edge walker, the end from a float edge walker, no comparison between them. | established [binary] |
+| IRIS GL `bongo` in the model trace | Of 248,834 patterned rows, 34,695 have the end's integer part one before the start and 4,830 two before (together 15.9 per cent). | established as what the guest sends (model trace, not a board); the integer part only |
+
+**Reading.** The OpenGL triangle loop turns a half-open edge pair into an inclusive start and end, so an empty row is an end one before the
+start, and the library does not filter it. The X server filters exactly that case. A filter is also what a programmer writes to save
+three register stores, so it does not show the chip's behaviour. If the chip drew one pixel for such rows, every OpenGL triangle row
+with equal edges would carry a stray pixel, and the IRIS GL, which sends such rows for 15.9 per cent of the `bongo` rows, would carry many more. Both libraries shipped
+as the Entry board's main drawing path. That leans towards "no pixels" for an end exactly one before the start, weakly: **inferred**.
+
+**The end has a fraction.** The IRIS GL writes the end through `XENDF`, with 11 fraction bits (0x835 plus a fraction in the case above), and the
+start through `XSTARTI`. Nothing shows whether the chip compares the pixel position with the whole end value, with its integer part or with a rounded
+value. The 15.9 per cent figure counts the integer part, so a row with an end of 0x835.c (rounds to 0x836) may be a one-pixel row to the
+chip. The statistics kept only the integer part and the log itself is not held. A tally of the end's low 11 bits for the rows whose integer part is one before the
+start would show whether the library's rounding keeps those fractions below one half.
+
+**Also unknown.** An end two or more before the start: only the model trace contains it (the IRIS GL `bongo` rows above, integer part two before),
+and the chip's stop test might run on past the end if it only tests for equality. The X server's four-pixel workaround for right-to-left copies near x = 0
+([window moves](../../platforms/lg1/window-move.md); its branch condition is unverified) may mean the engine's edge handling is more than a
+single comparison there; the reason is not known.
+
+**What would settle it.** Store `XSTARTI` 20, `XENDI` 19, `YSTARTI` 5, command `0x30000121` (a plain span) at SET and run it with a GO store of
+`COMMAND`, with the pixels of row 5 cleared first, and read the row back. Repeat with `XENDI` 18 and 17, with the end written to `XENDF` as 19.25 and 19.75,
+and with `STOPONX` clear.
