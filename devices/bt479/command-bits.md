@@ -17,7 +17,7 @@ maker, 2026-11-29).
 | Question | Answer | Grade |
 |---|---|---|
 | What are `CONFIGSEL` values 0 to 7 for the Bt479? | The eight register-select codes (RS2:RS0) of the Bt47x family: 0 write address, 1 palette data, 2 pixel read mask, 3 read address, 4 overlay write address, 5 overlay data, 6 command, 7 overlay read address. Every use in the kernel and PROM fits; 4, 5 and 7 are never used. | inferred |
-| What command byte does the kernel send? | `(arg << 3) \| 2`, with arg 1 for every monitor type except 6 and 0 for type 6: 0x0a, or 0x02 for type 6. The LUT1 variant sends arg \| 2: 3, or 2 for type 6. | established |
+| What command byte does the kernel send? | `(arg << 3) \| 2`, with arg 1 for every monitor type except 6 and 0 for type 6: 0x0a, or 0x02 for type 6. The LUT1 variant (`initLUT1`, `light_init.o` 0x19c to 0x208) branches on the argument and stores 3 for 1 and 2 for 0; it does not compute `arg \| 2`. | established |
 | What does that byte do? | Read against the Bt475/Bt477 command register it is "8-bit palette data, with sync on green" (0x0a) or "8-bit, no sync" (0x02). Whether the Bt479 has the same register is not shown. | inferred |
 | What are the four stores after address 0x82? | Four consecutive writes to the command port after the address register is set to 0x82: 0x00, the command byte, 0x00, 0x00. They address four different bytes starting at 0x82, with the address advancing after each write. | inferred |
 
@@ -43,8 +43,9 @@ same way (0xb74 to 0xbe8). **Established.**
 **What `initBt479` does with it [binary].** It first writes address i and then 0 to the command port for i = 0 to 0x7f (0x22c to
 0x254). It then sets the address to 0x82 (`CONFIGSEL` 0, `RWDAC` 0x82) and writes `CONFIGSEL` 6 four times with `RWDAC` 0x00,
 `(arg << 3) | 2` (0x0a or 0x02), 0x00 and 0x00 (0x260 to 0x29c), and writes 0xff to the pixel mask. Only after that does it load
-the 256 palette entries and the bank clears, and it ends with address 0x82 and one 0 (bank 0, 0x424 to 0x434). `initLUT1` stores `arg | 2`
-(3 or 2). **Established.**
+the 256 palette entries and the bank clears, and it ends with address 0x82 and one 0 (bank 0, 0x424 to 0x434). `initLUT1` branches on the argument and stores the constant 3 for
+1 or 2 for 0 (0x19c to 0x208). **Established** for the stores. That the value 0x82 written with `CONFIGSEL` 0 is an address, and that the four
+writes land on consecutive bytes from it, is not shown by the code: **inferred**, as below.
 
 **Reading the byte [sibling].** The Bt475/Bt477 command register has bit 6 reserved (must be 1), bit 5 setup select, bits 4, 3 and 2 sync
 enable for blue, green and red, bit 1 the 6-bit or 8-bit select (Bt477 only) and bit 0 sleep. In that layout 0x0a is "sync on green, 8-bit
