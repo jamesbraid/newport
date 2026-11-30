@@ -89,7 +89,8 @@ shifts and for AND 0xf near any `XYWIN`, `SMASK` or `AUX2` store found no use on
   Each piece's end comes from `XENDI`, so the width is a software choice, not the engine's.
 - **IRIS GL patterns.** `defpattern` takes 16 by 16 or 32 by 32 patterns. The span code `__subtri_rgb` (`libgl.so` 0x0f09c6e4) rotates a
   32-bit row word left by the start pixel's low five bits (0x0f09c784 to 0x0f09c7a8) and writes it to `ZPATTERN` GO once per row, so
-  a 16-bit pattern is stored twice in the word and the span can be longer than 16. **Established** for the code. Inferred that the
+  a 16-bit pattern is stored twice in the word and the span can be longer than 16. **Established** for the code. Inferred (see
+  [patterned rows](../../devices/rex1/span-and-pattern-rules.md#1-a-patterned-row-without-length32-and-without-xycontinue)) that the
   chip repeats the 32-bit word along a longer span: the sibling REX3 specification says the pattern "is always 32b long and repeats"
   and `LENGTH32` limits a primitive to 32 pixels (sections 3.5.4.2 and 3.8.1), but that is a different chip; every `bongo` row
   uses a command without `LENGTH32`.
@@ -134,8 +135,10 @@ and the REX3 specification is another chip.
 ## Unknown, with the routes tried
 
 - The chip's treatment of a patterned span with no `LENGTH32`, no `XYCONTINUE` and a width over 32. Routes: every `ZPATTERN` writer in the
-  kernel, PROM, X server, both GL libraries and the `ide` diagnostics (they all write one word per row and none reads the result);
+  kernel, PROM, X server, both GL libraries and the `ide` diagnostics (the IRIS GL writes one word per row; the OpenGL library and the X server one per 32 pixels or fewer; none reads the result);
   the REX3 specification (the sibling's rule only). Next: a screenshot or framebuffer dump of an IRIS GL stippled polygon from an
   Entry board, if one is published.
-- Why the 6.5 `libgl.so` rotates the row by the window-relative x rather than the screen x. Not traced further; whether the pattern is
-  anchored to the window or the screen on the real board is therefore **unknown**.
+- Whether the pattern is anchored to the window or the screen on the real board. The 6.5 `libgl.so` rotates the row by the window-relative
+  start x because the chip starts the word at the span's first pixel (**inferred**, strongly; reading and the board test that would settle it
+  are in [patterned rows](../../devices/rex1/span-and-pattern-rules.md#1-a-patterned-row-without-length32-and-without-xycontinue)).
+  No pixel readback exists, so the chip's own rule stays **unknown**.

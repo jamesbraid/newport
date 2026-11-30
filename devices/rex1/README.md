@@ -272,6 +272,7 @@ glyphs. It never programs the colour map. All differences with this page are not
 
 ## Open
 
+How patterned rows, `INITFRAC`, rows whose end is before their start and unnamed command values behave is on [span and pattern rules](span-and-pattern-rules.md).
 Filed in [questions/README.md](../../questions/README.md): which compare sense the pixel-memory probe's two outcomes are (command bit 16 and `AUX1` bit 8 are the header's COLORCOMP and COLORCOMPGT); what `CONFIGMODE` bits 31 and 22:13 are; the digits of the REX chip's part number; the
 format of `RWAUX1`'s memory-probe outcome.
 
