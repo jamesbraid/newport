@@ -27,6 +27,8 @@ Proprietary SGI binaries are not committed (`root/` is gitignored). Copy them fr
 
 ## Evidence order
 
+IRIX source rules: `retools/docs/irix-source.md`.
+
 Take each fact from the highest source that states it and grade it by that source. The order, the reset-value grading, the hardware-read limit and the checks that enforce them are in `retools/tools/README-analysis.md#evidence-order`. In short: IRIX source, shipped binaries, public OS drivers, published manuals, then other projects' notes, which may confirm or contradict but never supply a fact. A physical hardware read is a last resort and needs the repository owner's approval. Emulator runs are model behaviour, never hardware evidence.
 
 ## Evidence: software only
@@ -34,7 +36,7 @@ Take each fact from the highest source that states it and grade it by that sourc
 No hardware is available. Do not plan, request or wait for measurements on a real machine. A row is not finished while shipped software or published material still has something to read. Readers may open every shipped binary on every IRIX release, the linked IRIX source tree, vendor specifications (including embedded source or HDL pages), public drivers and emulators, manuals, release notes, man pages and published output from real machines (`hinv`, `gfxinfo`, ide transcripts, X logs, screenshots in posts, archives and forums).
 
 - What the software touches and expects back is the driver's expectation, not proof of hardware behaviour. A fact resting only on a simulated run is `inferred` or `unknown`.
-- Write findings in your own words. Never paste vendor source, HDL or proprietary binaries. Never copy source text, comments, macro bodies or internal identifiers from the IRIX source tree, and do not compare a routine with it in committed text. Symbol names from a shipped binary's own tables or debug info, and names in published headers and manuals, are fine.
+- Write findings in your own words. Never paste vendor source, HDL or proprietary binaries. Never copy source text, comments, macro bodies or source file names or paths from the IRIX source tree, and do not compare a routine with it in committed text. Symbol names from a shipped binary's own tables or debug info, and names in published headers and manuals, are fine.
 - Before calling a fact unknown, search the shipped binaries, documents, captures and source tree for the device, its diagnostics and its PROM code, and list the routes tried.
 - `established` only for what you read in full: the whole function body or table, or the whole passage of source or document. A reading built from call lists, register-store summaries, a sibling build or a name is `inferred`. Never reword or reformat an entry to change its grade.
 - An entry written quickly and not yet checked against its binary, document or public code (cited by project, revision and file) ends with "Unverified." and grades at most `located`.
