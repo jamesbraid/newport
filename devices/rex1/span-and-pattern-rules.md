@@ -64,3 +64,51 @@ states the expected pixels. The model trace shows only rows of 13 pixels or fewe
 and read the row back. Pixels 5, 37 and 69 lit mean repeat and start-anchored; pixel 5 alone means no repeat; pixels 32, 64 and 96 mean a
 fixed grid. Run it again with `XYWIN` set to a non-zero origin to tell a window grid from a screen grid. Published framebuffer captures of an
 IRIS GL stippled rectangle or polygon on an Entry board would also do.
+
+## 2. `INITFRAC` (command bit 18, 0x40000)
+
+**Unknown: no shipped software or published source depends on what it does.** What software does with it is established, and it rules out
+the simplest reading.
+
+**Who sets it [binary].** The IRIS GL sets it in every command word it keeps for the board. `gl_init_wstate` (`libgl.so` 0x0f0e36dc to
+0x0f0e3a18) stores seven base words in the window state: the point 0x30040001, the line 0x30040801, the plain span 0x32040121, the stippled
+span 0x300405a1, the block fill 0x30040129, the image word 0x30240089 and the read word 0x0004008b. The routines that build a command
+from them (`_line2d`, `__subtri_rgb`, `__sboxf` and the others read for this page) only OR in more bits. The OpenGL library builds its words
+from the constants 0x3000, 0x3002, 0x3012, 0x3020, 0x3028 and 0x3200 in the upper half and none has bit 18; in the model trace of the OpenGL
+`ivview` torus under IRIX 6.2, no command word carries it. The kernel, the PROM and the X server never set it, and no command word with it turns up among the immediates of the `ide.IP20` image held here (the shell the [true lines](true-lines.md) page cites from source is not in that image). In the model
+trace of `bongo` (IRIS GL), every command word the library sends has it: 0x3206c121, 0x3206c521, 0x3004c329 and 0x3004c5a9.
+
+**What each library stores before such a command [binary].** The two libraries write colours the same way, as floats biased so that the
+mantissa is the register value, with the fraction in it (IRIS GL `__subtri_rgb`: `COLORRED`, `COLORGREEN` and `COLORBLUE` at 0x3c, 0x44 and
+0x4c every row; OpenGL `__glRexFlatRGBSpan` 0x0da4b59c and `__glRexShadeRGBSpan` 0x0da4b74c: the same three registers with the 6144.0 bias).
+They differ in the coordinates:
+
+| Routine | Command | Coordinate registers written |
+|---|---|---|
+| IRIS GL `__subtri_rgb`, `__subtri`, `__subtri_sh` | `...c521`, `...c121` etc., bit 18 set | `XSTARTI` (integer), `XENDF` (float with fraction), `YSTARTI` |
+| IRIS GL `__sboxf` | `0x30040129`, `0x300405a9` | `XSTARTF`, `XENDF`, and `YSTARTF`, `YENDF` or `YSTARTI`, `YENDI` by a context flag (0x0f122130 to 0x0f122340) |
+| IRIS GL `_line2d` (0x0f097e38 to 0x0f097fcc) | `0x30040801` with 0x140 or 0x200 | `XSTARTF`, `YSTARTF` and `XENDF` (`YENDF` for a y-major line), then `MINORSLOPE` at its GO alias |
+| IRIS GL clear in the model trace of `bongo` | `0x3004c329` | `XSTARTF`, `XENDF`, `YSTARTF`, `YENDF` = 0.0 and 99.0 after removing the 6144.0 bias (0x45c00000, 0x45c31800) |
+| OpenGL `__glRexFlatRGBSpan`, `__glRexFillRGBSubTriangle` (0x0db04258) | no bit 18 | `XSTARTI`, `XENDI` = right edge - 1, `YSTARTI` |
+| OpenGL clear (inside the export `__glSetDrawBuffer`, 0x0da481b0 to 0x0da4821c) | `0x4329`, `0xc329` | `XSTARTI`, `YSTARTI`, `XENDI`, `YENDI` |
+| OpenGL lines | no bit 18 | `XSTARTI` and `YSTARTF` (x-major), `XENDI`, `MINORSLOPE`; see [true lines](true-lines.md) |
+
+So the earlier summary that the IRIS GL writes "integer start registers only" and the OpenGL library "writes `XSTARTF` or `YSTARTF`
+instead" is wrong in both halves: the IRIS GL lines, block fills and polygon rows write fraction registers, and the OpenGL spans,
+triangle rows and clears write integer ones.
+
+**What follows.**
+
+- The flag is not needed to make the chip use a fraction the host writes. The OpenGL library writes `YSTARTF` for its lines and fractional
+  colours for every shaded row with the flag clear, and ships. **Inferred.**
+- It does not simply replace the written fractions with a default at the start of the draw. The IRIS GL sets it on lines that write
+  `XSTARTF` and `YSTARTF`, and on Gouraud rows whose colours carry a fraction, and those writes would be wasted work. A narrower reading
+  survives: it affects only a fraction the host did not write (for example the minor-axis or colour accumulators a previous draw
+  left behind). Nothing read separates that from "no effect on pixels". **Inferred**, and weak.
+- It is not required for an integer-only draw: the kernel, the PROM and the X server draw rectangles, spans, points and lines with
+  integer writes and the flag clear.
+- The word is set on points, block fills and image words, which have no minor axis, so the effect cannot be limited to lines.
+
+**What would settle it.** Draw a shaded row or a sloped line that leaves non-zero fractions in the accumulators, then draw a second one
+that rewrites only the integer start and colour registers, once with the flag set and once clear, and compare the pixels (a line's
+minor-axis pixel, or a dithered colour). The question stays in [questions/README.md](../../questions/README.md).
