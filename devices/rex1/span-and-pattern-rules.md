@@ -148,3 +148,30 @@ single comparison there; the reason is not known.
 **What would settle it.** Store `XSTARTI` 20, `XENDI` 19, `YSTARTI` 5, command `0x30000121` (a plain span) at SET and run it with a GO store of
 `COMMAND`, with the pixels of row 5 cleared first, and read the row back. Repeat with `XENDI` 18 and 17, with the end written to `XENDF` as 19.25 and 19.75,
 and with `STOPONX` clear.
+
+## 4. A command value the header does not name
+
+**Unknown: no shipped software or published source depends on what REX1 does** (ignores it, stops, or answers the bus with an error).
+No software evidence was found, and the routes tried are listed so the next reader does not repeat them.
+
+What is named. The low three bits of `COMMAND` are an opcode. The shipped header names 0 `REX_NOP`, 1 `REX_DRAW`, 2 `REX_LSPATSAVE`, 3 `REX_LDPIXEL`,
+4 `REX_ANTITOP`, 5 `REX_ANTIBOT` and 6 `REX_ANTIAUX` (names and values only; see [getimage and stipple](getimage-and-stipple.md)). Opcode 7 has no
+name. The logic operation in bits 31:28 takes all sixteen values from the X server, so none of them is unnamed. Bit 24 (`ZCONTINUE`) is
+defined by NetBSD and set by nothing read.
+
+What is issued. The command words listed on the [REX1 page](README.md), the [board page](../../platforms/lg1/README.md#x-server-the-drawing-commands-it-issues)
+and above all have opcode 0, 1, 2 or 3. In the two model-trace summaries checked (the command histogram of the IRIS GL `bongo` saver and the per-command list of the OpenGL `ivview`
+torus) every stored command word has opcode 0 or 1; the opcode 2 and 3 words come from the code. No routine read stores an opcode of 4, 5, 6 or 7: the immediates were checked for the command
+builders named on this page and the pages it links, not by a search of every constant in the objects, so this is **not exhaustive**. The
+`ide.IP20` image tests `COMMAND` only through the register read-back path (patterns to the SET offset, a zero store at the GO alias to run
+whatever the latched command is), and none of the command words found in it has an opcode of 4 or above.
+
+Nothing in the software reacts to a hung or erroring engine in a way that names a cause. The kernel and the PROM treat a board whose busy bit never
+clears as absent, and the kernel's FIFO timeout kills the offending process; neither is tied to any particular command word.
+
+**What would settle it.** On a board, with the power-cycle risk accepted by the owner: store opcodes 4, 5, 6 and 7 at `COMMAND` with a start and
+end set, run each with a GO store, and read `CONFIGMODE` bit 0 until clear (or 300,000 reads), then draw a known rectangle and read it back. A
+hang shows as busy that never clears; an ignored command as busy clearing and no pixels; a bus error as a GIO error on the store or the read.
+
+**For a model.** Until then a model should treat these values as an unimplemented command and make it visible: log the access, change no
+pixel, clear busy, raise no bus error. That is a stated approximation, not a hardware fact.

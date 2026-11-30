@@ -53,6 +53,10 @@ Owning file: [shaded drawing](../devices/rex1/shaded-drawing.md#2-colour-to-pixe
 
 Owning file: [span and pattern rules](../devices/rex1/span-and-pattern-rules.md#3-a-row-whose-end-is-before-its-start). Open: whether REX1 draws no pixel or one for an end exactly one before the start (the IRIS GL `bongo` model trace sends it for 34,695 of 248,834 patterned rows and the X server skips it), and whether the fraction of `XENDF` takes part in the stop test. Routes tried: the X server span, triangle and polygon code, the kernel and PROM, both GL libraries' span and triangle-row routines, the `ide.IP20` image (no span draw), the model trace of `bongo`. Next: tally the low 11 bits of the end for the rows whose integer end is one before the start; a framebuffer capture of a thin IRIS GL or OpenGL triangle from an Entry board.
 
+### REX1 behaviour for a command value the header does not name
+
+Owning file: [span and pattern rules](../devices/rex1/span-and-pattern-rules.md#4-a-command-value-the-header-does-not-name). Open: what the engine does with an opcode of 4 to 7 (the header names 4 to 6 as `REX_ANTITOP`, `REX_ANTIBOT`, `REX_ANTIAUX`, and no object read issues them) or any other value no software sends: ignore it, never clear busy, or answer with a bus error. Routes tried: the command words of the kernel, PROM, X server, both GL libraries and the `ide.IP20` image, the model-trace summaries of `bongo` and the OpenGL `ivview` torus (opcodes 0 and 1 only; not an exhaustive search of every constant). Next: a published description of the anti-aliased line opcodes, or a board test.
+
 ### XYMOVE in the PROM copy routine
 
 The X server's copy routine settles the sign for the X server (source minus destination, in stored coordinates; [REX1](../devices/rex1/registers.md)). The PROM routine at 0xbfc2d9f8 stores the differences of its two coordinate pairs in an order that matches only if its second pair is the source, and no caller was found in the 4.0.5D console code. Routes tried: table-entry callers in 0xbfc2f000-0xbfc41000. Next: other firmware callers of the draw table, the 4.0.5G console.
