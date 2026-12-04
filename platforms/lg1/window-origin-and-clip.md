@@ -109,16 +109,16 @@ shapes with `makeobj` and `bgnpolygon`. In the trace of the Entry model (9.39 mi
 | 0x3004c329 | 1024 | clear of the window: the block fill with RGB mode, dither and the INITFRAC bit; start and end set through `XSTARTF`, `XENDF`, `YSTARTF` and `YENDF` (0x10, 0x18, 0x20, 0x28) as 0x45c00000 and 0x45c31800 |
 | 0x3206c121 | 105652 | flat or shaded span; stored at SET only, then replaced by the next word |
 | 0x3206c521 | 50520 | the same span with `ENZPATTERN`, run by a `ZPATTERN` GO write per row |
-| 0x3004c5a9 | 317 | a glyph-style pattern row (the 0x5a9 word the kernel's glyph pieces use) |
+| 0x3004c5a9 | 317 | the clear again, while one of the demo's sparse patterns is current: the same block fill with `ENZPATTERN` and `XYCONTINUE`, stored once per clear and followed by one `ZPATTERN` write per row, 100 rows each ([clear and pattern](../../devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it)); the kernel's glyph pieces use the same word |
 
 Each patterned row is: `XSTARTI` (0xc), `XENDF` (0x18), colours, `YSTARTI` (0x1c), then the `ZPATTERN` GO write (0x860). Across the 248834
 patterned rows, 62275 have a non-zero pattern word, and the non-zero words are four: 0x11111111, 0x22222222, 0x44444444 and
-0x88888888, one pixel in four with the phase turning row by row (the shaded face is a 25 per cent stipple). Rows start at window
+0x88888888, one pixel in four, on one row in four, with the phase turning from frame to frame (the shaded face is a 6.25 per cent stipple: sixteen patterns of one pixel in each 4 by 4 cell). Rows start at window
 columns 0 to 99; 824 start at column 0. Of the rows with a non-zero pattern, 3079 cover at least one of window columns 0 to 15 and
 1836 set a bit there. Decoded as `XENDF` bits 22:11 and pattern bit 31 as the first pixel; both readings are inferred (the first from the
 `XENDF` read-back shift of 11, the second from the [REX1 page](../../devices/rex1/README.md)).
 
-So the guest asks for the pixels of columns 0 to 15 like any others. A 25 per cent stipple at 1:1 looks like speckle, so a speckled interior
+So the guest asks for the pixels of columns 0 to 15 like any others. A 6.25 per cent stipple at 1:1 looks like speckle, so a speckled interior
 is what these commands ask for; an empty strip is not.
 
 ## 5. Verdict and what would settle it

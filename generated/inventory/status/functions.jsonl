@@ -126,6 +126,8 @@
 {"doc":"","grade":"named-only","row":5096,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5102,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5114,"section":"","state":"To do"}
+{"doc":"","grade":"named-only","row":5208,"section":"","state":"To do"}
+{"doc":"","grade":"named-only","row":5250,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5252,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5296,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5342,"section":"","state":"To do"}
@@ -138,8 +140,11 @@
 {"doc":"","grade":"named-only","row":5684,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5753,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5754,"section":"","state":"To do"}
+{"doc":"","grade":"named-only","row":5780,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5798,"section":"","state":"To do"}
 {"doc":"","grade":"named-only","row":5800,"section":"","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":5805,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":5806,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
 {"doc":"devices/rex1/span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000","grade":"named-only","row":5984,"section":"2. `INITFRAC` (command bit 18, 0x40000)","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#lsmode-length-and-repeat","grade":"named-only","row":5985,"section":"LSMODE: length and repeat","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#lsmode-length-and-repeat","grade":"named-only","row":5987,"section":"LSMODE: length and repeat","state":"To do"}
@@ -147,9 +152,14 @@
 {"doc":"devices/rex1/true-lines.md#the-stipple-save-command-opcode-2-inferred","grade":"named-only","row":5990,"section":"The stipple-save command (opcode 2, inferred)","state":"To do"}
 {"doc":"devices/rex1/span-and-pattern-rules.md#1-a-patterned-row-without-length32-and-without-xycontinue","grade":"named-only","row":6107,"section":"1. A patterned row without `LENGTH32` and without `XYCONTINUE`","state":"To do"}
 {"doc":"platforms/lg1/window-origin-and-clip.md#3-where-16-does-appear","grade":"named-only","row":6109,"section":"3. Where 16 does appear","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":6170,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":6205,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":6206,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#lsmode-length-and-repeat","grade":"named-only","row":6261,"section":"LSMODE: length and repeat","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":6263,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#lsmode-length-and-repeat","grade":"named-only","row":6365,"section":"LSMODE: length and repeat","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#lsmode-length-and-repeat","grade":"named-only","row":6366,"section":"LSMODE: length and repeat","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":6725,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":7192,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/span-and-pattern-rules.md#1-a-patterned-row-without-length32-and-without-xycontinue","grade":"named-only","row":7433,"section":"1. A patterned row without `LENGTH32` and without `XYCONTINUE`","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":7471,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
@@ -158,6 +168,9 @@
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":7988,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":7989,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":7990,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":8112,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":8115,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":8116,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
 {"doc":"devices/rex1/README.md#the-405g-power-on-test-code-reading-established-binary-405d-has-none","grade":"named-only","row":8155,"section":"The 4.0.5G power-on test (code reading established [binary]; 4.0.5D has none)","state":"To do"}
 {"doc":"devices/rex1/getimage-and-stipple.md#opcode-3-in-the-other-software","grade":"named-only","row":8160,"section":"Opcode 3 in the other software","state":"To do"}
 {"doc":"devices/rex1/getimage-and-stipple.md#opcode-3-in-the-other-software","grade":"named-only","row":8181,"section":"Opcode 3 in the other software","state":"To do"}
@@ -287,4 +300,5 @@
 {"doc":"devices/vc2/README.md#enable-and-mode","grade":"named-only","row":10255,"section":"Enable and mode","state":"To do"}
 {"doc":"AGENTS.md#working-rules","grade":"named-only","row":10412,"section":"Working rules","state":"To do"}
 {"doc":"AGENTS.md#tools","grade":"named-only","row":10413,"section":"Tools","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"named-only","row":10415,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"To do"}
 {"doc":"platforms/newport/README.md#what-changes-between-an-8-bit-and-a-24-bit-board","grade":"named-only","row":10420,"section":"What changes between an 8-bit and a 24-bit board","state":"To do"}

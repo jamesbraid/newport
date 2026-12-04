@@ -1,13 +1,17 @@
-# REX1 patterned rows, INITFRAC, empty spans and unnamed commands: what the shipped software shows
+# REX1 patterned rows, INITFRAC, empty spans, unnamed commands and the IRIS GL clear: what the shipped software shows
 
-Four questions about how the Entry board's REX1 turns register writes into pixels, answered from the drivers and libraries that
-drive it. No REX1 document is held (a Library search for REX1 finds only the REX3 specification, a sibling chip, which this page does
+Five questions about how the Entry board's REX1 turns register writes into pixels, answered from the drivers and libraries that
+drive it. Section 5 is the newest: why the IRIS GL `clear` can arrive as patterned rows. No REX1 document is held (a Library search for REX1 finds only the REX3 specification, a sibling chip, which this page does
 not use). Nothing was measured on a board, so every statement about the chip is a reading of what software expects.
 
 Grades follow [AGENTS.md](../../AGENTS.md). **[binary]** is read in a shipped object, with address. Objects, all from the IRIX 6.5 base
 media and identified in [irix-files.md](../../references/irix-files.md): `libgl.so` of the `IP20LG1MC` arch (IRIS GL, `1ccdbf47...`),
 `libGLcore.so` of the same arch (OpenGL, `7e0dcde0...`), `lg1mc.so` (X server module, `961f73ed...`), `lg1.a` (kernel; `light_tp.o`
-is read here, `4b5728a5...`) and `ide.IP20` (`5ede622e...`). Addresses are virtual addresses in the libraries and offsets in `light_tp.o`.
+is read here, `4b5728a5...`) and `ide.IP20` (`5ede622e...`). Section 5 also reads the 6.5 `usr/sbin/bongo` (`0b195eb8...`, a stripped n32
+executable; its functions are named here by address) and the IRIS GL manual pages `clear`, `setpattern` and `defpattern` of the same media (see
+[irix-files.md](../../references/irix-files.md)), and the sections below use the two IP20 PROMs by address. Addresses are virtual addresses in the
+libraries and the demo, and offsets in `light_tp.o`. IRIX source was read for sections 2 and 4 (the ide LG1 diagnostic shell's draw routines and the
+command stores of the ide and standalone-library graphics code); it is cited only as "the ide source", in our own words.
 Disassembled by hand with a MIPS objdump; no decompiler. "Model trace" is a log of the guest's stores to the emulated Entry board
 while IRIX 6.2 ran the IRIS GL `bongo` saver: it shows what the guest sends, not what a chip does, and carries no grade of its own. The 6.2 copies of the libraries were
 not re-read for this page; the store order and command words of the model trace match the 6.5 routines read here.
@@ -109,6 +113,20 @@ triangle rows and clears write integer ones.
   integer writes and the flag clear.
 - The word is set on points, block fills and image words, which have no minor axis, so the effect cannot be limited to lines.
 
+**What the ide source adds (2026-12-04).** The ide LG1 diagnostic shell has five draw routines: point, line, block, shaded span and shaded polygon rows. Exactly one sets
+`INITFRAC`: the line. It writes only the integer start (`XSTARTI`, `YSTARTI`) and the integer end, sets the slope register to the slope plus or minus 256.0 and
+issues `...|INITFRAC|XMAJOR|STOPONX` (or `STOPONY`). The point, the block fill, the shaded span (`SHADE`, with colour start and slopes written before every
+row) and the polygon rows built on it leave it clear. **Established** for the source. Two readings follow, neither graded above inferred:
+
+- *Does it reset colour fractions at span start?* **Inferred: not as a requirement.** The ide shaded rows write a colour start and slopes for every row and
+  draw without the flag, and so do the OpenGL rows. No software shows a colour fraction being reset by it, and the IRIS GL sets it on rows that write colours
+  with a fraction. The chip's rule is **unknown**.
+- *What it is for.* The one draw in that shell that sets it is the line from an integer start, where no register write gives the minor axis its start fraction. **Inferred, weak:** the flag makes the engine take a defined start fraction for the coordinate registers the host did not write;
+  the OpenGL library, which writes `YSTARTF` itself, can leave it clear. The IRIS GL setting it on everything (including clears whose start is a whole
+  number) is then harmless. `AUX1` `FRACTION1:0` (see [GL context state](gl-context-state.md)) may name the value taken; both GL libraries set `FRACTION1` and clear
+  `FRACTION0` in every context, so the one value they use is the only one software shows. The kernel, both PROMs and the X server never set `INITFRAC`
+  (both PROMs were rechecked on 2026-12-04: no `lui` of a command-word upper half with bit 2 set, see section 4).
+
 **What would settle it.** Draw a shaded row or a sloped line that leaves non-zero fractions in the accumulators, then draw a second one
 that rewrites only the integer start and colour registers, once with the flag set and once clear, and compare the pixels (a line's
 minor-axis pixel, or a dithered colour). The question stays in [questions/README.md](../../questions/README.md).
@@ -126,6 +144,7 @@ and none shows it relies on either result.
 | OpenGL `__glRexFillRGBSubTriangle` (`libGLcore.so` 0x0db04258 to 0x0db04324, read in full) | Stores `XENDI` = right edge - 1 and runs the command on every row of the triangle, with no comparison of the two edges. A row with equal edges goes out with the end one before the start. | established [binary] |
 | OpenGL `__glRexFlatRGBSpan` (0x0da4b59c) | `XENDI` = x + width - 1 with no width test. The stippled variants (0x0da4b664, 0x0da4b8a8) skip only the `ZPATTERN` writes when the width is zero or less. | established [binary] |
 | IRIS GL `__subtri_rgb`, `__subtri`, `__subtri_sh` | Per row: the start from an integer edge walker, the end from a float edge walker, no comparison between them. | established [binary] |
+| IRIS GL `__sboxf`, the rectangle and `clear` routine (0x0f122130 to 0x0f12233c, read in full) | Compares the two x values and swaps them when the second is smaller, so a rectangle or clear never sends an x end before the start. In its patterned path the row loop steps the y by plus or minus one toward the end y, so a reversed y is handled in the library. | established [binary] |
 | IRIS GL `bongo` in the model trace | Of 248,834 patterned rows, 34,695 have the end's integer part one before the start and 4,830 two before (together 15.9 per cent). | established as what the guest sends (model trace, not a board); the integer part only |
 
 **Reading.** The OpenGL triangle loop turns a half-open edge pair into an inclusive start and end, so an empty row is an end one before the
@@ -133,6 +152,10 @@ start, and the library does not filter it. The X server filters exactly that cas
 three register stores, so it does not show the chip's behaviour. If the chip drew one pixel for such rows, every OpenGL triangle row
 with equal edges would carry a stray pixel, and the IRIS GL, which sends such rows for 15.9 per cent of the `bongo` rows, would carry many more. Both libraries shipped
 as the Entry board's main drawing path. That leans towards "no pixels" for an end exactly one before the start, weakly: **inferred**.
+
+**Denominator (2026-12-04).** The 248,834 patterned rows are the model trace's `ZPATTERN` writes. Section 5 shows that the 317 patterned clears of that trace
+write 100 rows each, 31,700 rows with start 0 and end 99, so they are in the count and cannot be among the 39,525 short rows. The log is not held, so whether
+the earlier tally included them is unverified; if it did, the share of the polygon rows (217,134) is 18.2 per cent, not 15.9. The reading below does not depend on it.
 
 **The end has a fraction.** The IRIS GL writes the end through `XENDF`, with 11 fraction bits (0x835 plus a fraction in the case above), and the
 start through `XSTARTI`. Nothing shows whether the chip compares the pixel position with the whole end value, with its integer part or with a rounded
@@ -166,6 +189,14 @@ builders named on this page and the pages it links, not by a search of every con
 `ide.IP20` image tests `COMMAND` only through the register read-back path (patterns to the SET offset, a zero store at the GO alias to run
 whatever the latched command is), and none of the command words found in it has an opcode of 4 or above.
 
+**Added 2026-12-04.** The two IP20 PROMs (070-8116-004 and -005, same result) build every command word they issue by a `lui` of an upper half in the 0x3000
+to 0x3021 range followed by an `ori`. The nine words found in the 4.0.5G image (file offsets 0x12940 to 0x12994 and 0x333a8 to 0x33850) are 0x30200021, 0x30210021, 0x30200023, 0x30000329,
+0x30000001, 0x300005b9, 0x300005a9, 0x300005a1 and 0x30080329 (the scroll copy); every one has opcode 0, 1 or 3, and none has bit 18. **Established** for those words, **not exhaustive** (a word built without `lui`, or
+from a table, would not be found). The ide source's command stores (every `set.command` and `go.command` in the LG1 diagnostic shell, its DMA tests and the
+standalone graphics library, found by a text search) use only `REX_NOP`, `REX_DRAW` and `REX_LDPIXEL` as opcodes; the anti-aliased opcodes appear in no shipped
+source or binary read, only as names in the header. The IRIS GL `clear` and rectangle routine (section 5) builds its words from the base word by ORing 0x200 or 0x480,
+so it adds no opcode either. **Established** for that routine.
+
 Nothing in the software reacts to a hung or erroring engine in a way that names a cause. The kernel and the PROM treat a board whose busy bit never
 clears as absent, and the kernel's FIFO timeout kills the offending process; neither is tied to any particular command word.
 
@@ -175,3 +206,84 @@ hang shows as busy that never clears; an ignored command as busy clearing and no
 
 **For a model.** Until then a model should treat these values as an unimplemented command and make it visible: log the access, change no
 pixel, clear busy, raise no bus error. That is a stated approximation, not a hardware fact.
+
+## 5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it
+
+An emulator run of the IRIS GL `bongo` saver on the Entry model shows `clear` arriving as `0x3004c5a9` with 100 rows, every fourth row
+carrying a non-zero pattern word, so one pixel in sixteen is cleared and older frames stay on screen. The question is whether the library or the demo is at
+fault. Neither is: the command words are what the library sends for a clear while a sparse pattern is current, and `bongo` makes one current on purpose.
+
+| Statement | Grade |
+|---|---|
+| The `clear` manual page says the current polygon fill pattern and write mask affect it; the `defpattern` page says patterns also affect the filling of the window when `clear` is called and pattern 0 is the solid default; the `setpattern` page says an undefined index selects it. | established (published, IRIX 6.5 base media manual pages) |
+| The Entry `libgl.so` implements that: `clear` runs the stippled-rectangle routine `__sboxf`, which takes a solid path (`0x...329`, no pattern) only when the context's pattern table pointer is null, and otherwise the patterned path (`0x...5a9`, one `ZPATTERN` word per row). | established [binary] |
+| The pattern table pointer is null for pattern 0, for an undefined index and for a user pattern whose rows are all ones; any other pattern makes it point at a 32-entry table. | established [binary] |
+| `bongo` defines sixteen patterns of 16 by 16, each with one pixel in sixteen set, and calls `setpattern` with one of them before every `clear` between its frame 1025 and frame 3583; it uses pattern 0 for frames 1 to 1024 and 3584 to 4096. | established [binary] |
+| So the library would be wrong to issue a solid clear in the sparse phase, and the 100 patterned rows are correct output. | established for the library's behaviour; the manual page is the specification |
+| The demo means this as a fade: it runs single-buffered in that phase and each frame erases a different sixteenth of the pixels, so a pixel is erased once in sixteen frames and the old frames thin out. | inferred (the reading of its code; nothing documents the intent) |
+| Which sixteenth of the window pixels the chip clears, and whether the pattern phase is the window's or the screen's. | unknown, see the end of this section |
+
+**Where the pattern word comes from [binary].** `defpattern` is `gl_g_defpattern` (`libgl.so` 0x0f109c0c). For size 16 it makes a record whose table has 32 words: each
+16-bit mask row is copied into both halves of a 32-bit word, and mask row i lands in entries 15 - i and 31 - i. It ANDs all rows; if the result is 0xffff the record's
+table pointer (record + 8) is set to null, otherwise to the table (record + 12). Size 32 builds each table word from two mask halfwords; size 64 is rejected with an error.
+`setpattern` is `gl_setpattern` (0x0f109aa0, reached through `gl_i_setpattern` 0x0f109ecc): index 0, or an index with no record, selects the default record at
+0x0f15e960, whose table pointer is null in the file image; any other index copies its record's table pointer into the context word at offset 0x370.
+`clear` is the dispatcher `__GLclear` (0x0f096d40), which picks `gl_i_clear` (0x0f0a5080), `gl_c_clear` (0x0f0a50bc) or `gl_d_clear` (0x0f0c1ec4) from two global mode flags; `gl_i_clear` passes the current context to `_clear` (0x0f0a7cb0), and only that variant was read. `_clear` clears bit 0x40 of the
+context's flag halfword at 0x180 for the call (the stores read show `__sboxf` then takes its float-coordinate path, hence the `XSTARTF`/`YSTARTF` stores in the trace), builds the two corners
+from a geometry record of the context at offset 0x178 (the `0.0` and `99.0` of the trace, with the 6144.0 bias added), and calls `__sboxf` (0x0f122130 to 0x0f12233c, read in full).
+`__sboxf` loads the context's base command word (offset 0x1a4; 0x3004c129 in the trace: the block fill 0x30040129 plus the dither and RGB-mode bits) and, if the table
+pointer at 0x370 is null, stores the base word ORed with 0x200 (`STOPONY`) at the `COMMAND` GO offset 0x800: `0x3004c329`, which is the solid clear. If it is not
+null it writes zero to 0x800 (a no-op that latches the coordinates), stores the base word ORed with 0x480 (`ENZPATTERN` and `XYCONTINUE`) at the `COMMAND` SET offset: `0x3004c5a9`, then
+writes one word to `ZPATTERN` GO (0x860) for each row from the start y to the end y, stepping by one in the direction of the end: entry (y & 31) of the table,
+rotated left by (start x & 31). Both come from `_ITRUNC` (0x0f0a28cc), which takes bits 22:11 of the biased float, so they are the window-relative coordinate plus 0x800.
+For the clear the start x is 0 and the rotation is 0, so the row word is the table entry for the row. The command word is stored once per clear, not once per row.
+
+**What `bongo` does [binary].** `init_objects` (0x10002040) calls `defpattern` sixteen times (loop 0x10002260 to 0x100022f8): pattern n = 1 to 16, size 16, with mask
+rows built from two data tables: `patter` (0x10015098: 0x1111, 0x4444, 0x8888, 0x2222) and `poff` (0x100150a0: 0, 2, 1, 3). Pattern n sets four of the sixteen mask rows,
+rows poff[(n-1) >> 2] + 0, 4, 8 and 12, to `patter[(n-1) & 3]`, and leaves the other twelve zero: one set pixel in every 4 by 4 cell, 16 of 256 pixels. The sixteen
+patterns use each of the sixteen cell positions once, so together they cover every pixel. The `bongo` rows of the model trace, with their four non-zero words 0x11111111,
+0x22222222, 0x44444444 and 0x88888888 on one row in four, are these tables: one row in four times one pixel in four is 6.25 per cent of the pixels ([window page](../../platforms/lg1/window-origin-and-clip.md#4-what-bongo-sends-emulator-side-guest-stores)).
+`run` (0x100035bc) is called once per frame and ends with `swapbuffers`. It increments a frame counter (the word `k`, 0x10015c0c) first and branches on it:
+
+| Counter n | What `run` does before drawing | Pattern for that frame's clear and faces |
+|---|---|---|
+| 1 to 1023 | `cpack(0)`, `clear()` (0x10003e74) | 0, solid; double-buffered |
+| 1024 | `cpack(0)`, `clear()`, `singlebuffer()`, `gconfig()`, `setpattern(1)` (0x1000412c to 0x10004194) | the clear is solid; pattern 1 from here; single-buffered |
+| 1025 to 3583 | `setpattern((n & 15) + 1)`, `cpack(0)`, `clear()` (0x10003f84, 0x100041c0, 0x10003fec, 0x1000404c) | pattern (n & 15) + 1, cycling 1 to 16; single-buffered |
+| 3584 | `doublebuffer()`, `setpattern(0)`, `gconfig()`, `cpack(0)`, `clear()`, then it resets its object state (0x10004228 to 0x10004304) | 0, solid; double-buffered |
+| 3585 to 4095 | `cpack(0)`, `clear()` (0x100040b0) | 0, solid |
+| 4096 | `cpack(0)`, `clear()`, counter set back to 1022 (0x10004308) | 0, solid; the cycle restarts two frames before 1024 |
+
+The import slots were matched to names through the stubs of the dynamic table (symbol numbers 0x43 `defpattern`, 0x55 `clear`, 0x56 `setpattern`, 0x45 `cpack`,
+0x57 `singlebuffer`, 0x3c `gconfig`, 0x3a `doublebuffer`). The counter and the branch targets were read in full; the state words the branches also set
+(object tables and a few flags) were not traced and are not needed here. The saver's `defaults` entry runs it as `/usr/sbin/haven -n /usr/sbin/bongo`. The held 6.5 binary
+is `usr/sbin/bongo`; no `/usr/demos/bin/bongo` is held, and the IRIX 6.2 demo of the same name (the model trace's guest) was not compared.
+
+**Counts against the model trace.** The trace holds 1024 solid clears (`0x3004c329`) and 317 stores of `0x3004c5a9`. The first number is the counter reaching 1024, whose
+clear is still solid; the second is 317 sparse-phase clears, frames 1025 to 1341, of 100 rows each (31,700 `ZPATTERN` writes). The earlier note that these 317 words are
+"glyph-style pattern rows" was wrong and is corrected on the window page. **Inferred** for the frame numbers (the trace is not held;
+the match of 1024 is the evidence).
+
+**What this means for the emulator.** A model that draws the 100 patterned rows with only the set pixels of each word (repeating every 32 pixels from the start x, the inferred reading of section 1) shows what the library asks for.
+The old frames that remain are the demo's design, and a solid clear in the sparse phase would be a model fault. Rows of the clear start at window column 0 and end at 99, so
+the word is not rotated and the pixel positions follow the table: the same positions in every clear that uses the same pattern, shifting from frame to frame as the pattern index
+cycles.
+
+**What the code leaves open.** The library computes the row index and the rotation from window-relative coordinates (the window origin comes from `XYWIN`, which the library never
+writes). The `defpattern` manual page says the tiles are aligned to the left and bottom edges of the screen. The two agree for a window at an origin that is a multiple of 32
+pixels in x and y, or if the chip adds the window origin to the pattern phase itself; neither is shown, so a window at (25, 25), as in the trace, may be drawn with a
+different phase from the manual's. **Unknown**; this is a phase question and does not change the density or the "one row in four". The direction in which mask row 0 maps to the
+screen (the table is stored in reverse row order against the y that the library steps) is also unknown. A board test would settle both: with `XYWIN` zero and then non-zero,
+draw one patterned row with a start x of 0 and 5 and read back where the set pixels fall.
+
+## Still unknown, and what would settle it
+
+| Question | Grade now | What would settle it |
+|---|---|---|
+| Does `clear` honour the current pattern? (answer 1) | established: the manual, the library and `bongo` agree, sections 1 and 5 | nothing further for the software side |
+| How the chip turns one `ZPATTERN` word into a span longer than 32 pixels, and whether the phase is the span start, the window or the screen | unknown (repeat from the span start is inferred) | the board test at the end of section 1 and the `XYWIN` variant at the end of section 5; a published framebuffer capture of an IRIS GL stippled rectangle or `clear` from an Entry board |
+| Whether the library's window-relative pattern phase matches the manual's screen-aligned tiles, and which screen row mask row 0 lands on | unknown | the same tests |
+| What `INITFRAC` does (answer 2); whether it resets colour fractions at a span start | unknown; no software depends on it, and the ide source's use only on the line draw points at the minor-axis start fraction, not at colour (inferred, weak) | a line and a shaded row drawn with stale fractions left in the accumulators, with the flag set and clear, then compared (end of section 2) |
+| What a row with its end before its start draws (answer 3) | unknown; no pixel for an end exactly one before is the weak reading | the `XSTARTI` 20, `XENDI` 19 test at the end of section 3, and a tally of the low 11 bits of `XENDF` for the trace rows whose integer end is one before the start (the log is not held) |
+| What opcodes 4 to 7 do (answer 4) | unknown; no shipped software or source issues them | the opcode test at the end of section 4, or a published description of the anti-aliased line opcodes |
+| What the IP12 (R3000 Indigo) Entry library and the 6.2 `bongo` do | not read: no IP12 Entry-arch `libgl.so` and no `/usr/demos/bin/bongo` is held | extract the Entry-arch libraries and the demo from IRIX 5.3 or 6.2 media; the 6.5 routines here are the expected same code (their command words match the 6.2 model trace) |

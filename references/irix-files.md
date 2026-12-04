@@ -177,3 +177,16 @@ IRIX 6.5 base media: the held `lg1.a` (member `light.o`), `lg1mc.so` and the `us
 | `usr/sbin/bongo` (6.5 base; IRIS GL screen saver "Octahedra"; import table and `.rodata` names only) | `0b195eb8ce20c80b3421d033a36527d152724d452fa195e44c6773c5b3fafed8` |
 
 The REX3 specification listed above was read again for the `LENGTH32` and `ZPATTERN` passages (sections 3.5.4.2 and 3.8.1); used only for the sibling chip.
+
+## Files read for the clear and pattern section (2026-12-04)
+
+IRIX 6.5 base media: the held `usr/gfx/arch/IP20LG1MC/libgl.so` (`1ccdbf47...`, read for `clear`, `setpattern`, `defpattern` and `__sboxf`), `usr/sbin/bongo` (`0b195eb8...`,
+read in full: `init_objects`, `run`, the data words `patter` and `poff`), and the two IP20 PROMs listed above (command-word immediates only). New here, from `usr/share/catman/g_man/cat3/standard/` of the same media:
+
+| Item | SHA-256 |
+|---|---|
+| `clear` (manual page `clear(3G)`) | `8245a5c5c33ba36cd61f9c2c425d399402bebb12ba410d0b9de7e0d6542ff470` |
+| `setpattern` (manual page `setpattern(3G)`) | `71504df1635837996b89e9708e1448d04b9a129321bc105b7a856a06fc609d7d` |
+| `defpattern` (manual page `defpattern(3G)`) | `d879a94742901b48045e25383ed2304336b0dbbdea5b0405c3204d376d1619d9` |
+
+The ide diagnostic source for the LG1 board and the standalone graphics library were read from the IRIX source tree for command words only; the page cites them as "the ide source".

@@ -13,7 +13,7 @@
 {"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":15,"section":"Sources","state":"To do"}
 {"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":16,"section":"Review (2026-11-23) of this section","state":"To do"}
 {"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":17,"section":"Who reads the +0x2c word","state":"To do"}
-{"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":18,"section":"Who reads the +0x2c word","state":"To do"}
+{"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"understood","row":18,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"Done"}
 {"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":19,"section":"Who reads the +0x2c word","state":"To do"}
 {"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"understood","row":20,"section":"Who reads the +0x2c word","state":"Done"}
 {"doc":"platforms/newport/README.md#newport-the-indy-and-indigo2-graphics-board-8-bit-against-24-bit","grade":"named-only","row":21,"section":"Newport: the Indy and Indigo2 graphics board, 8-bit against 24-bit","state":"To do"}
