@@ -144,7 +144,7 @@ and none shows it relies on either result.
 | OpenGL `__glRexFillRGBSubTriangle` (`libGLcore.so` 0x0db04258 to 0x0db04324, read in full) | Stores `XENDI` = right edge - 1 and runs the command on every row of the triangle, with no comparison of the two edges. A row with equal edges goes out with the end one before the start. | established [binary] |
 | OpenGL `__glRexFlatRGBSpan` (0x0da4b59c) | `XENDI` = x + width - 1 with no width test. The stippled variants (0x0da4b664, 0x0da4b8a8) skip only the `ZPATTERN` writes when the width is zero or less. | established [binary] |
 | IRIS GL `__subtri_rgb`, `__subtri`, `__subtri_sh` | Per row: the start from an integer edge walker, the end from a float edge walker, no comparison between them. | established [binary] |
-| IRIS GL `__sboxf`, the rectangle and `clear` routine (0x0f122130 to 0x0f12233c, read in full) | Compares the two x values and swaps them when the second is smaller, so a rectangle or clear never sends an x end before the start. In its patterned path the row loop steps the y by plus or minus one toward the end y, so a reversed y is handled in the library. | established [binary] |
+| IRIS GL `__sboxf`, the rectangle and `clear` routine (0x0f122130 to 0x0f12233c, read in full) | Compares the two x values and swaps them when the second is smaller, so a rectangle or clear never sends an x end before the start. The library also puts the two y values in order first (0x0f1221a4 to 0x0f1221c8), so in practice its patterned row loop steps upward. | established [binary] |
 | IRIS GL `bongo` in the model trace | Of 248,834 patterned rows, 34,695 have the end's integer part one before the start and 4,830 two before (together 15.9 per cent). | established as what the guest sends (model trace, not a board); the integer part only |
 
 **Reading.** The OpenGL triangle loop turns a half-open edge pair into an inclusive start and end, so an empty row is an end one before the
@@ -189,9 +189,9 @@ builders named on this page and the pages it links, not by a search of every con
 `ide.IP20` image tests `COMMAND` only through the register read-back path (patterns to the SET offset, a zero store at the GO alias to run
 whatever the latched command is), and none of the command words found in it has an opcode of 4 or above.
 
-**Added 2026-12-04.** The two IP20 PROMs (070-8116-004 and -005, same result) build every command word they issue by a `lui` of an upper half in the 0x3000
-to 0x3021 range followed by an `ori`. The nine words found in the 4.0.5G image (file offsets 0x12940 to 0x12994 and 0x333a8 to 0x33850) are 0x30200021, 0x30210021, 0x30200023, 0x30000329,
-0x30000001, 0x300005b9, 0x300005a9, 0x300005a1 and 0x30080329 (the scroll copy); every one has opcode 0, 1 or 3, and none has bit 18. **Established** for those words, **not exhaustive** (a word built without `lui`, or
+**Added 2026-12-04.** The two IP20 PROMs (070-8116-004 and -005, same result) build command words with a `lui` of an upper half in the 0x3000
+to 0x3021 range followed by an `ori`. The nine words found in the 4.0.5G image (file offsets 0x12940 to 0x12994 and 0x333a8 to 0x33850) are command words the PROM builds with `lui` and `ori`: 0x30200021, 0x30210021, 0x30200023, 0x30000329,
+0x30000001, 0x300005b9, 0x300005a9, 0x300005a1 and 0x30080329 (the scroll copy). Here the opcode is the low three bits of the command word. All nine have opcode 0, 1 or 3, and none has bit 18. Another 43 words in 0x30000000 to 0x3021ffff sit in record tables; some have opcode 6 or 7 or bit 18 set, and whether they are command words is unknown. **Established** for those nine words, **not exhaustive** (a word built without `lui`, or
 from a table, would not be found). The ide source's command stores (every `set.command` and `go.command` in the LG1 diagnostic shell, its DMA tests and the
 standalone graphics library, found by a text search) use only `REX_NOP`, `REX_DRAW` and `REX_LDPIXEL` as opcodes; the anti-aliased opcodes appear in no shipped
 source or binary read, only as names in the header. The IRIS GL `clear` and rectangle routine (section 5) builds its words from the base word by ORing 0x200 or 0x480,
@@ -239,20 +239,20 @@ rotated left by (start x & 31). Both come from `_ITRUNC` (0x0f0a28cc), which tak
 For the clear the start x is 0 and the rotation is 0, so the row word is the table entry for the row. The command word is stored once per clear, not once per row.
 
 **What `bongo` does [binary].** `init_objects` (0x10002040) calls `defpattern` sixteen times (loop 0x10002260 to 0x100022f8): pattern n = 1 to 16, size 16, with mask
-rows built from two data tables: `patter` (0x10015098: 0x1111, 0x4444, 0x8888, 0x2222) and `poff` (0x100150a0: 0, 2, 1, 3). Pattern n sets four of the sixteen mask rows,
-rows poff[(n-1) >> 2] + 0, 4, 8 and 12, to `patter[(n-1) & 3]`, and leaves the other twelve zero: one set pixel in every 4 by 4 cell, 16 of 256 pixels. The sixteen
+rows built from two data tables: a halfword table at 0x10015098 (0x1111, 0x4444, 0x8888, 0x2222) and a word table at 0x100150a0 (0, 2, 1, 3). Pattern n sets four of the sixteen mask rows,
+rows W[(n-1) >> 2] + 0, 4, 8 and 12, to H[(n-1) & 3] (W the word table, H the halfword table), and leaves the other twelve zero: one set pixel in every 4 by 4 cell, 16 of 256 pixels. The sixteen
 patterns use each of the sixteen cell positions once, so together they cover every pixel. The `bongo` rows of the model trace, with their four non-zero words 0x11111111,
 0x22222222, 0x44444444 and 0x88888888 on one row in four, are these tables: one row in four times one pixel in four is 6.25 per cent of the pixels ([window page](../../platforms/lg1/window-origin-and-clip.md#4-what-bongo-sends-emulator-side-guest-stores)).
-`run` (0x100035bc) is called once per frame and ends with `swapbuffers`. It increments a frame counter (the word `k`, 0x10015c0c) first and branches on it:
+`run` (0x100035bc) is called once per frame and ends with `swapbuffers`. It increments a frame counter (at 0x10015c0c) first and branches on it:
 
 | Counter n | What `run` does before drawing | Pattern for that frame's clear and faces |
 |---|---|---|
 | 1 to 1023 | `cpack(0)`, `clear()` (0x10003e74) | 0, solid; double-buffered |
-| 1024 | `cpack(0)`, `clear()`, `singlebuffer()`, `gconfig()`, `setpattern(1)` (0x1000412c to 0x10004194) | the clear is solid; pattern 1 from here; single-buffered |
+| 1024 | `cpack(0)`, `clear()` (0x1000413c), `singlebuffer()` (0x10004148), `gconfig()`, `setpattern(1)` (0x10004190) | the clear is solid; `setpattern(1)` follows it; single-buffered |
 | 1025 to 3583 | `setpattern((n & 15) + 1)`, `cpack(0)`, `clear()` (0x10003f84, 0x100041c0, 0x10003fec, 0x1000404c) | pattern (n & 15) + 1, cycling 1 to 16; single-buffered |
 | 3584 | `doublebuffer()`, `setpattern(0)`, `gconfig()`, `cpack(0)`, `clear()`, then it resets its object state (0x10004228 to 0x10004304) | 0, solid; double-buffered |
 | 3585 to 4095 | `cpack(0)`, `clear()` (0x100040b0) | 0, solid |
-| 4096 | `cpack(0)`, `clear()`, counter set back to 1022 (0x10004308) | 0, solid; the cycle restarts two frames before 1024 |
+| 4096 | `cpack(0)`, `clear()`, counter set back to 1022 (0x10004330 to 0x1000433c) | 0, solid; the cycle restarts two frames before 1024 |
 
 The import slots were matched to names through the stubs of the dynamic table (symbol numbers 0x43 `defpattern`, 0x55 `clear`, 0x56 `setpattern`, 0x45 `cpack`,
 0x57 `singlebuffer`, 0x3c `gconfig`, 0x3a `doublebuffer`). The counter and the branch targets were read in full; the state words the branches also set
