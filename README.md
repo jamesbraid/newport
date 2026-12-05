@@ -18,7 +18,7 @@ Done is a role written, graded and cited; Partial is located but not yet explain
 | ucode | 0 | 0 | 0 | 0 | 0.0 | - |
 | spec-registers | 0 | 0 | 0 | 0 | 0.0 | - |
 
-Checklist key `81f3fe710810` (23 files in scope); cross-workspace check: gr2 0a0ee8c5c4ea, kona 4f7b988ce39e.
+Checklist key `a7d9447d221d` (23 files in scope); cross-workspace check: gr2 0a0ee8c5c4ea, kona 4f7b988ce39e.
 <!-- re-status:end -->
 
 Nothing is written yet beyond the workspace layout. Every fact will note the binary, document or public driver it came from and whether it is established, inferred or unknown.
