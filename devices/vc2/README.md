@@ -34,7 +34,7 @@ The colour-map (CMAP) specification is not held, so what the colour map does wit
 | Where the glyph lives | VC2 RAM word address **0x500**, set through the Cursor Entry Pointer (index 1). Same in the PROM, the kernel, the X server and the ide diagnostic. Linux defines the constant (`VC2_CGLYPH_ADDR`) but loads its glyph at whatever the entry pointer already holds. | **established** |
 | How it is loaded | Index 7 (RAM Address) is written with 0x500, then each 16-bit word is stored to the RAM data register (CRS 3); the address auto-increments after every word. | **established** (specification, kernel, PROM, X server, Linux) |
 | Cursor position | Index 2 (X) then index 3 (Y), written in that order; the VC2 latches both at the Y write. Position is the glyph's top-left corner and is measured from a point left of and above the visible screen. IRIX adds **29** to X and **31** to Y after subtracting the hot spot. | **established** for the registers, order and IRIX constants; the origin of 29 is **inferred** |
-| Enable and mode | Display Control Register (index 0x10): bit 4 cursor function, bit 7 cursor display, bit 8 crosshair instead of glyph, bit 9 64 x 64 glyph. | **established** (specification, plus macro values from the MCO header and the kernel's `0x9b` constant) |
+| Enable and mode | Display Control Register (index 0x10): bit 4 cursor function, bit 7 Cursor Enable, bit 8 crosshair instead of glyph, bit 9 64 x 64 glyph. | **established** (specification, plus macro values from the MCO header and the kernel's `0x9b` constant) |
 | Colours | The VC2 drives a 2-bit code per pixel. The XMAP9 turns it into colour-map address `(CRS3 << 5) \| code`; IRIX sets CRS 3 to 0xE7, so **0x1CE0 to 0x1CE3**. Code 0 is transparent. | **established** for the address; that code 1 is the bit-0 plane and 2 the bit-1 plane is **inferred** |
 | Hot spot | Not in hardware. The kernel subtracts a per-board hot spot, set by the X server through kernel request 21001, from the pointer position. | **established** |
 
@@ -186,9 +186,9 @@ PROM and kernel write.
 | 4 | **cursor function enable** | the VC2 reads cursor data; when clear, "undefined" cursor values | set at init; the X server sets and clears it with bit 7 |
 | 5 | gensync enable | | kernel `initVC2` sets it when timing-table flag 0x08 is set, and adds bit 10 when flag 0x10 is set as well |
 | 6 | interlace | | set from a timing flag |
-| 7 | **cursor display enable** | 0 drives zeros on the cursor lines, 1 drives the cursor; takes effect at once, not at the next retrace | set at init; the X server sets and clears it with bit 4 |
+| 7 | **Cursor Enable** | 0 drives zeros on the cursor lines, 1 drives the cursor; takes effect at once, not at the next retrace | set at init; the X server sets and clears it with bit 4 |
 | 8 | **cursor mode** | 0 glyph, 1 crosshair | X server sets it for the crosshair cursor, clears it for a glyph |
-| 9 | **cursor size** | 0 32 x 32 x 2, 1 64 x 64 x 1 (glyph mode only) | only the ide `ng1vc2cursormode` command |
+| 9 | **cursor size** | 0 32 x 32 x 2, 1 64 x 64 x 1 (glyph mode only; specification section 3.1.3, PDF p.12) | only the ide `ng1vc2cursormode` command |
 | 10 | genlock select | 0 Gen0, 1 Gen1 | |
 
 **Established** for each use:
