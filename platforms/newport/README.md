@@ -7,7 +7,7 @@ the depth and what a 24-bit board changes for software against an 8-bit one. It 
 [LG1](../lg1/README.md).
 
 Grades follow [AGENTS.md](../../AGENTS.md). Review 2026-11-27. Sources: the IRIX 6.5.7 source tree's PROM library
-(`stand/arcs/lib/libsk/graphics/NEWPORT/ng1_init.c`) and ide diagnostics (`stand/arcs/ide/fforward/graphics/NEWPORT/`), read for
+(the PROM library's Newport init routine) and ide diagnostics (the ide source directory), read for
 the functions named; the IRIX 6.5 base media IP22 kernel archive `ng1.a` (all six members, `newport_init.o` read for the XMAP9 and depth code) and the X server
 module `usr/lib/X11/dyDDX/ng1.so`, from the same disc as the hashes in [irix-files.md](../../references/irix-files.md); the REX3,
 XMAP9 and RO1 specifications; the Linux v7.2-rc7 and NetBSD Newport drivers. Nothing was run on a board. The colour-map
@@ -62,7 +62,7 @@ panel case; the 0xd5 value for the PROM is **inferred** from the specification's
 | Pixel sizes in the mode table | 4-bit and 8-bit colour index and RGB, double-buffered 4+4 | adds 12-bit colour index and RGB (double-buffered), 24-bit RGB, RGBA forms, overlay and underlay planes | **established**, specification tables 3d and 3f; the ide diagnostics refuse the 24-bit-only visuals on an 8-bit board |
 | Overlay and underlay | none while pop-up is on (the PROM and kernel leave it on) | 8-bit overlay, underlay, or 4+4, through mode-table aux fields | **established** |
 | REX3 write mask | `WRMASK` 0xff; the specification says the low bits serve an 8-bit system | 0xffffff, or 0xffff00 for overlay, 0xfff or 0xfff000 for a 12-bit buffer | **established** |
-| REX3 depths used | draw depth 8 and host depth 8; RGB mode there is 3-3-2 | draw depth 24 and host depth 32 for true colour (host pixel in bits 23:0, red least significant); 12-bit modes | **established** for the diagnostics' choices, **source** `ng1visuals.c`; REX3 drawing in other depth pairs is not described here |
+| REX3 depths used | draw depth 8 and host depth 8; RGB mode there is 3-3-2 | draw depth 24 and host depth 32 for true colour (host pixel in bits 23:0, red least significant); 12-bit modes | **established** for the diagnostics' choices, **source** the ide visuals code; REX3 drawing in other depth pairs is not described here |
 | PROM clear at start | pop-up planes, then the frame buffer at depth 8 | pop-up planes, then the **overlay planes** (mask 0xffff00), then the frame buffer at depth 24 | **established**, `Ng1RegisterInit`; the PROM console then runs at 8-bit colour index on both (it reprograms draw mode 1 to 8/8 afterwards) |
 | XMAP9 mode table at start | all 32 entries are 8-bit colour index (0x400) on both | same | **established**, `Ng1XmapInit` |
 | Colour map | 8K entries on both; colour index uses 256-entry maps selected by the mode entry's MSB field | same, plus RGB ramps used by 24-bit and 12-bit RGB modes | **established** from the XMAP9 specification; internals **unknown** (no specification held) |

@@ -53,7 +53,7 @@ the board page read them as independent bits; corrected with this page). **Estab
 |---|---|---|
 | 1 (0x20000000) | `initRex`, PROM, every ordinary draw, `rexInitHW` second clear | the 8-bit displayed pixel planes |
 | 2 (0x40000000) | kernel `rexClear` first clear; X `rexClearOverlays` (0x5e30e574) | clears rectangles to colour 0 (command 0x329, `XSTATE` 0x03ff0000); overlay and pop-up window pixels (**inferred** from the name and from the bank-3 windows below) |
-| 3 (0x60000000) | `rexInitHW` first clear; `rexDrawCID` (0x5e30e454) | fills rectangles with a value that the code limits to 0 to 3 (`XSTATE` 0x03ff0000 plus the value); the ide CID test writes and reads back only 0 to 3 (`stand/arcs/ide/fforward/graphics/LIGHT/cid.c`, **[source]**), so this is a two-bit plane |
+| 3 (0x60000000) | `rexInitHW` first clear; `rexDrawCID` (0x5e30e454) | fills rectangles with a value that the code limits to 0 to 3 (`XSTATE` 0x03ff0000 plus the value); the ide CID test writes and reads back only 0 to 3 (the ide CID test, **[source]**), so this is a two-bit plane |
 
 The window-id planes are what the `AUX2` low bits use: **[hdr]** names bits 3:0 screen mask 0 to 3 enable, bits 7:4 their polarity
 and bits 23:8 four 4-bit CID match fields, so 0xf11 (written around the X server's line, point and span batches) reads as screen mask 0
@@ -81,19 +81,19 @@ choice). Whether overlay pixel 0 is transparent, and how the planes are combined
 | 0x10 to 0x1f | `rexStorePupColors` (0x5e306588), at index + 0x10, 16-bit components shifted down to 8 bits | the pop-up colour map (hardware map 3, display ID index 32; hardware map 4 is the 4-plane maps' bank 3 at offset 0, DID 6): whatever clients store into it |
 | pixel + 0x30, pixel + 0x40 | `rexStoreNormalColors` for hardware maps 5 and 6 | overlay-visual colour maps (DIDs 7 and 8) |
 | 0x21, 0x22, 0x23 | the cursor colour routine (0x5e308640) | cursor colours; VC1 register 0x26 (cursor mode) selects the map |
-| 1, 2 | the PROM's board library (`Lg1SetCursorColor`, `stand/arcs/lib/libsk/graphics/LIGHT/lg1_init.c`, **[source]**) | red and white; it sets cursor mode 0xc000 |
+| 1, 2 | the PROM's board library (`Lg1SetCursorColor`, the PROM library's LG1 init routine, **[source]**) | red and white; it sets cursor mode 0xc000 |
 
 Everything else in bank 3 stays at the zero `bt479Init` wrote (banks 0, 2 and 3 are cleared; bank 1 is the grey ramp), so **an
 overlay or pop-up pixel that selects a bank-3 entry nobody stored reads black, not magenta**. The tools that load them are the X
 server (the table above, on client requests) and the cursor code; no other shipped program was found that writes bank 3.
 
 **The IRIS logo colour [source, established; no tie to bank 3].** The PROM's graphical logo is not an overlay entry. Its colours are
-palette entries 48 to 50 of the normal bank (`stand/arcs/include/style.h`, `stand/arcs/lib/libsk/graphics/htport.c` at the colour
-setup, `stand/arcs/lib/libsc/gui/background.c`): index 49 for the logo is loaded as (0x4b, 0x00, 0x83), a violet; index 50 for its
+palette entries 48 to 50 of the normal bank (the PROM's style header, the PROM library's colour setup code at the colour
+setup, the PROM's background code): index 49 for the logo is loaded as (0x4b, 0x00, 0x83), a violet; index 50 for its
 shadow as (0x5f, 0x5f, 0x92); index 48 for the company name as yellow (0xff, 0xff, 0x00). The PROM's colour-map function selects bank 0 on the Bt479 path
-(it writes control byte 0x0f at address 0x82 first; `stand/arcs/lib/libsk/graphics/LIGHT/lg1_tp.c`). None of the PROM logo colours is magenta (0xff, 0x00, 0xff). The one magenta
+(it writes control byte 0x0f at address 0x82 first; the PROM library's LG1 test-pattern routine). None of the PROM logo colours is magenta (0xff, 0x00, 0xff). The one magenta
 found is GL colour index 5 of the default colour-index map in the ide diagnostics
-(`stand/arcs/ide/fforward/graphics/LIGHT/maps.h`), which is the usual GL colour 5. If the model draws magenta where the logo should be violet, check that the write
+(the ide colour-map table), which is the usual GL colour 5. If the model draws magenta where the logo should be violet, check that the write
 to index 49 (`CONTROL` 0x0f, `WRITE_ADDR` 49, three bytes through `PALETTE_RAM`) reaches bank 0 and that the screen is not being read
 through another bank. The program that draws the "IRIS" logo on the login screen was not identified (`xdm`'s resources name only a
 greeting; the 5.3 `clogin` was not read), so its colour index and bank are **unknown**.

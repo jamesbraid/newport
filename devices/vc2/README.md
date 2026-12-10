@@ -12,10 +12,10 @@ Sources (hashes and paths in [irix-files.md](../../references/irix-files.md)):
 - the VC2 Specification, revision 2.0, 17 May 1993 (Library `erikarn-sgi_indy_vc2.pdf`; text read in full, the cursor-table figure
   read as an image);
 - the REX3 and XMAP9 specifications, for the bus and the colour-map address;
-- the IRIX 6.5.7 source tree's PROM library (`stand/arcs/lib/libsk/graphics/NEWPORT/ng1_init.c`, `np_timing.h`,
-  `stand/arcs/lib/libsk/graphics/CURSOR/vc1cursor.c`), the ide diagnostics (`stand/arcs/ide/fforward/graphics/NEWPORT/vc2.c`) and, for
+- the IRIX 6.5.7 source tree's PROM library (the PROM library's Newport init routine, the PROM library's timing tables,
+  the PROM library's VC1 cursor code), the ide diagnostics (the ide VC2 test) and, for
   macro values the Newport tree lacks, the MCO board diagnostics' copy of the VC2 constants
-  (`stand/arcs/ide/isddevices/video/MCO/mco_diag.h`, which says it copies the kernel's `vc2.h`);
+  (the MCO diagnostic header, which says it copies the kernel's VC2 header);
 - the 6.5 base media IP22 kernel archive `ng1.a` (`newport.o`: `newportPositionCursor`, `newportPrivate`; `newport_init.o`: `initVC2`,
   `initNg1Cursor`, `vc2LoadSRAM`, `newportInit`), disassembled and read for those functions;
 - the X server module `ng1.so` (`rex3DisplayCursor`, `rex3InstallCursor`, `rex3CursorOn`, `rex3DrawImage*`);
@@ -93,8 +93,8 @@ control bit 9. Which pixel code a set bit gives is **unknown** (see [open](#open
 
 Glyph evidence beyond the figure, **established** as software expectation:
 
-- The PROM's arrow (16 x 16, rows of two bytes in `vc1_ptr_bits` and `vc1_ptr_ol_bits`, `vc1cursor.c`) is stored with the
-  first byte at the row start in each plane, and its hot spot is column 3, row 1 (`cursor.h`). That point is the arrow's tip, with the
+- The PROM's arrow (16 x 16, rows of two bytes in `vc1_ptr_bits` and `vc1_ptr_ol_bits` in the PROM library's VC1 cursor code) is stored with the
+  first byte at the row start in each plane, and its hot spot is column 3, row 1 (the PROM's cursor header). That point is the arrow's tip, with the
   outline on both sides of it, only when the leftmost column is the most significant bit; this agrees with the figure. Plane 0 holds the
   fill and plane 1 the outline, so the fill is code 1 and the outline code 2.
 - Linux sets words 92 and 94 to 0xff00 and clears the rest of 128: plane 1, rows 14 and 15, columns 0 to 7. It is an eight-pixel
@@ -137,18 +137,18 @@ Glyph evidence beyond the figure, **established** as software expectation:
 
 The specification's origin is 31 pixels left of the visible area, but both IRIX and Linux add 29 to X on most boards. The offset is a
 property of the video-timing table, which sets where the internal cursor-position channel `HPOS_VC` starts. In the PROM library's
-`np_timing.h` the visible line of every mode asserts `HPOS_VC` before `VIS_LN_VC` by:
+the PROM library's timing tables the visible line of every mode asserts `HPOS_VC` before `VIS_LN_VC` by:
 
 - **18** state-run units (2 pixels each) in the unsuffixed tables, which the PROM uses for boards below revision 3, and in the `_r4`
   tables (board revision above 3 with a Bt445 revision above 0xa);
 - **14** units in the `_r3` tables, which the PROM uses for board revision 3 and for later boards with an older Bt445 revision. That is
   8 pixels less.
 
-`ng1_init.c` picks the set from the board and Bt445 revisions in this way. Linux's switch from 29 to 21 on board revision 3 is the same 8
-pixels. **Established** for the table contents and the selection (decoded from `np_timing.h` for every table: 18 or 14, and 17 in one
+the PROM library's Newport init routine picks the set from the board and Bt445 revisions in this way. Linux's switch from 29 to 21 on board revision 3 is the same 8
+pixels. **Established** for the table contents and the selection (decoded from the PROM library's timing tables for every table: 18 or 14, and 17 in one
 case, `n1024_70_r3`) and for Linux's constant.
 
-The kernel carries the same data. Its `newport_init.o` holds all 19 frame and line tables byte for byte as in `np_timing.h`, three sets of seven table
+The kernel carries the same data. Its `newport_init.o` holds all 19 frame and line tables byte for byte as in the PROM library's timing tables, three sets of seven table
 pointers, and `newportInitInfo` picks the set by the same rule (board revision below 3: unsuffixed; 3: `_r3`; above 3: `_r4` if the Bt445
 revision is above 0xa, else `_r3`). **Established** (table bytes compared and the selection read in full). So on a revision 3 board IRIX programs the 14-unit
 tables and still writes `x - hotx + 29`: `newportPositionCursor` has no revision term, and the hot spot words are set only by the

@@ -71,7 +71,7 @@ The 4.0.5G PROM fills one colour-map bank with a byte and reads it back, as the 
 - **What a model returns to pass.** Every one of the 768 GO reads must return the pattern byte written to the bank the control value selected (bank 0 for both writes and reads), so an 8-bit-wide palette store with the three-byte auto-increment of the write address, and a read address that starts at 0 after a write of 0 to `CONFIGSEL` 3. The SET reads are never compared. Because every entry holds the same byte, the test cannot tell addresses, the read pipeline's one-byte offset or an extra address step on a SET read apart: a model that is off by one entry still passes. It does fail a store narrower than 8 bits (0x55 and 0xaa are complementary) and a palette read that returns anything but the stored data.
 - **State left behind.** Bank 0 holds 0xaa in every entry and the control byte is the value above; the test restores nothing, and the PROM's later colour set-up is what reloads the palette (**inferred**: the colour routines load tables and no code was seen reading the test's leftovers).
 
-The ide diagnostic's full colour-map test (`btdactest` in `stand/arcs/ide/fforward/graphics/LIGHT/btdac.c`, **[source]**) runs the data bytes 0, 0x55 and 0xaa over maps 0 to 3; the PROM runs map 0 with 0x55 and 0xaa only.
+The ide diagnostic's full colour-map test (`btdactest` in the ide colour-map test, **[source]**) runs the data bytes 0, 0x55 and 0xaa over maps 0 to 3; the PROM runs map 0 with 0x55 and 0xaa only.
 
 ## qtest hooks
 

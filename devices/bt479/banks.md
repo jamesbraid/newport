@@ -37,7 +37,7 @@ interface. So every statement about what the part does internally is **unknown**
   ([install page](../../platforms/lg1/colormap-install.md#the-palette-load-rexinstallnormalmap-and-rexstorenormalcolors-binary-established)). **Inferred** that it is not the bank
   being displayed: the server loads banks 1 to 3 while windows that use bank 0 are on screen, and no write order can keep both
   correct if one global field chose both. The low nibble: every user but one writes 0xf (PROM, X server, kernel `lg1_mapcolor` and readback, and the ide palette test, which writes and reads
-  back the same `(bank << 4) | 0xf` value, **[source]** `btdac.c`); only the kernel's `initBt479` writes 0x0 (and 0x10, 0x20, 0x30
+  back the same `(bank << 4) | 0xf` value, **[source]** the ide colour-map test); only the kernel's `initBt479` writes 0x0 (and 0x10, 0x20, 0x30
   for its bank clears); it runs at boot from `gfxinit`'s initialize request ([gfxinit](../../platforms/lg1/gfxinit.md)), before the X server's own 0xf loads. The LUT1 test path uses
   `(bank << 6) | sync | 2`, where the diagnostic's own variable `sync` is "monitor type is not 6", so the nibble there is a sync flag
   and a constant 2; the LG1 path carries its monitor/sync byte at address 0x83 instead (`(argument << 3) | 2`). The nibble is therefore

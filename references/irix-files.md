@@ -58,9 +58,9 @@ IRIX 6.5 base media (the held 6.5 `lg1.a`, `kernel.o`, `lg1mc.so` and `Xsgi` abo
 Public header `usr/include/sys/lg1hw.h` and `lg1.h` from the public IRIX 4.0.5F root archive (`405Froot.tar.gz`, SHA-256
 `040ca0a91b02c5bfc3d1a9df8b5cd7eee6ac689792770264c4356eaf1895a901`; `lg1hw.h` `5bede59fb3a17c7acf8ff12837ee959f49adba3b2e9fa2dd6260fceca1b5dc9c`): names and values only, as the other pages use it.
 
-The IRIX source tree files cited by path are `irix/kern/ml/IP20.c`, `irix/kern/sys/IP20.h`, `stand/arcs/lib/libsk/graphics/LIGHT/lg1_init.c`, `lg1_tp.c`,
-`stand/arcs/lib/libsk/graphics/htport.c`, `stand/arcs/lib/libsc/gui/background.c`, `stand/arcs/include/style.h`, `stand/arcs/ide/fforward/graphics/LIGHT/` (`cid.c`, `maps.h`, `minigl.c`, `rex.c`, `vram.c`, `vdma/lg1_stride.c` and the other `vdma` tests that issue the read command)
-and `stand/arcs/ide/fforward/int2/int2_mask.c`, from the 6.5.7 tree, plus `6.5.5/f/root/usr/include/sys/gfx.h` from the 6.5.5 tree.
+The IRIX source tree files cited by path are the IRIX kernel's IP20 machine code, the IRIX kernel's IP20 header, the PROM library's LG1 init routine, the PROM library's LG1 test-pattern routine,
+the PROM library's colour setup code, the PROM's background code, the PROM's style header, the ide source directory (the ide CID test, the ide colour-map table, the ide GL test, the ide REX test, the ide VRAM test, the ide DMA stride test and the other `vdma` tests that issue the read command)
+and the ide INT2 mask test, from the 6.5.7 tree, plus `6.5.5/f/root/usr/include/sys/gfx.h` from the 6.5.5 tree.
 
 ## IRIX 6.2 install media (shaded-drawing pages, 2026-11-25)
 
@@ -80,7 +80,7 @@ Two SGI-labelled CD images, each a volume header and an EFS filesystem holding a
 | `usr/Cadmin/bin/clogin` (`sysadmdesktop.sw.clients`, part 2; symbols and strings) | `8d63080744252754cba0eb662e8dcdda1c6f8c2fead258705e809e92182d4888` |
 | `usr/lib/X11/app-defaults/Clogin` | `d9042ebd8b3ede503be017a6f19d8fb26af5e7b440b35b0c9d3a5ff72791345e` |
 
-The 6.2 objects are 32-bit big-endian MIPS ELF (the shared objects are stripped but export their routine names). The IRIX source files cited by the shaded-drawing pages are `stand/arcs/ide/fforward/graphics/LIGHT/minigl.c`, `rex.c`, `vram.c` and `rexpatterns.c`, from the 6.5.7 tree.
+The 6.2 objects are 32-bit big-endian MIPS ELF (the shared objects are stripped but export their routine names). The IRIX source files cited by the shaded-drawing pages are the ide GL test, the ide REX test, the ide VRAM test and the ide REX pattern test, from the 6.5.7 tree.
 
 ## IP20 PROM read for the power-on test (2026-11-26)
 
@@ -88,7 +88,7 @@ The 6.2 objects are 32-bit big-endian MIPS ELF (the shared objects are stripped 
 |---|---|
 | IP20 PROM 070-8116-005 (4.0.5G), `ip20prom-070-8116-005-BE.bin`, the image whose addresses the Entry power-on test pages cite | `ae35c0971b594c9f028f79e2fd97bf45fbf170697b334d2ca8a4f46349d939bd` |
 
-The ide source files cited with it are `stand/arcs/ide/fforward/graphics/LIGHT/btdac.c` and `rex.c`, from the 6.5.7 tree.
+The ide source files cited with it are the ide colour-map test and the ide REX test, from the 6.5.7 tree.
 
 ## REX3 specification read for the stipple registers (2026-11-26)
 
@@ -108,7 +108,7 @@ Already listed above and read again: the 5.3, 6.2 and 6.5 `lg1.a` and `lg1mc.so`
 | `ide.IP20` from the 6.5 base media (an ECOFF executable; the Entry board-info routine at 0xa85694ac is read from it) | `5ede622efa1b55d199218ff2cf10fb4556289288125b0c0e627bbbd424a4fea0` |
 | `usr/gfx/arch/IP20LG1MC/libgl.so` (6.5; the IRIS GL context set-up and the board-info compatibility check) | `1ccdbf47ae829449ecfaa4128db441a0c36f2dbc78c3229dc37a0292cda8ba32` |
 
-The IRIX source files cited with it are `stand/arcs/lib/libsk/graphics/LIGHT/lg1_init.c` and the video board's own diagnostics under `stand/arcs/ide/IP20/video/LIGHT/`, from the 6.5.7 tree, and the published `lg1.h` of the 6.2 media.
+The IRIX source files cited with it are the PROM library's LG1 init routine and the video board's own diagnostics under the ide source directory, from the 6.5.7 tree, and the published `lg1.h` of the 6.2 media.
 
 ## Files read for the dither pages (2026-11-26)
 
@@ -131,9 +131,9 @@ from the toolchain image (`mips64-linux-gnuabi64-objdump`); no decompiler was ru
 | `usr/lib/X11/dyDDX/ng1.so` (6.5.30; the same three tables compared) | `c1c5c4d188d8861bbdbe06d5d78d6563d7ed512356d8a513d6d74ffd9073acce` |
 | `sbin/hinv` (6.5 base; strings only) | `179e6fcef50d000480c73a644b47732fd5b933b41d422887ea5b4d0c51222c14` |
 
-IRIX 6.5.7 source tree files cited by path: `stand/arcs/lib/libsk/graphics/NEWPORT/ng1_init.c` (`d52fe300...`),
-`stand/arcs/ide/fforward/graphics/NEWPORT/` (`ng1visuals.c`, `ng1visuals.h`, `minigl3.c`, `newport_init.c`, `rex3.c`, `vram3.c`,
-`cid3.c`) and `stand/arcs/IP22prom/csu.s`, `r4k_eerom.s`, `main.c`. The Newport hardware header (`sys/ng1hw.h`) is not in the tree.
+IRIX 6.5.7 source tree files cited by path: the PROM library's Newport init routine (`d52fe300...`),
+the ide source directory (the ide visuals code, the ide visuals header, the ide REX3 GL test, the ide Newport init code, the ide REX3 test, the ide REX3 VRAM test,
+the ide REX3 CID test) and the IP22 PROM start-up code, the IP22 PROM's EEROM code, the IP22 PROM's main module. The Newport hardware header (`sys/ng1hw.h`) is not in the tree.
 
 Published specifications, Library `library/cache/graphics/indy/`:
 
@@ -161,9 +161,9 @@ Public drivers: Linux v7.2-rc7 (`db2ddb87143519e20a95aa36c60b36107b736a58`) `inc
 The 6.5 base media `ng1.a` and `ng1.so` above were read again for the cursor routines (`newportPositionCursor`, `newportPrivate`
 request 21001, `initVC2`, `initNg1Cursor`, `vc2LoadSRAM`, `newportInit`; `rex3DisplayCursor`, `rex3InstallCursor`, `rex3CursorOn`,
 `rex3BlankScreen`) and for the six `rex3DrawImage`/`rex3ReadImage` routines. IRIX 6.5.7 source files cited by path:
-`stand/arcs/lib/libsk/graphics/NEWPORT/np_timing.h` (the table sets by board revision), `stand/arcs/lib/libsk/graphics/CURSOR/vc1cursor.c`,
-`stand/arcs/include/cursor.h`, `stand/arcs/ide/fforward/graphics/NEWPORT/vc2.c` and `stand/arcs/ide/isddevices/video/MCO/mco_diag.h`
-(constants only: it says it copies the kernel's `vc2.h`, which is not in the tree). Public drivers, same revisions as above: Linux
+the PROM library's timing tables (the table sets by board revision), the PROM library's VC1 cursor code,
+the PROM's cursor header, the ide VC2 test and the MCO diagnostic header
+(constants only: it says it copies the kernel's VC2 header, which is not in the tree). Public drivers, same revisions as above: Linux
 `include/video/newport.h` and `drivers/video/console/newport_con.c`; NetBSD `newportreg.h` and `newport.c`.
 
 ## Files read for the window origin and clip page (2026-11-29)

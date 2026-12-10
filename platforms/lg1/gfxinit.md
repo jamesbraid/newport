@@ -91,7 +91,7 @@ None of these affect `gfxinit`'s exit; they are what `-v` prints and what the X 
 | +0x2b monitor type | 0 to 7 | 6 is 14", 2 and 5 are 16", 1 and 4 are 19", 3 is 20", 7 "unknown", 0 "unidentified (0)" | X's `lg1MonitorSizeTable` (physical size, mm); the PROM and kernel colour-map setup (below) |
 | +0x2c video installed (`WCLOCK` bit 6 clear) | 0, 1 | "video option installed." or "video option not installed." (6.5 and 5.3 read: the same word test and the same pair of strings) | the 5.3 and 6.2 X server's video route; nothing in 6.5 ([board configuration byte](board-config-byte.md)) |
 
-The PROM library source (`stand/arcs/lib/libsk/graphics/LIGHT/lg1_init.c`, **[source]**) names the record fields `boardrev` (+0x28),
+The PROM library source (the PROM library's LG1 init routine, **[source]**) names the record fields `boardrev` (+0x28),
 `rexrev` (+0x29), `vc1rev` (+0x2a), `monitortype` (+0x2b) and `videoinstalled` (+0x2c, 1 when `WCLOCK` bit 6 is clear), and its
 probe sets `rexrev` to 0 for the outcome 0x01080909, 1 for 0x09091020 and -1 otherwise: the "pixel-memory probe" of the board page is
 a REX revision test, and the pixel-memory code is the REX revision (0 "A", 1 "B", 2 "1.5" which the probe never produces).
@@ -99,7 +99,7 @@ a REX revision test, and the pixel-memory code is the REX revision (0 "A", 1 "B"
 The monitor-type words come from the jump table at 0x100019e0 and the strings it reaches (**[binary]**, decoded in full). The
 X server's table at 0x5e3c0004 in `lg1mc.so` (5.3) gives the screen size in millimetres per type: 360 by 270 for types 0, 1, 4 and
 7, 295 by 221 for 2 and 5, 373 by 280 for 3 and 240 by 180 for 6 (**[binary]**, read as data). The PROM's board library
-(`stand/arcs/lib/libsk/graphics/LIGHT/lg1_init.c`, **[source]**) sets the colour-map "sync on green" flag from the monitor type
+(the PROM library's LG1 init routine, **[source]**) sets the colour-map "sync on green" flag from the monitor type
 (on unless the type is 6), skips the ARCS monitor component when the type is 7 and, in its comments, expects the VC1 revision byte
 to read 1 on a shipped board. So the model's current monitor type 0 and VC1 register 5 are harmless for `gfxinit`; type 0 prints as
 unidentified and register 5 reads as revision byte 4 (printed "unknown"). The photographed chips are `VC1 REV B` and `REX1.5`: a

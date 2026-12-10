@@ -91,7 +91,7 @@ chip-wide, not per window. The PROM and kernel turn pop-up on in both depths.
 
 ## The visuals the IRIX diagnostics program
 
-**Source** (IRIX 6.5.7 `stand/arcs/ide/fforward/graphics/NEWPORT/ng1visuals.c`, read in full; `ng1_setvisual` refuses a
+**Source** (IRIX 6.5.7 the ide visuals code, read in full; `ng1_setvisual` refuses a
 24-bit-only visual when the board reports other than 24 planes). Fields read as above (**inferred** reading of the macro names:
 `X9_8BIT` pixel size 1, `X9_RGB0` pixel mode 1, `X9_CMAP(n)` MSB colour-map, `X9_AMAP(n)` aux MSB, `X9_OLAY` aux mode 2, `X9_BB` buffer
 select 1). `DRAWMODE1` depths are the diagnostics' choice of `DRAWDEPTH` / `HOSTDEPTH`.

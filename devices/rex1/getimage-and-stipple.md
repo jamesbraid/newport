@@ -60,8 +60,8 @@ Users read in the IRIX 6.2 libraries (checksums in [irix-files.md](../../referen
 - **[binary]** `libgl.so` `gl_read_span` (0x0f0d0e7c, whole routine read): waits (a call), stores 0x63 at GO and 0xe3 at SET, then reads `RWAUX1` GO and stores each word to a host buffer, in unrolled runs of 32 words;
   `n` pixels give ceil(n / 4) words, the tail a word at a time. `_fb_to_mem8` stores 0xeb (BLOCK added) and `Read_PixInfo` stores 0x63 then 0xe3; both read `RWAUX1` GO and store the bytes to memory.
 - **[binary]** The 5.3 and 6.2 `lg1mc.so` GetImage above, and `lightInitInfo` in the 6.2 `lg1.a` (0x30200023 then a read of `RWAUX1` GO, compared against the probe values, [pixel-memory probe](README.md#the-pixel-memory-probe-commands)).
-- **[source]** the ide frame-buffer tests (`vram.c`, `vdma/lg1_stride.c` and the other `vdma` tests): the pattern is the same two stores (GO then SET with BLOCK and XYCONTINUE) after the four coordinates, and the data comes back by reading `RWAUX1` GO into
-  a buffer, directly or through the graphics-to-host DMA channel, whose error text names the graphics-to-host direction. `vram.c` also issues opcode 3 alone with a single read of `RWAUX1` at SET to print one pixel, after a discarded GO read.
+- **[source]** the ide frame-buffer tests (the ide VRAM test, the ide DMA stride test and the other `vdma` tests): the pattern is the same two stores (GO then SET with BLOCK and XYCONTINUE) after the four coordinates, and the data comes back by reading `RWAUX1` GO into
+  a buffer, directly or through the graphics-to-host DMA channel, whose error text names the graphics-to-host direction. the ide VRAM test also issues opcode 3 alone with a single read of `RWAUX1` at SET to print one pixel, after a discarded GO read.
 
 Not seen: any store to `RWAUX1` paired with opcode 3, any use of opcode 3 to load data into the frame buffer. The GL and ide users do not set `COLORAUX` (bit 21) with it, so the read does not depend on that flag; the X server's GetImage and the probe read set it.
 

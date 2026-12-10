@@ -94,8 +94,8 @@ Other big-endian facts from the same sources:
   significant first, since the table is "Big Endian" in the XMAP9 specification (all three drivers; **established**).
 - The 16-bit VC2 index-register write is a three-byte transfer, register index in bits 31:24 and the value in bits 23:8
   (`(ireg << 24) | (val << 8)`): all three drivers; **established**.
-- Host pixel data at each depth, as the IRIX diagnostics set it up for a big-endian CPU (`ng1visuals.c`, `minigl3.c`, the field is
-  labelled "Big Endian" in `ng1visuals.h`; **established** for these diagnostics, **source**):
+- Host pixel data at each depth, as the IRIX diagnostics set it up for a big-endian CPU (the ide visuals code, the ide REX3 GL test, the field is
+  labelled "Big Endian" in the ide visuals header; **established** for these diagnostics, **source**):
 
   | Draw depth / host depth | Unpacked word (`RWPACKED` clear) | Packed (`RWPACKED` set) |
   |---|---|---|
@@ -117,9 +117,9 @@ Newport sources (`libsk` and the ide diagnostics), searched for `endian`, `littl
 turns up, so the Newport sources have no little-endian branch; the 6.5 IP22 kernel's six Newport objects and the X server module
 `ng1.so`, every `DCBDATA0` and `HOSTRW` access checked for size and `DATAWIDTH` (table above), with no endian string or branch in
 either; Linux and NetBSD, which are big-endian only for this chip (Linux's `SGI_IP22` selects only `SYS_SUPPORTS_BIG_ENDIAN`,
-`arch/mips/Kconfig` at the cited revision). The IP22 PROM source builds little-endian under `_MIPSEL` (`csu.s`; `main.c` prints "(LE)"), and `libsk`, whose makefile builds the `NEWPORT` directory for IP22, is
+`arch/mips/Kconfig` at the cited revision). The IP22 PROM source builds little-endian under `_MIPSEL` (the IP22 PROM start-up code; the IP22 PROM's main module prints "(LE)"), and `libsk`, whose makefile builds the `NEWPORT` directory for IP22, is
 its device library (that a little-endian PROM image was ever shipped was not checked). The Newport code reaches the display bus through helper macros (`xmap9SetReg`, `cmapGetReg` and others) and the panel code in
-`libsk/io/corona_i2c.c` uses a union member `dcbdata0.bybyte.b3`; the headers that define them are in neither the source tree nor
+the PROM library's I2C code uses a union member `dcbdata0.bybyte.b3`; the headers that define them are in neither the source tree nor
 the installed media. If those definitions differ between the two endiannesses they would show the PROM's own little-endian access
 pattern. OpenBSD and MAME Newport code is not in the Library and was not read; both target
 big-endian CPUs. The Library's Usenet archive and mailing-list inboxes had no hit for a little-endian Newport driver. The
@@ -184,9 +184,9 @@ Entered in [questions](../../questions/README.md#rex3-and-newport-from-a-little-
 - MC Chip Specification (`erikarn-sgi_indy_mc.pdf`), sections 1.3, 2.4, 2.5, 3.2, the register map notes and the CPU control register;
   MUX Chip Specification (`erikarn-sgi_indy_dmux1.pdf`), section 1.4. Both describe the first MC and multiplexer revisions; that the
   Indy and Indigo2 parts match them is **inferred** (the MC revision register distinguishes revisions A and B in the MC text).
-- IRIX 6.5.7 source tree: `stand/arcs/lib/libsk/graphics/NEWPORT/ng1_init.c` (`Ng1Probe`, `getfbdepth`),
-  `stand/arcs/ide/fforward/graphics/NEWPORT/ng1visuals.c`, `ng1visuals.h`, `minigl3.c`, `newport_init.c`, and
-  `stand/arcs/IP22prom/csu.s`, `r4k_eerom.s`.
+- IRIX 6.5.7 source tree: the PROM library's Newport init routine (`Ng1Probe`, `getfbdepth`),
+  the ide visuals code, the ide visuals header, the ide REX3 GL test, the ide Newport init code, and
+  the IP22 PROM start-up code, the IP22 PROM's EEROM code.
 - IRIX 6.5 base media (June 1998 build; the 6.5.22 IP22 kernel, the last IP22 release, is not in the local media and was not checked): `usr/cpu/sysgen/IP22boot/ng1.a` (all six members: `newport_init.o`, `newport.o`, `newport_dma.o`, `newport_retrace.o`, `newport_tp.o`, `corona_i2c.o`),
   `usr/lib/X11/dyDDX/ng1.so`; hashes in [irix-files.md](../../references/irix-files.md).
 - Linux v7.2-rc7 `include/video/newport.h`, `drivers/video/console/newport_con.c`; NetBSD `sys/arch/sgimips/gio/newport.c` and

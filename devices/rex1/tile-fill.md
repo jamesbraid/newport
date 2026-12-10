@@ -81,7 +81,7 @@ is read as a big-endian 32-bit word (an unaligned read is assembled from two wor
 - **Plane mask.** The mask is `XSTATE` bits 23:16 (**inferred** from what the server packs) (replace 0xff shifted down by 4 on a double-buffered board). `RWMASK` is not
   written on this path, nor anywhere else by the X server. It holds 0 while the desktop draws: the kernel's rendering-node context load
   restores a zeroed image the first time the X server's node runs (**inferred** for that node, [colour-map install](../../platforms/lg1/colormap-install.md#4-rwmask)). The ide graphics shell's write-mask command loads `RWMASK`
-  (`stand/arcs/ide/fforward/graphics/LIGHT/minigl.c`, **[source]**), which is why the low byte is read as the pixel write mask.
+  (the ide GL test, **[source]**), which is why the low byte is read as the pixel write mask.
   Since the shipped desktop draws its tile fills and PutImage runs with `RWMASK` = 0 and would be blank on a gating board, the hardware does not gate `RWAUX1` writes with it
   (**inferred**); a model should store it and use only the `XSTATE` plane mask for these commands.
 - **Logic operation.** The command's own nibble is 0, which is clear (`REX_LO_ZERO`) if it were used. The operation therefore has
