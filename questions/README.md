@@ -109,9 +109,9 @@ display-bus address 0xA, register 0 (mode word `0x00844501`), then writes 4, wai
 and colour-map documents, the kernel object, the Library by name. Next: the IRIX `ide` Newport sources for the Indigo2 board-version read
 (`lg3_version`), and the Indigo2 Newport board photographs in the Library for a part near the display connector.
 
-### Where red's integer sits in RGB mode, and the slopes' bit positions
+### Where red's integer sits in the shade registers in RGB mode, and the slopes' bit positions
 
-Owning file: [REX3 colour sources](../devices/rex3/colour-and-patterns.md). The specification's register table prints `o12.11` for `colorred` and `o8.11` for green, blue and alpha, with the note "RGB red = o8.15"; the slopes print as signed magnitude in and two's complement out with no bit numbers. Open: the 24-bit placement of red's integer part in RGB mode and the slopes' sign and magnitude bits. Routes tried: the REX3 specification table 7 and sections 3.8 to 3.10 as page text (no bit diagram for these registers), the kernel archive `ng1.a` (zeroes, saves and restores the words only). Next: read `ng1.so` for stores to offsets `0x200` to `0x21c` that carry a shift, and the REX3 specification pages 79 onward as page images if they hold a colour-iterator figure.
+Owning file: [REX3 colour sources](../devices/rex3/colour-and-patterns.md). The specification's register table prints `o12.11` for `colorred` and `o8.11` for green, blue and alpha, with the note "RGB red = o8.15"; the slopes print as signed magnitude in and two's complement out with no bit numbers. The 24-bit placement of a pixel in `colori` and `colorback` is answered (red in bits 7:0, from the X server's writers). Still open: the shade iterators. Routes tried, all without a non-zero shade write: `ng1.so` and the `IP22NG1` server (zero at initialisation only), the kernel textport, `ng1.a`, both PROM images, the specification text. The Newport OpenGL core is not in the held media. Next: that library, from any release that holds it.
 
 ## VC2 cursor
 
