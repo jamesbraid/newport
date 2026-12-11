@@ -55,7 +55,7 @@
 {"doc":"devices/vc2/README.md#position","grade":"named-only","row":132,"section":"Position","state":"To do"}
 {"doc":"devices/vc2/README.md#vc2-video-controller-the-hardware-cursor-newport-graphics","grade":"named-only","row":135,"section":"VC2 video controller: the hardware cursor (Newport graphics)","state":"To do"}
 {"doc":"devices/vc2/README.md#position","grade":"named-only","row":148,"section":"Position","state":"To do"}
-{"doc":"devices/vc2/README.md#vc2-video-controller-the-hardware-cursor-newport-graphics","grade":"named-only","row":149,"section":"VC2 video controller: the hardware cursor (Newport graphics)","state":"To do"}
+{"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":149,"section":"How software finds the depth","state":"To do"}
 {"doc":"devices/rex3/host-pixels.md#how-the-x-server-uses-it","grade":"named-only","row":170,"section":"How the X server uses it","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":173,"section":"What the drivers do on a big-endian CPU","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":175,"section":"What the drivers do on a big-endian CPU","state":"To do"}

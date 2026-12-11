@@ -1,7 +1,7 @@
 // @generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 7ba54c6ee573d96e32054fc5d3a0227ba4f16cf9fe67a4c195d8202f1ea7dea4
+// input sha256 e42e83cceac6e0414dd10b4b7593dd1e174b29aad7c84b0a42d806291b3b7cdb
 // REX3 raster engine (Indy and Indigo2 graphics)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -936,7 +936,7 @@ pub mod zpattern {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x14;
 }
-/// Background colour. NetBSD stores the glyph background colour index here. (established)
+/// Opaque-pattern colour, labelled AGBR or colour index in the specification's register table (PDF page 21); also the blend destination colour when DRAWM (established)
 pub mod colorback {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x18;
@@ -1161,42 +1161,42 @@ pub mod xstartendi {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x158;
 }
-/// Red (or colour-index) colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switc (inferred)
+/// Red or colour-index shade, full state. Printed write and read format o12.11 (overflow bit, 12 integer bits, 11 fraction bits: bit 23, bits 22:11, bits (inferred)
 pub mod colorred {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x200;
 }
-/// Alpha colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source (inferred)
+/// Alpha shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred) (inferred)
 pub mod coloralpha {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x204;
 }
-/// Green colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source (inferred)
+/// Green shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred) (inferred)
 pub mod colorgrn {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x208;
 }
-/// Blue colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; (inferred)
+/// Blue shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). (inferred)
 pub mod colorblue {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x20c;
 }
-/// Red (or colour-index) slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch.  (inferred)
+/// Red or colour-index slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is conve (inferred)
 pub mod slopered {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x210;
 }
-/// Alpha slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; t (inferred)
+/// Alpha slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from sign (inferred)
 pub mod slopealpha {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x214;
 }
-/// Green slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; t (inferred)
+/// Green slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from sign (inferred)
 pub mod slopegrn {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x218;
 }
-/// Blue slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; th (inferred)
+/// Blue slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signe (inferred)
 pub mod slopeblue {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x21c;
@@ -1206,17 +1206,17 @@ pub mod wrmask {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x220;
 }
-/// Packed integer colour. NetBSD stores the glyph foreground colour index here. (established)
+/// Packed BGR or colour-index colour, 24 bits, which zeros the fractions of the shade registers. DRAWMODE1 RGBMODE must be programmed first to set the co (established)
 pub mod colori {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x224;
 }
-/// Linux declares a colour word here named colorx. Single source; role unknown beyond the name. (inferred)
+/// Colour-index shade written as 12.11, which zeros the overflow bit (specification name COLORX, PDF page 22). (inferred)
 pub mod colorx {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x228;
 }
-/// Linux declares a second red slope word here. Single source; role unknown beyond the name. (inferred)
+/// Second red slope word; the specification names it SLOPERED1, type sm and 2c, printed write format s(7)13.11, and says it is the same as SLOPERED (PDF  (inferred)
 pub mod slopered1 {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x22c;

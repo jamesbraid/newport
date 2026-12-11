@@ -151,8 +151,8 @@ offset = 0x018
 access = "rw"
 width = 32
 grade = "established"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_COLORBACK"
-doc = "Background colour. NetBSD stores the glyph background colour index here."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 21; the offset and name are also in the Linux Newport framebuffer header and NetBSD sgimips Newport register header REX3_REG_COLORBACK"
+doc = "Opaque-pattern colour, labelled AGBR or colour index in the specification's register table (PDF page 21); also the blend destination colour when DRAWMODE1 BACKBLEND is set (section 3.8.5, PDF page 74). NetBSD stores the glyph background colour index here."
 
 [registers.colorvram]
 offset = 0x01c
@@ -427,64 +427,64 @@ offset = 0x200
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorred"
-doc = "Red (or colour-index) colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Red or colour-index shade, full state. Printed write and read format o12.11 (overflow bit, 12 integer bits, 11 fraction bits: bit 23, bits 22:11, bits 10:0, inferred), with the note 'CI modes = o8.11, o4.11; RGB red = o8.15'. A second write view o12.9 sets the 12-bit colour-index shade and needs DRAWMODE1 RGBMODE and DRAWDEPTH set first; it is not for context restore. The o8.15 note disagrees with the o8.11 printed for green, blue and alpha and is not reconciled: where red's 8-bit integer sits in RGB mode is unknown. the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes."
 
 [registers.coloralpha]
 offset = 0x204
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member coloralpha"
-doc = "Alpha colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Alpha shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes."
 
 [registers.colorgrn]
 offset = 0x208
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorgrn"
-doc = "Green colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Green shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes."
 
 [registers.colorblue]
 offset = 0x20c
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorblue"
-doc = "Blue colour, full state. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Blue shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes."
 
 [registers.slopered]
 offset = 0x210
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopered"
-doc = "Red (or colour-index) slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Red or colour-index slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(7)12.11, printed read format 13.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched."
 
 [registers.slopealpha]
 offset = 0x214
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopealpha"
-doc = "Alpha slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Alpha slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched."
 
 [registers.slopegrn]
 offset = 0x218
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopegrn"
-doc = "Green slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Green slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched."
 
 [registers.slopeblue]
 offset = 0x21c
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopeblue"
-doc = "Blue slope per pixel. Named and placed by Linux alone, whose comment calls the group iterators with full state for a context switch. Single source; the shading arithmetic is not read."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Blue slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched."
 
 [registers.wrmask]
 offset = 0x220
@@ -499,24 +499,24 @@ offset = 0x224
 access = "rw"
 width = 32
 grade = "established"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_COLORI"
-doc = "Packed integer colour. NetBSD stores the glyph foreground colour index here."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header and NetBSD sgimips Newport register header REX3_REG_COLORI"
+doc = "Packed BGR or colour-index colour, 24 bits, which zeros the fractions of the shade registers. DRAWMODE1 RGBMODE must be programmed first to set the colour-register write mode (PDF page 22). NetBSD stores the glyph foreground colour index here."
 
 [registers.colorx]
 offset = 0x228
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorx"
-doc = "Linux declares a colour word here named colorx. Single source; role unknown beyond the name."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Colour-index shade written as 12.11, which zeros the overflow bit (specification name COLORX, PDF page 22)."
 
 [registers.slopered1]
 offset = 0x22c
 access = "rw"
 width = 32
 grade = "inferred"
-from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopered1"
-doc = "Linux declares a second red slope word here. Single source; role unknown beyond the name."
+from = "REX3 specification revision 1.0, 13 August 1993 (sha256 9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917), table 7, PDF page 22; the offset and name are also in the Linux Newport framebuffer header"
+doc = "Second red slope word; the specification names it SLOPERED1, type sm and 2c, printed write format s(7)13.11, and says it is the same as SLOPERED (PDF page 22)."
 
 [registers.hostrw0]
 offset = 0x230

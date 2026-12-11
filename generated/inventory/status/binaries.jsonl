@@ -5,7 +5,7 @@
 {"doc":"platforms/lg1/README.md#where-it-sits-gio-and-addresses","grade":"named-only","row":7,"section":"Where it sits: GIO and addresses","state":"To do"}
 {"doc":"platforms/lg1/README.md#kernel-interrupts","grade":"named-only","row":8,"section":"Kernel: interrupts","state":"To do"}
 {"doc":"platforms/lg1/colormap-install.md#4-rwmask","grade":"named-only","row":9,"section":"4. RWMASK","state":"To do"}
-{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":10,"section":"Sources","state":"To do"}
+{"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":10,"section":"How software finds the depth","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":11,"section":"Sources","state":"To do"}
 {"doc":"platforms/newport/README.md#newport-the-indy-and-indigo2-graphics-board-8-bit-against-24-bit","grade":"named-only","row":12,"section":"Newport: the Indy and Indigo2 graphics board, 8-bit against 24-bit","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":13,"section":"Sources","state":"To do"}

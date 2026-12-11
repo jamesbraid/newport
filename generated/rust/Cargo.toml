@@ -1,7 +1,7 @@
 # generated from devices/ and formats/ by defs-gen - do not edit, change the source
 # SPDX-License-Identifier: BSD-3-Clause
 # defs-gen 5
-# input sha256 008ca7afcd23068d81e009b61db4eb2c7375fc82952105e71872fca4c2c06cff
+# input sha256 96b0f57409a697e8a8071d869b0f0e7ea5974b676d2ce09e25d0ea49deefb8bf
 [package]
 name = "newport-defs"
 version = "0.1.0"

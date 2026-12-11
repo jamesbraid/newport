@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "7ba54c6ee573d96e32054fc5d3a0227ba4f16cf9fe67a4c195d8202f1ea7dea4",
+ "input_sha256": "e42e83cceac6e0414dd10b4b7593dd1e174b29aad7c84b0a42d806291b3b7cdb",
  "schema": "defs-flat/1",
  "source": "devices/rex3/registers.toml",
  "profile": "public",
@@ -903,8 +903,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_COLORBACK"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -1419,8 +1418,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorred"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1433,8 +1431,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member coloralpha"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1447,8 +1444,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorgrn"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1461,8 +1457,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorblue"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1475,8 +1470,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopered"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1489,8 +1483,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopealpha"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1503,8 +1496,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopegrn"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1517,8 +1509,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopeblue"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1545,8 +1536,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_COLORI"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -1559,8 +1549,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member colorx"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -1573,8 +1562,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member slopered1"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
