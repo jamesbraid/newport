@@ -67,6 +67,8 @@
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":184,"section":"How software finds the depth","state":"To do"}
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":185,"section":"How software finds the depth","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":195,"section":"What the drivers do on a big-endian CPU","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":197,"section":"What the shipped X server writes at depth 24","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":199,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"platforms/lg1/colormap-install.md#which-hardware-map-a-colour-map-gets-nfbinstallhwcolormap-binary-established","grade":"named-only","row":246,"section":"Which hardware map a colour map gets: `nfbInstallHWColormap` [binary, established]","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":339,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":340,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
@@ -257,9 +259,13 @@
 {"doc":"devices/vc1/README.md#how-the-chip-is-addressed","grade":"located","row":9673,"section":"How the chip is addressed","state":"Partial"}
 {"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":9674,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9714,"section":"What repaints the area the window left","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9716,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"devices/rex3/host-pixels.md#rex3-host-pixels-hostrw-packing-and-the-x-servers-image-paths","grade":"named-only","row":9719,"section":"REX3 host pixels: HOSTRW packing and the X server's image paths","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#unknown-with-the-routes-tried","grade":"named-only","row":9723,"section":"Unknown, with the routes tried","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9733,"section":"What repaints the area the window left","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9734,"section":"What the shipped X server writes at depth 24","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9741,"section":"What the shipped X server writes at depth 24","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9767,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9785,"section":"What repaints the area the window left","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":9796,"section":"What the drivers do on a big-endian CPU","state":"To do"}
 {"doc":"devices/vc2/README.md#vc2-video-controller-the-hardware-cursor-newport-graphics","grade":"named-only","row":9797,"section":"VC2 video controller: the hardware cursor (Newport graphics)","state":"To do"}
@@ -285,9 +291,12 @@
 {"doc":"platforms/lg1/colormap-install.md#which-hardware-map-a-colour-map-gets-nfbinstallhwcolormap-binary-established","grade":"named-only","row":9896,"section":"Which hardware map a colour map gets: `nfbInstallHWColormap` [binary, established]","state":"To do"}
 {"doc":"platforms/lg1/colormap-install.md#the-call-chain-binary","grade":"named-only","row":9897,"section":"The call chain [binary]","state":"To do"}
 {"doc":"platforms/lg1/colormap-install.md#the-call-chain-binary","grade":"named-only","row":9898,"section":"The call chain [binary]","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9914,"section":"What the shipped X server writes at depth 24","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9918,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":9935,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":9943,"section":"What the drivers do on a big-endian CPU","state":"To do"}
 {"doc":"devices/rex3/host-pixels.md#open","grade":"named-only","row":9945,"section":"Open","state":"To do"}
+{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9946,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"questions/README.md#newport-24-bit-board-remaining-gaps","grade":"named-only","row":9951,"section":"Newport 24-bit board: remaining gaps","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9971,"section":"What repaints the area the window left","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9972,"section":"What repaints the area the window left","state":"To do"}
