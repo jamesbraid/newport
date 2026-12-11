@@ -65,7 +65,7 @@
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":182,"section":"How software finds the depth","state":"To do"}
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":183,"section":"How software finds the depth","state":"To do"}
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":184,"section":"How software finds the depth","state":"To do"}
-{"doc":"devices/vc2/README.md#vc2-video-controller-the-hardware-cursor-newport-graphics","grade":"named-only","row":185,"section":"VC2 video controller: the hardware cursor (Newport graphics)","state":"To do"}
+{"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":185,"section":"How software finds the depth","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":195,"section":"What the drivers do on a big-endian CPU","state":"To do"}
 {"doc":"platforms/lg1/colormap-install.md#which-hardware-map-a-colour-map-gets-nfbinstallhwcolormap-binary-established","grade":"named-only","row":246,"section":"Which hardware map a colour map gets: `nfbInstallHWColormap` [binary, established]","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":339,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}

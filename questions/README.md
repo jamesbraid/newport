@@ -94,14 +94,20 @@ run of any little-endian CPU against a real REX3, if a transcript exists in a pu
 
 ### Newport 24-bit board: remaining gaps
 
-Owning file: [Newport board](../platforms/newport/README.md). Open: where an Indigo2 gets its board revision (the PROM keeps a
-per-slot version from another source); the visual
-each entry of the X server's per-depth tables names (the arrays are filled at run time in `rex3Init`); the contents of the colour map
-and Bt445 (no colour-map specification is held, and `erikarn-bt445_ramdac.pdf` is an image-only scan that has not been read); whether
-a board with revision 2 or higher can report 24 planes with bit 7 set. Routes tried: the PROM source, the IP22 kernel's
-`newport_init.o`, the `ng1.so` data tables and `rex3Install24Map`, the Library by part name. Next: decompile `rex3Init` and
-`rex3Probe` in `ng1.so` for the visual arrays; read the Bt445 scan page by page from images; the IRIX ide Newport sources for the
-Indigo2 version source (`lg3_version`).
+Owning file: [Newport board](../platforms/newport/README.md). Open: the visual each entry of the X server's per-depth tables names (the arrays
+are filled at run time in `rex3Init`); the contents of Bt445 (`erikarn-bt445_ramdac.pdf` is an image-only scan that has not been read page by
+page); whether a board with revision 2 or higher can report 24 planes with bit 7 set. Routes tried: the PROM source, the IP22 kernel's
+`newport_init.o`, the `ng1.so` data tables and `rex3Install24Map`, the Library by part name. Next: decompile `rex3Init` and `rex3Probe` in
+`ng1.so` for the visual arrays; read the Bt445 scan page by page from images. (The Indigo2 board-revision source and the colour-map specification
+were answered 2026-12-10: see the board page and [CMAP](../devices/cmap/README.md).)
+
+### What the Indigo2's display-bus device at address 0xA is
+
+Owning file: [Newport board](../platforms/newport/README.md). The IRIX 6.5.22 IP22 driver reads the board revision from bits 7:5 of one byte at
+display-bus address 0xA, register 0 (mode word `0x00844501`), then writes 4, waits 10 ms and writes 7. The REX3 specification marks addresses 0xA to
+0xE undefined for Newport. Open: what the device is, what 4 then 7 do, and whether a raw 7 means "no device". Routes tried: the REX3, XMAP9, VC2
+and colour-map documents, the kernel object, the Library by name. Next: the IRIX `ide` Newport sources for the Indigo2 board-version read
+(`lg3_version`), and the Indigo2 Newport board photographs in the Library for a part near the display connector.
 
 ## VC2 cursor
 
@@ -137,13 +143,6 @@ Owning file: [VC2](../devices/vc2/README.md#glyph-format). `rex3DisplayCursor` f
 rest of its 256-byte buffer is cleared first, and what sets the flag byte in the extra colour record that selects the three-colour
 glyph, were not read. Routes tried: `rex3DisplayCursor`, `rex3InstallCursor`. Next: decode the cursor realize routine (`nfbRealizeCursor`)
 that allocates the buffer.
-
-### Colour-map command register values 7 and 3
-
-Owning file: [VC2](../devices/vc2/README.md#colour-map-access). Cursor and ramp loads store 7 to colour-map register CRS 3 before and 3
-after; the PROM source comments tie 7 to disabling composite blanking during a load and 3 to half-full FIFO trip. No colour-map
-specification is held. Routes tried: the PROM source and image, the kernel, the X server, Linux and NetBSD (neither writes the register for
-cursor colours). Next: the colour-map specification, if it can be found by part number in the Library.
 
 ## REX3 host pixels
 

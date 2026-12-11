@@ -73,13 +73,17 @@ is no bypass):
 - Colour index, 13-bit address: 8-bit is the mode entry's MSB field in bits 12:8 and the pixel in 7:0; 4-bit is the MSB field in 12:8,
   zeros in 7:4 and the pixel in 3:0 (buffer 1 uses pixel bits 7:4); 12-bit is MSB bit 4 in bit 12 and the pixel in 11:0 (buffer 1 uses
   pixel bits 23:12). The upper 11 bits of the 24-bit output are ignored by the colour map in colour-index mode, so the map is 8K entries.
-- RGB: all 24 bits are sent, tagged 01, 10 or 11 for ramp 0, 1 or 2; the tag pins read "11101", "11110" and "11111" followed by an
-  8-bit address, which places the three ramps at colour-map addresses 0x1D00, 0x1E00 and 0x1F00 (**inferred** reading; how the colour
-  map applies the 8-bit address to R, G and B is in the colour-map specification, which is not held, so it is **unknown**). NetBSD
+- RGB: all 24 bits are sent, tagged 01, 10 or 11 for ramp 0, 1 or 2. The colour-map data sheet (the 8K by 24 part, see the
+  [colour map](../cmap/README.md) page) gives each tag a five-bit prefix, 11101, 11110 or 11111, put in front of each 8-bit channel
+  value, so the red, green and blue values each address the 8K map at `0x1D00 + value`, `0x1E00 + value` or `0x1F00 + value` for ramps 0,
+  1 and 2. **Established** for that part; that the colour maps on the board are that part is **inferred** (the page says why). NetBSD
   writes an identity ramp at `0x1f00 + i` and uses ramp 2 for its 24-bit mode: **established** as that driver's expectation.
 - 8-bit RGB (3-3-2) and 4-bit RGB expand by replicating bits so full-scale input gives full-scale output (table 3h).
-- Cursor: colour-map address `(CRS3 << 5) | cursor bits`; with the PROM's 0xE7 that is 0x1CE0 to 0x1CE3 (**inferred**, formula from
-  the specification and constant from the PROM). Pop-up: `(CRS4 << 5) | pop-up bits`, 0x0000 to 0x0003 with the PROM's 0.
+- Cursor: colour-map address `(CRS3 << 5) | cursor bits`; with the PROM's 0xE7 that is 0x1CE0 to 0x1CE3. The formula is **established**
+  (specification table 3k, printed page 15: address bits 12:5 from the cursor register, bits 4:2 zero, bits 1:0 the cursor code) and holds in
+  both the 8-bit and the 24-bit system, because the cursor and pop-up planes are colour-index data sent through the same colour map
+  whatever the pixel depth (section 3.4.4; the colour-map prefix is not involved). The constant 0xE7 is **inferred** from the PROM.
+  Pop-up: `(CRS4 << 5) | pop-up bits` (table 3l), 0x0000 to 0x0003 with the PROM's 0.
 
 ## Aux planes, pop-up and the 8-bit system
 
