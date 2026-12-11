@@ -36,7 +36,26 @@ Linux probes match):
 
 NetBSD and Linux read colour map 0 only, as the Indy rule (`(boardrev > 1) && (reg & 0x80)` is 8 bits); neither runs the probe.
 The shipped kernel has a variable `forced_depth` that overrides the result with 8 or 24 before anything else (**established**, the
-first lines of `fbdepth`); who sets it was not looked for.
+first lines of `fbdepth`). It starts at 0 and the only writer in the kernel archive is the private request 21099 of `newportPrivate`
+(`newport.o` 0x1204: copy in one 4-byte word, store it, return 0; no range check, and `fbdepth` acts only on exactly 8 or 24). No caller
+of request 21099 was found in `ng1.so`, `gfxinit` or `Xsgi` (a search of their disassembly for the constant, whose positive control
+finds the neighbouring request 21002). **Established** for the kernel side; **unknown** whether any shipped program sends it.
+
+**The kernel's probe, read in full** (`fbdepth`, `newport_init.o` 0x1adc to 0x1d88, `ng1.a` sha256 above; software expectation). It runs the
+write-and-read test when the board revision byte of the board record (offset 0x28, stored by `newportInitInfo`) is below 2, or when
+`is_fullhouse` says the machine is an Indigo2; otherwise it keeps the depth the revision gave. The pixels are screen pixels (0, 0) and (1, 0):
+it waits for `STATUS` bit 3 (graphics busy) to clear, sets `WRMASK` to `0xfff`, `XYSTARTI` to 0 and `XYENDI` to `0x00010000`, `DRAWMODE1` to
+`0x34007291` (planes 1, draw depth 12-bit, packed host access at 12-bit, compare 7, colour index, logic op copy, prefetch) and `DRAWMODE0` to
+`0x46` (draw, block addressing, host colour), then writes `0x0abc0def` to `HOSTRW0` through its go address (`0xa30`). After the same
+coordinates and `DRAWMODE0` `0x45` (read) it reads `HOSTRW0` through the go address, masks with `0x0fff0fff` and compares with `0x0abc0def`:
+equal stores 24 in byte 0x2e of the board record, otherwise 8. No window offset is written first, so the pixels are relative to whatever
+`XYWIN` holds at that point of start-up (inferred zero).
+
+The same function then probes the fast-clear column-mask mode: it clears pixels (0, 0) to (10, 0) at 8-bit colour index with plain
+writes, sets bit 20 (`FB_TYPE`, non-TI mode) in its default `CONFIG` word and writes it, fast-clears the same block with `COLORVRAM` `0xa5`
+(`DRAWMODE1` `0x30027109`, `DRAWMODE0` `0x326`), and reads pixel (0, 0) back packed at 8-bit. If its first byte is not `0xa5` it clears the
+bit again and rewrites `CONFIG`. So the kernel assumes non-TI VRAM and falls back to TI mode when a fast clear does not read back
+(**established** for the code; which part the rule means is **inferred** from the specification's `FB_TYPE` names).
 
 The XMAP9 configuration is then written with the 8-bit-system bit to match. The PROM's `Ng1XmapInit` calls a helper with 0x01
 (24-bit) or 0x05 (8-bit); the helper's body is not in the source tree. The kernel's `initXMAP9` (read in full) stores the same
