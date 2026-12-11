@@ -9,7 +9,7 @@ Grades follow [AGENTS.md](../../AGENTS.md). Review 2026-11-27. Nothing was run o
 
 Sources (hashes and paths in [irix-files.md](../../references/irix-files.md)):
 
-- the VC2 Specification, revision 2.0, 17 May 1993 (Library `erikarn-sgi_indy_vc2.pdf`; text read in full, the cursor-table figure
+- the VC2 Specification, revision 2.0, 17 May 1993 (text read in full, the cursor-table figure
   read as an image);
 - the REX3 and XMAP9 specifications, for the bus and the colour-map address;
 - the IRIX 6.5.7 source tree's PROM library (the PROM library's Newport init routine, the PROM library's timing tables,

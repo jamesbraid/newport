@@ -12,7 +12,7 @@ IP20 PROM 4.0.5D function at 0xbfc100e0 (and the helper it calls near 0xbfc0fb84
 driver). A photograph of an LG1 board shows a Brooktree-marked package ("Bt", observed) and, separately, a package marked
 `L1A6651 LUT1 REV A` (observed): both appear on the board that the photo shows; which of the two a revision-below-2 board
 actually populates is not settled by the photograph, so the board-revision rule above is the software's, not a hardware
-fact (**inferred**). No Bt479 datasheet is held in the Library (searched `docs/library/cache` by name); register roles below
+fact (**inferred**). No Bt479 datasheet is held in the document library (searched by name); register roles below
 are derived from the access patterns only.
 
 ## Port protocol

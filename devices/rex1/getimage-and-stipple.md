@@ -65,7 +65,7 @@ Users read in the IRIX 6.2 libraries (checksums in [irix-files.md](../../referen
 
 Not seen: any store to `RWAUX1` paired with opcode 3, any use of opcode 3 to load data into the frame buffer. The GL and ide users do not set `COLORAUX` (bit 21) with it, so the read does not depend on that flag; the X server's GetImage and the probe read set it.
 
-The REX3 specification (Library, `erikarn-sgi_indy_rex3.pdf`, Table 9 on PDF page 23 and section 3.10 on PDF page 78) has a host-read opcode for the sibling chip, but at value 1 of a 2-bit field in another register (`DRAWMODE0`); it
+The REX3 specification (Table 9 on PDF page 23 and section 3.10 on PDF page 78) has a host-read opcode for the sibling chip, but at value 1 of a 2-bit field in another register (`DRAWMODE0`); it
 is a software expectation for a different chip and does not carry over its encoding. Its read sequence (a write at the GO address to start the read, then reads of the data register at GO) is close to the REX1 software's, which is not evidence that the two chips behave alike.
 
 ## 0x...9a9: stippled rectangle (`rexStippledFillRects`, 0x5e30d930)

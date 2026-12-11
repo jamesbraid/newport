@@ -5,8 +5,8 @@ shown (cursor, pop-up, overlay, video, pixel or underlay), read the window's dis
 display ID the VC2 supplies, and turn the frame buffer's bit-interleaved pixel into either a 24-bit RGB value or a 13-bit
 colour-map index. One XMAP9 handles the even pixels and one the odd, each at half the pixel clock.
 
-Grades follow [AGENTS.md](../../AGENTS.md). Sources: the XMAP9 Specification, revision 2.1, 29 October 1993 (Library
-`library/cache/graphics/indy/erikarn-sgi_indy_xmap9.pdf`, read in full as text; the bit-interleave tables were read from the
+Grades follow [AGENTS.md](../../AGENTS.md). Sources: the XMAP9 Specification, revision 2.1, 29 October 1993 (sha256
+`01f286964acbf1a843483eaad0f4448221e686bc1ef5f7c76ef12bfc02fa64a1`, read in full as text; the bit-interleave tables were read from the
 extracted text, not from page images), the PROM source's Newport files, the IRIX 6.5 IP22 kernel's `newport_init.o` (function
 `initXMAP9`, read in full), the ide diagnostics' visual table, and the public Linux and NetBSD drivers. Where this page says a
 field name from the ide table is a given XMAP9 field, that is **inferred** from the name and the specification's bit positions: the

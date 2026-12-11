@@ -96,7 +96,7 @@ Used only for the layout and names of the sibling REX3 chip, never as a REX1 fac
 
 | Item | SHA-256 |
 |---|---|
-| REX3 Specification, revision 1.0 (Silicon Graphics, August 1993; held in the Library as `erikarn-sgi_indy_rex3.pdf`; the pages carry a proprietary and confidential banner) | `9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917` |
+| REX3 Specification, revision 1.0 (Silicon Graphics, August 1993; the pages carry a proprietary and confidential banner) | `9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917` |
 
 ## Files read for the video-option page (2026-11-26)
 
@@ -135,18 +135,19 @@ IRIX 6.5.7 source tree files cited by path: the PROM library's Newport init rout
 the ide source directory (the ide visuals code, the ide visuals header, the ide REX3 GL test, the ide Newport init code, the ide REX3 test, the ide REX3 VRAM test,
 the ide REX3 CID test) and the IP22 PROM start-up code, the IP22 PROM's EEROM code, the IP22 PROM's main module. The Newport hardware header (`sys/ng1hw.h`) is not in the tree.
 
-Published specifications, Library `library/cache/graphics/indy/`:
+Published specifications:
 
-| File | SHA-256 |
+| Document | SHA-256 |
 |---|---|
-| `erikarn-sgi_indy_rex3.pdf` (REX3 Specification, revision 1.0, 13 August 1993) | `9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917` |
-| `erikarn-sgi_indy_xmap9.pdf` (XMAP9 Specification, revision 2.1, 29 October 1993) | `01f286964acbf1a843483eaad0f4448221e686bc1ef5f7c76ef12bfc02fa64a1` |
-| `erikarn-sgi_indy_ro1.pdf` (RO1 Specification) | `d34e27959a9f30a152a86dd0536c58573aa06881ac05d3c3ff33efe369696937` |
-| `erikarn-sgi_indy_vc2.pdf` (VC2 Specification, revision 2.0, 17 May 1993; text read in full, cursor-table figure read as an image) | `fe4a6a0ec593254e97443ad9e4ab5811330576c603cc72d188260010c8542fbd` |
-| `erikarn-sgi_indy_gio64.pdf` (GIO Bus specification, version 1.1 draft, 1992) | `5b8599ac622fe1b59de3357d664df5ccb943141813e6245849d5be02bd7b69f2` |
-| `erikarn-sgi_indy_mc.pdf` (MC Chip Specification) | `03e7062abcb842ea067a81b785756ad5f0d2dd28944fcc313f79c6b2738a3472` |
-| `erikarn-sgi_indy_dmux1.pdf` (MUX Chip Specification) | `232fabd4033011941045e82309eb649c8359cc897fef0aa6ae70c274fcb82ed3` |
-| `erikarn-bt445_ramdac.pdf` (image-only scan; not read) | `53df11f2aa802bb55632baf4526807dea1662ace6dfdc4d8b51c3ef4e222fe5c` |
+| REX3 Specification, revision 1.0, 13 August 1993 | `9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917` |
+| XMAP9 Specification, revision 2.1, 29 October 1993 | `01f286964acbf1a843483eaad0f4448221e686bc1ef5f7c76ef12bfc02fa64a1` |
+| RO1 Specification | `d34e27959a9f30a152a86dd0536c58573aa06881ac05d3c3ff33efe369696937` |
+| VC2 Specification, revision 2.0, 17 May 1993; text read in full, cursor-table figure read as an image | `fe4a6a0ec593254e97443ad9e4ab5811330576c603cc72d188260010c8542fbd` |
+| GIO Bus specification, version 1.1 draft, 1992 | `5b8599ac622fe1b59de3357d664df5ccb943141813e6245849d5be02bd7b69f2` |
+| MC Chip Specification | `03e7062abcb842ea067a81b785756ad5f0d2dd28944fcc313f79c6b2738a3472` |
+| MUX Chip Specification | `232fabd4033011941045e82309eb649c8359cc897fef0aa6ae70c274fcb82ed3` |
+| Brooktree Bt445 data sheet (image-only scan; not read) | `53df11f2aa802bb55632baf4526807dea1662ace6dfdc4d8b51c3ef4e222fe5c` |
+| Mosel Vitelic MS622424 8K x 24 CMOS Color Map data sheet, Rev. 1.0, January 1995 | `fdce1e7522b4719206bf9c857285524cf7eb2a134c690b0629b7695e0f3d36d6` |
 
 Public drivers: Linux v7.2-rc7 (`db2ddb87143519e20a95aa36c60b36107b736a58`) `include/video/newport.h` and
 `drivers/video/console/newport_con.c`; NetBSD tree `07004b2a9dac23a1cdd33b76dc45b65be56c6f1f` `sys/arch/sgimips/gio/newport.c`,

@@ -7,8 +7,8 @@ on [VC1: display IDs and the mode table](../vc1/did-xmap.md).
 Grades and tags follow [AGENTS.md](../../AGENTS.md) and the note on the [display ID page](../vc1/did-xmap.md): **[binary]** is read in a
 shipped object with function and address, **[hdr]** is a name or value from the shipped `sys/lg1hw.h`, **[inferred]** gives its basis.
 Kernel addresses are byte offsets into the named member of the IRIX 5.3 `IP20boot/lg1.a`; X server addresses are virtual
-addresses in the 5.3 `lg1mc.so`. **No Bt479 data sheet is held** (Library searched by part name and by "Brooktree"; nothing under
-`docs/library/cache`), and the public OpenBSD `grtwo.c` and `grtworeg.h` use the Bt479 only on the Express board through a different
+addresses in the 5.3 `lg1mc.so`. **No Bt479 data sheet is held** (Library searched by part name and by "Brooktree"; nothing
+under the held data sheets), and the public OpenBSD `grtwo.c` and `grtworeg.h` use the Bt479 only on the Express board through a different
 interface. So every statement about what the part does internally is **unknown**; what follows is what software writes and expects back.
 
 ## The access bank

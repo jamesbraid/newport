@@ -7,10 +7,10 @@ expectation for what drivers do; the rest are the same words).
 ## Which part
 
 **Inferred.** The Library holds the Mosel Vitelic MS622424 data sheet, "High Performance 8K x 24 Bit CMOS Color Map", revision 1.0, January 1995, among
-the Indy graphics documents: Library root `origami-docs`, path `library/cache/graphics/indy/erikarn-MS622424.PDF`, sha256
-`fdce1e7522b4719206bf9c857285524cf7eb2a134c690b0629b7695e0f3d36d6`. The XMAP9 specification used is `library/cache/graphics/indy/erikarn-sgi_indy_xmap9.pdf`
-(sha256 `01f286964acbf1a843483eaad0f4448221e686bc1ef5f7c76ef12bfc02fa64a1`) and the REX3 specification `erikarn-sgi_indy_rex3.pdf` (sha256
-`9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917`) in the same directory. No SGI document names the part number. It is taken as the Newport CMAP because it matches on four points that
+the Indy graphics documents (Mosel Vitelic MS622424 data sheet, Rev. 1.0, sha256
+`fdce1e7522b4719206bf9c857285524cf7eb2a134c690b0629b7695e0f3d36d6`). The XMAP9 specification used is revision 2.1, 29 October 1993
+(sha256 `01f286964acbf1a843483eaad0f4448221e686bc1ef5f7c76ef12bfc02fa64a1`) and the REX3 specification revision 1.0, 13 August 1993 (sha256
+`9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917`). No SGI document names the part number. It is taken as the Newport CMAP because it matches on four points that
 are independent of each other:
 
 - XMAP9 specification rev. 2.1 (29 October 1993), section 3.1: Newport "supports an 8K color map" with a 13-bit address, the upper 11 bits of the

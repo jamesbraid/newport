@@ -123,7 +123,7 @@ the PROM library's I2C code uses a union member `dcbdata0.bybyte.b3`; the header
 the installed media. If those definitions differ between the two endiannesses they would show the PROM's own little-endian access
 pattern. OpenBSD and MAME Newport code is not in the Library and was not read; both target
 big-endian CPUs. The Library's Usenet archive and mailing-list inboxes had no hit for a little-endian Newport driver. The
-specification of the colour-map chip is not held, and the RAMDAC specification (`erikarn-bt445_ramdac.pdf`) is an image-only PDF
+specification of the colour-map chip is not held, and the RAMDAC specification (Brooktree Bt445 data sheet) is an image-only PDF
 that was not read.
 
 Three rules cover everything the sources leave open. Rule 1 is what the GIO64 text and the "addressing conventions" sentence most
@@ -178,11 +178,11 @@ Entered in [questions](../../questions/README.md#rex3-and-newport-from-a-little-
 
 ## Sources
 
-- REX3 Specification, revision 1.0, 13 August 1993 (Library `library/cache/graphics/indy/erikarn-sgi_indy_rex3.pdf`): sections 1.3, 3.1,
+- REX3 Specification, revision 1.0, 13 August 1993 (sha256 `9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917`): sections 1.3, 3.1,
   3.1.1.2, 3.1.1.7, 3.10, 3.13, 4.1, 5.1 and the DDA port table; page 79 figure read as an image.
-- GIO Bus 64 specification, version 1.1 draft, 7 April 1992 (`erikarn-sgi_indy_gio64.pdf`): sections 2, 4.2.1, 4.8 to 4.12.
-- MC Chip Specification (`erikarn-sgi_indy_mc.pdf`), sections 1.3, 2.4, 2.5, 3.2, the register map notes and the CPU control register;
-  MUX Chip Specification (`erikarn-sgi_indy_dmux1.pdf`), section 1.4. Both describe the first MC and multiplexer revisions; that the
+- GIO Bus 64 specification, version 1.1 draft, 7 April 1992 (sha256 `5b8599ac622fe1b59de3357d664df5ccb943141813e6245849d5be02bd7b69f2`): sections 2, 4.2.1, 4.8 to 4.12.
+- MC Chip Specification, sections 1.3, 2.4, 2.5, 3.2, the register map notes and the CPU control register;
+  MUX Chip Specification, section 1.4. Both describe the first MC and multiplexer revisions; that the
   Indy and Indigo2 parts match them is **inferred** (the MC revision register distinguishes revisions A and B in the MC text).
 - IRIX 6.5.7 source tree: the PROM library's Newport init routine (`Ng1Probe`, `getfbdepth`),
   the ide visuals code, the ide visuals header, the ide REX3 GL test, the ide Newport init code, and
