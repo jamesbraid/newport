@@ -103,7 +103,7 @@ were answered 2026-12-10: see the board page and [CMAP](../devices/cmap/README.m
 
 ### Stock Indy PROM bring-up: Bt445 registers and the address-11 clock chip
 
-Owning file: [the PROM bring-up](../platforms/newport/prom-bringup.md). Open: what the 40-odd Bt445 index and data writes mean (the data sheet is an image-only scan), what the address-11 serial load (56 bits, board revisions 1 to 5) programs, what the PROM keeps from the VC2 configuration word at record +0x2a, the panel transfers, and what each monitor ID strap means. Routes tried: the REX3, VC2, XMAP9 and MC specifications, the CMAP page, both PROM images. Next: read the Bt445 scan page by page; look for a board-revision-1 to 5 schematic or clock-chip data sheet in the Library by title.
+Owning file: [the PROM bring-up](../platforms/newport/prom-bringup.md). Open: what the 40-odd Bt445 index and data writes mean (the data sheet is an image-only scan), what the address-11 serial load (56 bits, board revisions 1 to 5) programs, what the PROM keeps from the VC2 configuration word at record +0x2a, the panel transfers, and what each monitor ID strap means. Routes tried: the REX3, VC2, XMAP9 and MC specifications, the CMAP page, both PROM images. Next: read the Bt445 scan page by page; a published board-revision-1 to 5 schematic or clock-chip data sheet would settle it.
 
 ### What the Indigo2's display-bus device at address 0xA is
 

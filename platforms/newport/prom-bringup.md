@@ -78,7 +78,7 @@ The base list is two words at 0xbfc77b10: 0xbf0f0000 and 0xbf4f0000, then zero. 
 |---|---|---|---|---|---|
 | 4 | system register at 0xbfbd9858 | read; bit 0 set means Indigo2 | every call to the Indigo2 test | 0xbfc0afe4 | established; meaning of the bit is **inferred** (IOC specification not re-read) |
 | 5 | skip board | return "absent" | board index 1, not Indigo2, and (value at 0xbfbd9858 & 0x1e) >> 1 < 4 | 0xbfc175c4 to 0xbfc175e4 | established |
-| 6 | PROM RAM CONFIG shadow | 0x00020000 (bit 17: VRAM refresh count 1; every other field zero) | loaded from the word at 0xbfc77b48 by the install routine before any probe | 0xbfc19a84 | established; field names from the REX3 specification, CONFIG, PDF p.28 |
+| 6 | PROM RAM CONFIG shadow | 0x00020000 (bit 17: VRAM refresh count 1; every other field zero) | loaded from the word at 0xbfc77b48 by the install routine before any probe | 0xbfc19a4c (load), 0xbfc19a84 (store) | established; field names from the REX3 specification, CONFIG, PDF p.28 |
 | 7 | CONFIG shadow, Indigo2 only | bit 2 set, bits 16:14 cleared, then bits 15:14 set | Indigo2 | 0xbfc175ec to 0xbfc17620 | established |
 | 8 | MC GIO64_ARB shadow (RAM 0xa8740db0) | bit (1 + board index) set if CONFIG bit 1 is set, else cleared (bit 1 is the graphics width bit); for board index 1 off Indigo2 also bit 14 set | each probe | 0xbfc17628 to 0xbfc176b0 | established; bit names from MC specification PDF p.30 to 31 |
 | 9 | MC GIO64_ARB (0xbfa00084) | shadow value | same | 0xbfc176c8 | established |
