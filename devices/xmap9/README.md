@@ -11,7 +11,7 @@ extracted text, not from page images), the PROM source's Newport files, the IRIX
 `initXMAP9`, read in full), the ide diagnostics' visual table, and the public Linux and NetBSD drivers. Where this page says a
 field name from the ide table is a given XMAP9 field, that is **inferred** from the name and the specification's bit positions: the
 header that gives the macro values (`sys/xmap9.h`) is not in the source tree. Board-level depth handling is on the
-[Newport board page](../../platforms/newport/README.md).
+[Newport board page](../../platforms/newport/README.md); the PROM's own write order (configuration, MSB registers, the 32-entry mode table and its pixel-clock-dependent bus timing) is in [the PROM bring-up](../../platforms/newport/prom-bringup.md).
 
 ## Registers
 

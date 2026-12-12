@@ -3,7 +3,7 @@
 The VC2 is the Newport board's video controller. It generates the video timing, a per-pixel display ID for the XMAP9 and the cursor.
 It does this by reading three tables from a 64 KB external RAM that the host fills over REX3's display bus. This page covers the
 cursor and the registers a driver needs to show one: the RAM, the glyph format, the position and enable registers, the colours
-and the hot spot. The video-timing and display-ID tables are not written up here.
+and the hot spot. The video-timing and display-ID tables are not written up here; the stock Indy PROM's register writes, table loads and RAM layout are in [the PROM bring-up](../../platforms/newport/prom-bringup.md).
 
 Grades follow [AGENTS.md](../../AGENTS.md). Review 2026-11-27. Nothing was run on a board or in an emulator.
 

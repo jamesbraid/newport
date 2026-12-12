@@ -52,64 +52,64 @@
 {"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":51,"section":"X server: the drawing commands it issues","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#the-copy-slot-224-rexcopywindow-0x5e4acf60","grade":"named-only","row":52,"section":"The copy: slot 224, `rexCopyWindow` (0x5e4acf60)","state":"To do"}
 {"doc":"generated/c/rex3.h:68","grade":"understood","row":53,"section":"","state":"Done"}
-{"doc":"devices/rex3/host-pixels.md#registers","grade":"named-only","row":54,"section":"Registers","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":55,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
-{"doc":"devices/rex3/byte-lanes.md#what-the-indy-and-indigo2-memory-controller-does","grade":"named-only","row":56,"section":"What the Indy and Indigo2 memory controller does","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":57,"section":"Initial entries","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":58,"section":"Initial entries","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":59,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":60,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#sram","grade":"named-only","row":61,"section":"SRAM","state":"To do"}
-{"doc":"generated/c/rex3.h:342","grade":"named-only","row":62,"section":"","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":54,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":55,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":56,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":57,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":58,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":59,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":60,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":61,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#where-the-tables-live","grade":"named-only","row":62,"section":"Where the tables live","state":"To do"}
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":63,"section":"How software finds the depth","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#mode-word-layout","grade":"named-only","row":64,"section":"Mode word layout","state":"To do"}
-{"doc":"generated/c/rex3.h:386","grade":"named-only","row":65,"section":"","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#registers-window-0-address-counter-set-through-configsel-5-and-4","grade":"named-only","row":66,"section":"Registers (window 0, address counter set through `CONFIGSEL` 5 and 4)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base","grade":"named-only","row":64,"section":"Phase B: probe each REX3 base","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#dcbmode-words-the-prom-uses","grade":"named-only","row":65,"section":"DCBMODE words the PROM uses","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-c-per-board-entry-and-board-information-probe","grade":"named-only","row":66,"section":"Phase C: per-board entry and board-information probe","state":"To do"}
 {"doc":"generated/c/rex3.h:68","grade":"understood","row":67,"section":"","state":"Done"}
-{"doc":"devices/rex3/host-pixels.md#registers","grade":"named-only","row":68,"section":"Registers","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":69,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
-{"doc":"devices/rex3/byte-lanes.md#what-the-indy-and-indigo2-memory-controller-does","grade":"named-only","row":70,"section":"What the Indy and Indigo2 memory controller does","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":71,"section":"Initial entries","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#initial-entries","grade":"named-only","row":72,"section":"Initial entries","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":73,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":74,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/vc1/did-xmap.md#sram","grade":"named-only","row":75,"section":"SRAM","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":68,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":69,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":70,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":71,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":72,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":73,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":74,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":75,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":76,"section":"How software finds the depth","state":"To do"}
-{"doc":"generated/c/rex3.h:359","grade":"named-only","row":77,"section":"","state":"To do"}
-{"doc":"generated/c/rex3.h:406","grade":"named-only","row":78,"section":"","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":77,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base","grade":"named-only","row":78,"section":"Phase B: probe each REX3 base","state":"To do"}
 {"doc":"generated/c/rex3.h:415","grade":"named-only","row":79,"section":"","state":"To do"}
 {"doc":"generated/c/rex3.h:423","grade":"named-only","row":80,"section":"","state":"To do"}
 {"doc":"generated/c/rex3.h:431","grade":"named-only","row":81,"section":"","state":"To do"}
-{"doc":"generated/c/rex3.h:440","grade":"named-only","row":82,"section":"","state":"To do"}
-{"doc":"generated/c/rex3.h:450","grade":"named-only","row":83,"section":"","state":"To do"}
-{"doc":"generated/c/rex3.h:464","grade":"named-only","row":84,"section":"","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":82,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":83,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":84,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
 {"doc":"generated/c/rex3.h:472","grade":"named-only","row":85,"section":"","state":"To do"}
 {"doc":"generated/c/rex3.h:482","grade":"located","row":86,"section":"","state":"Partial"}
-{"doc":"generated/c/rex3.h:490","grade":"named-only","row":87,"section":"","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":87,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
 {"doc":"generated/c/rex3.h:498","grade":"named-only","row":88,"section":"","state":"To do"}
 {"doc":"generated/c/rex3.h:506","grade":"named-only","row":89,"section":"","state":"To do"}
 {"doc":"generated/c/rex3.h:514","grade":"named-only","row":90,"section":"","state":"To do"}
-{"doc":"generated/c/rex3.h:522","grade":"named-only","row":91,"section":"","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":92,"section":"What the shipped X server writes at depth 24","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":91,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-e-clears-0xbfc1918c","grade":"named-only","row":92,"section":"Phase E: clears (0xbfc1918c)","state":"To do"}
 {"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":93,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":94,"section":"The shade registers","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":95,"section":"The shade registers","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":96,"section":"The shade registers","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":97,"section":"The shade registers","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":94,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":95,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":96,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":97,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
 {"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":98,"section":"The shade registers","state":"To do"}
 {"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":99,"section":"The shade registers","state":"To do"}
 {"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":100,"section":"The shade registers","state":"To do"}
 {"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":101,"section":"The shade registers","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":102,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#the-shade-registers","grade":"named-only","row":103,"section":"The shade registers","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":102,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-e-clears-0xbfc1918c","grade":"named-only","row":103,"section":"Phase E: clears (0xbfc1918c)","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":104,"section":"What the published specifications say","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":105,"section":"What the published specifications say","state":"To do"}
 {"doc":"generated/c/rex3.h:783","grade":"named-only","row":106,"section":"","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-published-specifications-say","grade":"named-only","row":107,"section":"What the published specifications say","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":108,"section":"What the drivers do on a big-endian CPU","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":109,"section":"What the drivers do on a big-endian CPU","state":"To do"}
-{"doc":"devices/rex3/host-pixels.md#registers","grade":"named-only","row":110,"section":"Registers","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":111,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":112,"section":"What the shipped X server writes at depth 24","state":"To do"}
-{"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":113,"section":"What the shipped X server writes at depth 24","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":110,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10","grade":"named-only","row":111,"section":"Phase D: per-board bring-up (0xbfc18f10)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-e-clears-0xbfc1918c","grade":"named-only","row":112,"section":"Phase E: clears (0xbfc1918c)","state":"To do"}
+{"doc":"platforms/newport/prom-bringup.md#phase-e-clears-0xbfc1918c","grade":"named-only","row":113,"section":"Phase E: clears (0xbfc1918c)","state":"To do"}
 {"doc":"platforms/newport/README.md#how-software-finds-the-depth","grade":"named-only","row":114,"section":"How software finds the depth","state":"To do"}

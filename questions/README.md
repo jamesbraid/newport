@@ -101,6 +101,10 @@ page); whether a board with revision 2 or higher can report 24 planes with bit 7
 `ng1.so` for the visual arrays; read the Bt445 scan page by page from images. (The Indigo2 board-revision source and the colour-map specification
 were answered 2026-12-10: see the board page and [CMAP](../devices/cmap/README.md).)
 
+### Stock Indy PROM bring-up: Bt445 registers and the address-11 clock chip
+
+Owning file: [the PROM bring-up](../platforms/newport/prom-bringup.md). Open: what the 40-odd Bt445 index and data writes mean (the data sheet is an image-only scan), what the address-11 serial load (56 bits, board revisions 1 to 5) programs, what the PROM keeps from the VC2 configuration word at record +0x2a, the panel transfers, and what each monitor ID strap means. Routes tried: the REX3, VC2, XMAP9 and MC specifications, the CMAP page, both PROM images. Next: read the Bt445 scan page by page; look for a board-revision-1 to 5 schematic or clock-chip data sheet in the Library by title.
+
 ### What the Indigo2's display-bus device at address 0xA is
 
 Owning file: [Newport board](../platforms/newport/README.md). The IRIX 6.5.22 IP22 driver reads the board revision from bits 7:5 of one byte at

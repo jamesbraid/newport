@@ -70,6 +70,8 @@ panel id) coexists with a first word of the chosen video-timing record that has 
 it. **Inferred** also: that the bit 9 timing flag marks a flat-panel timing, and so that this is the kernel's counterpart of the PROM's
 panel case; the 0xd5 value for the PROM is **inferred** from the specification's bit positions.
 
+The stock Indy PROM's whole bring-up, step by step with values, addresses and the timing choice, is on [its own page](prom-bringup.md).
+
 ## What changes between an 8-bit and a 24-bit board
 
 | Item | 8-bit board | 24-bit board | Grade and source |
@@ -85,8 +87,8 @@ panel case; the 0xd5 value for the PROM is **inferred** from the specification's
 | PROM clear at start | pop-up planes, then the frame buffer at depth 8 | pop-up planes, then the **overlay planes** (mask 0xffff00), then the frame buffer at depth 24 | **established**, `Ng1RegisterInit`; the PROM console then runs at 8-bit colour index on both (it reprograms draw mode 1 to 8/8 afterwards) |
 | XMAP9 mode table at start | all 32 entries are 8-bit colour index (0x400) on both | same | **established**, `Ng1XmapInit` |
 | Colour map | 8K entries on both; colour index uses 256-entry maps selected by the mode entry's MSB field | same, plus RGB ramps used by 24-bit and 12-bit RGB modes | **established** from the XMAP9 specification; internals **unknown** (no specification held) |
-| VC2 setup | no depth dependence found | same | **inferred**: the PROM's `Ng1VC2Init` was not read in full; a search of the whole file shows the depth field is read only in the detection, XMAP9, clear and naming code |
-| Bt445 setup | no depth dependence found | same: the PROM programs a 25-bit pixel (24 colour bits and a bypass bit) | **inferred**, same method; the RAMDAC specification was not read |
+| VC2 setup | no depth dependence | same | **established** for the IP24 PROM: the VC2 set-up routine (0xbfc18b48) never reads the depth byte; see [the PROM bring-up](prom-bringup.md) |
+| Bt445 setup | no depth dependence | same: the PROM programs a 25-bit pixel (24 colour bits and a bypass bit) | **established** that the IP24 PROM's clock and register set-up (0xbfc17ba4) never reads the depth byte; the 25-bit reading is **inferred**; the RAMDAC specification was not read. The register writes are in [the PROM bring-up](prom-bringup.md) |
 | Console / X server depths offered | `rex3Depths8`: depth 1 none, 2 one visual, 4 two, 8 three | `rex3Depths24`: 1 none, 2 one, 4 two, 8 four, 12 three, 24 two | **established** that the tables hold these counts (IRIX 6.5 base and 6.5.30 `ng1.so` are identical); reading each entry as a depth and a visual count is **inferred**; which visual each is was not decoded (the ID arrays are filled at run time) |
 | X server pixmap formats | one table for both: depths 1, 2, 4, 8, 12, 24 at 1, 8, 8, 8, 16, 32 bits per pixel, 32-bit scanline pad | same | **established** that `rex3Formats` holds these six byte triples; reading them as X pixmap formats is **inferred** |
 

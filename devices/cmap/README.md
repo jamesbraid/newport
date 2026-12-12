@@ -73,6 +73,10 @@ section 3.13, Table 25). The register select on the bus is the data sheet's `CON
   bits 6:4 and treats bit 7 as an 8-bit-board flag when the board revision field is above 1: bit 7 is then the fourth strap pin, wired by the board
   (inferred; the data sheet calls the four pins board revision).
 
+## What the stock Indy PROM does
+
+**Established** (IP24 PROM 5.3 Rev B10; details and addresses in [the PROM bring-up](../../platforms/newport/prom-bringup.md)). It reads CMAP0 CRS 6 for the revisions and CMAP1 CRS 6 bits 7:4 as the monitor ID, then loads three identity ramps at `0x1D00` to `0x1FFF` with a command of 7 before and 3 after each entry. Every 32 entries it reads CMAP0 CRS 4 and waits for bit 3 to be set, which fits the FIFO half-full flag above (**inferred**), and it runs only after the VC2's video timing is enabled. The cursor entries `0x1CE0` to `0x1CE2` are loaded last, black, red and white.
+
 ## Not covered
 
 The RAMDAC behind the CMAP (display bus address 7) is a Brooktree Bt445 (a scanned 78-page data sheet is in the Library; it was only skimmed for

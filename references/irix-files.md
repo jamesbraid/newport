@@ -153,6 +153,15 @@ Public drivers: Linux v7.2-rc7 (`db2ddb87143519e20a95aa36c60b36107b736a58`) `inc
 `drivers/video/console/newport_con.c`; NetBSD tree `07004b2a9dac23a1cdd33b76dc45b65be56c6f1f` `sys/arch/sgimips/gio/newport.c`,
 `newportreg.h`.
 
+## IP24 PROM read for the Newport bring-up (2026-12-12)
+
+| Item | SHA-256 |
+|---|---|
+| `ip24prom-5.3revB10.bin`, IP24 PROM 5.3 Rev B10, part 070-9101-011 (512 KiB, flat, read as big-endian MIPS at 0xbfc00000) | `333a0b2e39bb828a28a758b6f633ae7290030129dc747297a1be68dc317b86ae` |
+| `ip22prom-5.3revE.bin`, read again for the differences (see above) | `7b3eb33889bcc40c3dadc7093c06d3e221b6e2a5073acc556f62932b08b6cd8a` |
+
+The MC specification (listed below) was read for the graphics-reset and GIO64 arbitration bits.
+
 ## VC2 cursor pages, 2026-11-27
 
 | Item | SHA-256 |
