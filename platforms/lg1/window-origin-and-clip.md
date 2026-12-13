@@ -134,9 +134,15 @@ with the pattern repeating every 32 pixels, and count differing pixels in window
 the whole run of a span longer than 32 pixels from one `ZPATTERN` write is **unknown**: no shipped software reads the result back,
 and the REX3 specification is another chip.
 
+**What IRIX source adds, and does not.** The standalone library's LG1 bitmap-text routine (IRIX source, `Lg1TpDrawbitmap`) draws a glyph
+up to 16 pixels wide with `LENGTH32` set and one `ZPATTERN` write per row. For a wider glyph it clears `LENGTH32`, sets `XYCONTINUE` and sets `XENDI` to
+the start plus 15, then 31, and so on, one 16-bit pattern word per piece, so the software itself limits each piece to 16 pixels by
+`XENDI` and never depends on the chip stopping a run early. The ide LG1 diagnostics write `ZPATTERN` only as a register read-back test. Established for
+those routines; neither draws, or reads back, a span longer than 32 pixels from one `ZPATTERN` write. So the question stays unknown.
+
 ## Unknown, with the routes tried
 
-- The chip's treatment of a patterned span with no `LENGTH32`, no `XYCONTINUE` and a width over 32. Routes: every `ZPATTERN` writer in the
+- The chip's treatment of a patterned span with no `LENGTH32`, no `XYCONTINUE` and a width over 32 (unknown; would be settled by a board read-back of one such span, or a published LG1 or REX1 specification). Routes: every `ZPATTERN` writer in the
   kernel, PROM, X server, both GL libraries and the `ide` diagnostics (the IRIS GL writes one word per row; the OpenGL library and the X server one per 32 pixels or fewer; none reads the result);
   the REX3 specification (the sibling's rule only). Next: a screenshot or framebuffer dump of an IRIS GL stippled polygon from an
   Entry board, if one is published.
