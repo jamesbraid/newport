@@ -1,5 +1,7 @@
 # REX1 tile fill: command 0x00200121
 
+Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip; X server tile fill (command 0x00200121).
+
 How the X server fills a rectangle with a four-pixel-wide tile, and what the chip has to do with the one data word per row. Register
 layout and the other commands are on the [REX1 page](README.md) and the [register list](registers.md); the board context is the
 [LG1 page](../../platforms/lg1/README.md).
@@ -9,6 +11,14 @@ shipped header `sys/lg1hw.h` (IRIX 4.0.5F, revision 1.27, public mirror; names a
 cited by path; **[inferred]** says what it rests on. The addresses are virtual addresses in the IRIX 5.3 `usr/lib/X11/dyDDX/lg1mc.so`
 (checksum in [irix-files.md](../../references/irix-files.md)). `rexTileRects` was read from its first instruction to the end of its
 four-pixel path; the later paths were read as far as their register stores. Nothing was run.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| In command 0x00200121, is the one `RWAUX1` word repeated across `XSTARTI` to `XENDI`? | Yes: software stores one word per row however wide the rectangle, so the engine repeats the four pixels over the whole run; pixel k of the run takes byte `k mod 4` of the word, byte 0 being bits 31:24. [What that says](#what-that-says-about-the-hardware) | inferred (nothing else makes the output right) |
+| What sets the horizontal phase? | The run start: the phase is relative to `XSTARTI`, not to absolute x, because the X server rotates the word by the rectangle's left edge. | inferred |
+| What does `RWMASK` 0 do on this path? | Nothing: the desktop draws tile fills with `RWMASK` 0 and they show, so the write is not gated by it; the mask is `XSTATE` bits 23:16 (shifted down by 4 on a double-buffered board). A model should store `RWMASK` and use only the `XSTATE` mask here. | inferred from working software; the hardware rule is unknown |
 
 ## The command word
 

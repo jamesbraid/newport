@@ -1,8 +1,20 @@
 # REX1 true lines: what the IRIX 6.2 GL sends
 
+Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip; `LSMODE`, `LSPATTERN`, stippled and wide lines.
+
 The sloped-line commands of the Indigo Entry board as the OpenGL library drives them: the command words, which registers carry the end points, the slope and the colour, and how the minor coordinate is accumulated. Nothing in the Entry-run trace draws a line (the shaded torus is triangles only), so everything here is read from the library, not from a run. The register list is in [registers.md](registers.md); colour, dither and the slope sign rule are on [shaded drawing](shaded-drawing.md); buffers, masks and clip on [GL context state](gl-context-state.md).
 
 Grades, tags and the objects read are those of the shaded-drawing page (`libGLcore.so` of `usr/gfx/arch/IP20LG1MC` in IRIX 6.2, MIPS disassembly read by hand; ide sources for the register behaviour): **established** for what the routines store, **inferred** for what the chip does with it. The routines: `__glRexPickLineProcs` (0x0dab0538) builds the command word, `__glRexLine_asm` (0x0db5bac4) computes and stores the end points and slope of one line, `__glRexInitLineData` (0x0db5b510) does the same set-up for a connected run of lines, and the colour routines below finish and start the draw. `__glRexWideLine_asm` (0x0db5be90) was not read in full.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What do a GL `LSMODE` repeat count above 1 and X server `LSMODE` lengths 17 to 32 do? | Length field (bits 19:16) plus 17 gives a pattern length of 17 to 32 bits (the X server stores length minus 17 for every length; both GL libraries send a 16-bit stipple twice with field 15). A repeat count n holds each pattern bit for n pixels, written equal into bits 7:0 and 15:8 (the X server writes 0x0101 for dashes, meaning one pixel per bit). Pixel k after the start uses bit `31 - ((k div n) mod length)`. [LSMODE](#lsmode-length-and-repeat) | inferred (every writer agrees; no read-back of drawn pixels) |
+| Which `LSMODE` byte is the live repeat counter? | Bits 7:0 is the live counter and bits 15:8 the reload value, by analogy with REX3. Every shipped writer stores the two equal, so nothing on this board tells them apart. Would be settled by writing unequal bytes and drawing a stippled line on a board. | inferred, by analogy; unknown for REX1 |
+| Does a repeat of 0 mean one or 256? | Unknown. The OpenGL library stores a factor of 256 as 0 and means 256; the X server stores 0 in both bytes for fills and needs one pixel per bit. Reading (a): the repeat is honoured only for line draws and an 8-bit 0 wraps to 256; reading (b): 0 means 1 everywhere. They differ only for a stippled line with factor 256. Would be settled by a stippled line with both repeat bytes 0 on a board. | unknown |
+| What does `LSADVLAST` do? | Bit 12: after the last pixel of a draw the stipple takes one more step (inferred from the REX3 specification, same name); set by every line writer, together with `LSCONTINUE` (bit 13) for later segments of a connected run, and left clear for stippled fills. [LSADVLAST](#lsadvlast-command-bit-12) | inferred |
+| Wide lines? | The OpenGL wide-line routine reloads `LSMODE` for each copy of a wide line; the rest of that routine has not been read, so its pixel offsets between copies are unknown. Would be settled by reading `__glRexWideLine_asm` to its end. | partial; unread |
 
 ## The command words
 

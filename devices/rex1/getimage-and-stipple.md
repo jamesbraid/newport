@@ -1,10 +1,20 @@
 # REX1: the GetImage read-back (0x2000ab) and the stippled rectangle fill (0x...9a9)
 
+Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip; GetImage read-back and the stippled rectangle.
+
 Two command words the IRIX 5.3 X server issues often, and what it expects from the board for each. Grades and tags follow the
 [REX1 page](README.md) and [AGENTS.md](../../AGENTS.md): **[binary]** read in `lg1mc.so` at the address given (5.3 virtual addresses),
 **[hdr]** a name from the shipped `sys/lg1hw.h`, **[inferred]** with its basis. Sources: `usr/lib/X11/dyDDX/lg1mc.so` of the IRIX 5.3
 install disc (checksum in [irix-files.md](../../references/irix-files.md)). The counts the brief gave (0x2000ab 1283 times and the 9a9 form 230
 times in one X start) come from an emulator run, not from these binaries.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What does command 0x2000ab do, and does the hardware refuse it? | GetImage read-back: opcode 3 (`REX_LDPIXEL`) with `COLORAUX`, `QUADMODE`, `BLOCK` and `XYCONTINUE`; after one discarded read the server reads `RWAUX1` GO once per four pixels, first pixel in the high byte. The server never checks status, so a board that ignored it would hand back garbage silently. Whether the real chip refuses it is unknown; nothing shipped depends on a refusal. [0x2000ab](#0x2000ab-host-pixel-read-rexreadimage-0x5e30e644) | established for the software; chip behaviour unknown |
+| What is 0x300009a9, a mono image variant? | Not an image: it is the stippled rectangle fill (replace, `DRAW`, `BLOCK`, `QUADMODE`, `XYCONTINUE`, `STOPONX`, `ENLSPATTERN`), with `LSOPAQUE` added for the opaque form; one 32-bit `LSPATTERN` GO store per row, rotated by the origin offset, bit 31 leftmost. The mono-image calls are 0x5b9 and relatives driven by `ZPATTERN`. [0x...9a9](#0x9a9-stippled-rectangle-rexstippledfillrects-0x5e30d930) | established for the words and sequence; bit order inferred |
+| What are the stipple details? | Pattern length = `LSMODE` length field plus 17, set from the stipple width, repeat bytes 0; no `LSADVLAST` or `LSCONTINUE`, each row gets a fresh word. Wide-line details are on [true lines](true-lines.md#quick-answers). | established / inferred as above |
 
 ## 0x2000ab: host pixel read (`rexReadImage`, 0x5e30e644)
 
