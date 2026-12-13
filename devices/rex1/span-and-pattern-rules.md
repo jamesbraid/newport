@@ -120,7 +120,7 @@ row) and the polygon rows built on it leave it clear. **Established** for the so
 
 - *Does it reset colour fractions at span start?* **Inferred: not as a requirement.** The ide shaded rows write a colour start and slopes for every row and
   draw without the flag, and so do the OpenGL rows. No software shows a colour fraction being reset by it, and the IRIS GL sets it on rows that write colours
-  with a fraction. The chip's rule is **unknown**.
+  with a fraction. The chip's rule is **unknown** (final).
 - *What it is for.* The one draw in that shell that sets it is the line from an integer start, where no register write gives the minor axis its start fraction. **Inferred, weak:** the flag makes the engine take a defined start fraction for the coordinate registers the host did not write;
   the OpenGL library, which writes `YSTARTF` itself, can leave it clear. The IRIS GL setting it on everything (including clears whose start is a whole
   number) is then harmless. `AUX1` `FRACTION1:0` (see [GL context state](gl-context-state.md)) may name the value taken; both GL libraries set `FRACTION1` and clear
@@ -129,7 +129,7 @@ row) and the polygon rows built on it leave it clear. **Established** for the so
 
 **What would settle it.** Draw a shaded row or a sloped line that leaves non-zero fractions in the accumulators, then draw a second one
 that rewrites only the integer start and colour registers, once with the flag set and once clear, and compare the pixels (a line's
-minor-axis pixel, or a dithered colour). The question stays in [questions/README.md](../../questions/README.md).
+minor-axis pixel, or a dithered colour). The question is a final unknown in [questions/README.md](../../questions/README.md); no hardware measurement is planned.
 
 ## 3. A row whose end is before its start
 
@@ -283,7 +283,7 @@ draw one patterned row with a start x of 0 and 5 and read back where the set pix
 | Does `clear` honour the current pattern? (answer 1) | established: the manual, the library and `bongo` agree, sections 1 and 5 | nothing further for the software side |
 | How the chip turns one `ZPATTERN` word into a span longer than 32 pixels, and whether the phase is the span start, the window or the screen | unknown (repeat from the span start is inferred) | the board test at the end of section 1 and the `XYWIN` variant at the end of section 5; a published framebuffer capture of an IRIS GL stippled rectangle or `clear` from an Entry board |
 | Whether the library's window-relative pattern phase matches the manual's screen-aligned tiles, and which screen row mask row 0 lands on | unknown | the same tests |
-| What `INITFRAC` does (answer 2); whether it resets colour fractions at a span start | unknown; no software depends on it, and the ide source's use only on the line draw points at the minor-axis start fraction, not at colour (inferred, weak) | a line and a shaded row drawn with stale fractions left in the accumulators, with the flag set and clear, then compared (end of section 2) |
+| What `INITFRAC` does (answer 2); whether it resets colour fractions at a span start | unknown (final); no software depends on it, and the ide source's use only on the line draw points at the minor-axis start fraction, not at colour (inferred, weak) | a line and a shaded row drawn with stale fractions left in the accumulators, with the flag set and clear, then compared (end of section 2) No hardware measurement is planned. |
 | What a row with its end before its start draws (answer 3) | unknown; no pixel for an end exactly one before is the weak reading | the `XSTARTI` 20, `XENDI` 19 test at the end of section 3, and a tally of the low 11 bits of `XENDF` for the trace rows whose integer end is one before the start (the log is not held) |
 | What opcodes 4 to 7 do (answer 4) | unknown; no shipped software or source issues them | the opcode test at the end of section 4, or a published description of the anti-aliased line opcodes |
 | What the IP12 (R3000 Indigo) Entry library and the 6.2 `bongo` do | not read: no IP12 Entry-arch `libgl.so` and no `/usr/demos/bin/bongo` is held | extract the Entry-arch libraries and the demo from IRIX 5.3 or 6.2 media; the 6.5 routines here are the expected same code (their command words match the 6.2 model trace) |
