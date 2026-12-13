@@ -1,5 +1,7 @@
 # LG1: how the X server moves a window (pixel copy and exposures)
 
+Also looked up as: LG1, Indigo Entry graphics, the Entry (Starter) board.
+
 What the IRIX 6.2 X server sends to the Entry board when a mapped window is dragged: the block copy of the window's pixels, the
 order and direction it runs in, and what repaints the area the window left. The display-ID table rewrite that follows the copy is on
 [VC1: display IDs](../../devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25); the copy command word is on
@@ -9,6 +11,12 @@ Grades follow [AGENTS.md](../../AGENTS.md). **[binary]** is read in the IRIX 6.2
 [irix-files.md](../../references/irix-files.md); addresses are its virtual addresses; the module exports routine names, the local
 helpers have none). Everything here is what the software sends and expects; no board was measured. The slot numbers are byte offsets
 in the screen record, as on the display-ID page.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What repaints, or fails to repaint, the strip left after a window move: exposures for the vacated region, or a pixel copy? | Both are in play, and the strip's position tells them apart. The vacated L-shaped area is painted by the server itself, window by window with each window's background, plus Expose events; the paths read redraw no window contents, so a client repaints its content only in answer to Expose. A strip inside the moved window's new rectangle on a down or right drag is a copy fault: the box at the top-left is copied last, so a copy that mishandles start above end leaves the old screen contents there. Outside the new rectangle it is a repaint fault. [What repaints](#what-repaints-the-area-the-window-left), [the strip](#what-a-strip-along-the-top-and-left-edge-of-a-moved-window-means) | established for the server's calls; which fault occurs in a run is decided by the checks on that page |
 
 ## The copy: slot 224, `rexCopyWindow` (0x5e4acf60)
 

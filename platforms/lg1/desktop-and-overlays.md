@@ -1,5 +1,7 @@
 # LG1: how desktop icons are drawn, and what the overlay planes and colour-map bank 3 hold
 
+Also looked up as: LG1, Indigo Entry graphics, the Entry (Starter) board.
+
 What the IRIX 5.3 desktop and X server send to the Entry board for icons, what the three plane groups are, which colour-map entries
 the X server writes into bank 3, and where the PROM logo colour lives. Command words are on the [REX1 page](../../devices/rex1/README.md),
 the four-pixel tile is on [tile fill](../../devices/rex1/tile-fill.md), the display-ID tables are on
@@ -9,6 +11,15 @@ Grades follow [AGENTS.md](../../AGENTS.md). **[binary]** is read in a shipped ob
 `lg1mc.so` virtual addresses); **[hdr]** is a name from the shipped header `sys/lg1hw.h` (IRIX 4.0.5F, revision 1.27); **[source]**
 is the IRIX source tree, cited by path and written in our own words; **[inferred]** says what it rests on. Nothing was run, so
 "which command a given icon produced" is not observed.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| Which routine and commands draw the login and Toolchest icons, and the desktop icons? | The desktop's file-manager icons are plain Xlib: filled polygons and arcs with a private colour map (`.fti` vector art), so mostly 0x121 spans and 0x329 rectangles, 0x921 for stipple shading and 0x2000a9 for pixmap copies. The login window's icon panel (`clogin`) and the Toolchest's bitmaps arrive as pixmap copies and image puts (`rexDrawImage`, 0x2000a9 with data words at `RWAUX1` GO) or bitmap expands (`rexDrawMonoImage`, 0x5b9 and relatives with `ZPATTERN`), inferred from the clients' imports; a stipple fill is also possible for the login panel. Which command a given icon used is not observed (the Toolchest was not read separately). [Desktop icons](#desktop-icons) | imports established; which command per icon inferred |
+| Which planes and DID banks do icons target? | Plane group 1 (pixel planes, `AUX2` 0x20000000) and the window's own display ID: DID 5 (bank 2) or DID 0 (bank 0) for the desktop's private colour map, depending on install order ([colour-map install](colormap-install.md#the-desktop-icons)). | inferred |
+| Which pixel bits reach the pop-up and overlay DIDs 6 to 8, and how do the `AUX2` plane-group bits 31:29 map to what the video reads? | `AUX2` bits 31:29 are one three-bit code: 0 none, 1 pixel planes, 2 overlay planes, 3 CID planes. DIDs 6, 7 and 8 select colour-map bank 3 with index offsets 0, 0x30 and 0x40 (mode words 0x030d, 0x033d, 0x034d). Which plane group those DIDs show, and how overlay and pixel planes combine (whether overlay pixel 0 is transparent), is unknown: no shipped code reads the chip's choice. Would be settled by a VC1 data sheet or a board test that fills each plane group and reads the screen. [Plane groups](#plane-groups), [DIDs 6 to 8 and bank 3](#dids-6-to-8-and-bank-3) | codes established as names; routing unknown |
+| Does the magenta IRIS logo come from another bank or plane group, and is it an overlay entry that stays at zero? | No: the PROM logo colours are palette entries 48 to 50 of the normal bank 0 (violet 0x4b 0x00 0x83, grey-blue, yellow), none magenta; an unwritten bank-3 entry reads black, not magenta. The magenta in the diagnostics is GL colour index 5 of the default map. | established (IRIX source) |
 
 ## Desktop icons
 

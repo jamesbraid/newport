@@ -1,5 +1,7 @@
 # LG1: how the X server installs a colour map and picks a window's display ID
 
+Also looked up as: LG1, Indigo Entry graphics, the Entry (Starter) board.
+
 What the IRIX 5.3 X server does, from an `XInstallColormap` request down to the Bt479 writes and the VC1 mode word, and which
 colour-map bank a window ends up in. Written to answer why a private-colour-map client (the desktop's icon windows) shows the
 wrong colours when a model displays through the right bank but loads the wrong one, or the reverse. The palette protocol is on
@@ -11,6 +13,13 @@ source tree, cited by path; **[inferred]** says what it rests on. Addresses: `lg
 IRIX 5.3 objects, `lg1.a` members are byte offsets in the 5.3 `IP20boot/lg1.a`, `rrm.o` and `gfx.o` are offsets in the 5.3
 `IP20boot` objects (checksums in [irix-files.md](../../references/irix-files.md)). Nothing here was run, and the 6.5 objects
 were not compared.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| Which DID values does X assign to the Icon Catalog and Console icon windows, and which mode-word fields apply? | The icon client installs its own 8-plane colour map. Installed in hardware map 2 (the first private map after the default), its windows take DID 5, mode word 0x0308: bank 2 (bits 3:2 = 2), index offset 0 (bits 7:4 = 0). Installed in hardware map 0: DID 0, mode word 0x0300. The offsets 0x30 and 0x40 belong only to hardware maps 5 and 6 (DIDs 7 and 8, overlay visuals), not to icons. Which map the icons hold in a live session depends on install order. [The desktop icons](#the-desktop-icons) | rule established; which client holds which map inferred |
+| Does hardware mask PutImage and GetImage with `RWMASK`, and is the 0xff store only the probe path? | No gating is needed: the desktop runs with `RWMASK` 0 and its images show, so these paths use the `XSTATE` mask. The 0xff stores are the board-information probe and the GL context set-up; the X server never writes `RWMASK`. [`RWMASK`](#4-rwmask) | inferred |
 
 ## Answers in brief
 

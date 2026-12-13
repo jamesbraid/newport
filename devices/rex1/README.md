@@ -1,5 +1,7 @@
 # REX1 raster engine (Indigo Entry graphics board, LG1)
 
+Also looked up as: LG1 raster engine, REX1 (Entry), the Indigo Entry graphics chip.
+
 REX1 is the drawing chip on the Indigo's Entry graphics board. It takes coordinate, colour and command writes from the CPU over
 GIO32 and fills, copies and plots pixels in an 8-bit-per-pixel 1024 by 768 frame buffer, and it is also the access path to the
 board's video controller ([VC1](../vc1/README.md)), colour map ([Bt479 / LUT1](../bt479/README.md)) and pixel clock. The register
@@ -13,6 +15,14 @@ diagnostic for the IP20 (the REX register test and its register-name strings), a
 public driver; software expectation). MAME's `light.cpp` was read afterwards as a note from another project; its offsets and
 command values agree with what is written here and it supplied none of it. The chip's revision as read by software:
 `WCLOCK` bits 2:0, see below. Nothing was measured on a board.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What are the LG1 reset values? | Unknown: no shipped software reads a register before writing it. The standalone init writes `XYWIN` 0x08000800 (the 0x800 bias in both axes), `CONFIGMODE` 0x807fe000, `AUX2` 0x20000000, a no-op `COMMAND` GO and `AUX1` 0, and the board is rejected unless `XYWIN` then reads 0x08000800, so the init, not the reset, is what software relies on. The [generated register list](registers.md) carries "unknown" in its reset column for the same reason. Would be settled by a read of the registers after a hardware reset, or a data sheet. | unknown |
+| What are the wide-glyph piece bounds? | 16-pixel pieces; every piece but the last is 0x300005a1 with `XENDI` the piece's last column, the last is 0x300005a9 with `XENDI` the glyph's right column. [Glyph rows and wide-glyph pieces](#glyph-rows-and-wide-glyph-pieces) | established (IRIX source, kernel `light_drawbitmap`) |
+| What do `XYWIN` and the screen masks do? | `XYWIN` is the window origin added to the coordinates (with the 0x800 bias); `SMASK1` is the clip rectangle in screen coordinates, enabled by `AUX2` bit 0 with polarity bit 4. See [window origin and clip](../../platforms/lg1/window-origin-and-clip.md#answer-in-brief) and [GL context state](gl-context-state.md#smask1-and-aux2). | origin established for the writers; clip inferred |
 
 ## Identity and what software can learn
 
@@ -102,6 +112,10 @@ at the screen edge is unknown.
 
 The copy: source x and y are the destination's plus the `XYMOVE` halves (source minus destination, settled by the X server's copy routine, which also runs the engine from `YSTARTI` to a smaller `YENDI` when the source is above the destination); the copy direction is chosen by software so
 overlapping copies work (the PROM and NetBSD arrange start and end y so that the engine runs the right way; the X server's window move sends start above end on either axis and orders its boxes as well, see [window moves](../../platforms/lg1/window-move.md)), so the model must walk each axis from start toward end, not in ascending order, and read source pixels as they stand.
+
+### Glyph rows and wide-glyph pieces
+
+**[source, established]** The standalone graphics library's text port (IRIX source, the same code the PROM links) draws a glyph by one `ZPATTERN` GO store per bitmap row, the 16-bit row halfword left-justified in the top half of the word, bit 31 the leftmost pixel. It sets `XENDI` before the command so the engine knows the x direction. A glyph up to 16 pixels wide is one command, 0x300005b9, with `XENDI` = x + width - 1. A wider glyph is drawn in 16-pixel pieces from left to right: each piece except the last uses 0x300005a1 with `XENDI` = the piece's last column (the piece's left x + 15, then 16 more for each further piece); the last piece uses 0x300005a9 (the `BLOCK` form) with `XENDI` = the glyph's right column. The kernel's `light_drawbitmap` uses the same two words (above). Each piece stores its own `XSTARTI`.
 
 ### Y origin
 

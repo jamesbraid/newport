@@ -1,5 +1,7 @@
 # LG1: the Indigo Entry graphics board
 
+Also looked up as: LG1, Indigo Entry graphics, the Entry (Starter) board.
+
 The Entry ("Starter", LG1) graphics board of the SGI Indigo: a REX1 raster engine, a VC1 video controller with its SRAM, a
 colour map, a pixel clock generator and eight memory chips on the photographed board (a 1024 by 768 frame buffer at 8 bits per pixel: the resolution and depth are established, the chip count is observed).
 This page is the board-level account: what it is, where it sits, how the PROM and IRIX find and drive it. Register detail is in the
@@ -10,6 +12,13 @@ Grades follow [AGENTS.md](../../AGENTS.md). This is the **Indigo** (IP20 R4000 b
 read from IP20 objects and PROMs and apply to the IP12 only where its PROM or kernel was read: **inferred** for IP12, except
 what [the R3000 Indigo section](#the-r3000-indigo-ip12-what-its-prom-and-kernel-add) reads from its own objects.
 The Crimson also took an LG1; NetBSD says its register offsets differ significantly, so nothing here applies to it.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What are the Entry (LG1) and Express (GR2) window addresses on IP12, and do they differ from IP20? | LG1 heads: IP20 kernel and PROM use `0xbf3f0000` and `0xbf3f8000` (physical `0x1f3f0000`, `0x1f3f8000`); the IRIX 5.3 IP12 kernel probes those two plus `0xbf3e0000` and `0xbf3e8000`. GR2: the slot base `0xbf000000` (physical `0x1f000000`, a 4 MiB graphics slot) on IP12 and IP20 alike, with the same probe read at base + 0x6a07c compared with 0xdeadbeef. [The R3000 Indigo section](#the-r3000-indigo-ip12-what-its-prom-and-kernel-add); the slot and GR2 detail are on the [chips repository](https://github.com/jamesbraid/chips) IP12 platform page. | established (IRIX 5.3 `lg1.a` and `gr2.a`) |
+| What are the LG1 reset values, the wide-glyph piece bounds, and what do `XYWIN` and the screen masks do? | See the [REX1 quick answers](../../devices/rex1/README.md#quick-answers): reset values unknown; wide glyphs in 16-pixel pieces ending in 0x300005a9; `XYWIN` origin and `SMASK1` clip on [window origin and clip](window-origin-and-clip.md#answer-in-brief). | as there |
 
 ## Chips on the board
 

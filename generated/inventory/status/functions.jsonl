@@ -51,7 +51,7 @@
 {"doc":"devices/rex1/README.md#what-each-shipped-routine-does-per-call","grade":"named-only","row":121,"section":"What each shipped routine does per call","state":"To do"}
 {"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":122,"section":"Review (2026-11-23) of this section","state":"To do"}
 {"doc":"devices/rex1/README.md#commands-the-software-issues-kernel-prom-and-netbsd","grade":"named-only","row":123,"section":"Commands the software issues (kernel, PROM and NetBSD)","state":"To do"}
-{"doc":"devices/rex1/README.md#commands-the-software-issues-kernel-prom-and-netbsd","grade":"named-only","row":124,"section":"Commands the software issues (kernel, PROM and NetBSD)","state":"To do"}
+{"doc":"devices/rex1/README.md#quick-answers","grade":"named-only","row":124,"section":"Quick answers","state":"To do"}
 {"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":132,"section":"Register by register","state":"To do"}
 {"doc":"devices/rex3/README.md#display-bus-mode-words-in-the-kernel","grade":"named-only","row":135,"section":"Display-bus mode words in the kernel","state":"To do"}
 {"doc":"devices/rex3/README.md#what-the-irix-65-ip22-kernel-does-with-each-rex3-register","grade":"named-only","row":138,"section":"What the IRIX 6.5 IP22 kernel does with each REX3 register","state":"To do"}
