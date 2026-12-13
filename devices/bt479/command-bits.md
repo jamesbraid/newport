@@ -1,5 +1,7 @@
 # Bt479 on the Entry board: register selects and the command writes
 
+Also looked up as: Bt479 RAMDAC, LG1 colour map, Indigo Entry colour map (the LSI LUT1 replaces it on board revision 2 and up).
+
 What can be said about the Bt479's register-select codes and the bytes `initBt479` sends to its control port, without a Bt479 data
 sheet. The port protocol, bank select and read-back test are on the [colour map page](README.md) and [banks](banks.md); this page
 adds the fit with the Brooktree family's published register map and a reading of the monitor-dependent command byte.
@@ -11,6 +13,13 @@ Table 1 and the command register pages), a different part of the same family: it
 is OpenBSD `sys/arch/sgi/gio/grtworeg.h` (the sgi branch, last changed in commit `ae2439850d09`, file SHA-256 `507e1a8a...890c`),
 which names the same part on the Express board. No Bt479 data sheet is held: the Library holds none (searched by part number and by
 maker, 2026-11-29).
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What are the Bt479 command bits on Entry? | The kernel stores four consecutive bytes after address 0x82: 0x00, the command byte `(arg << 3) \| 2`, 0x00, 0x00 (arg 1 for every monitor type except 6, giving 0x0a, or 0x02 for type 6), then the pixel read mask 0xff. Read against the published Bt475/Bt477 command register, 0x0a is 8-bit palette data with sync on green and 0x02 is 8-bit with no sync. The meaning of each bit of the Bt479's own bytes is unknown. Would be settled by a Bt479 data sheet. | bytes established; bit meanings inferred from a sibling part, unknown for the Bt479 |
+| Which register select does each `CONFIGSEL` value choose? | 0 write address, 1 palette data, 2 pixel read mask, 3 read address, 4, 5 and 7 overlay (never used), 6 command; see the table below. | inferred |
 
 ## Answer in brief
 

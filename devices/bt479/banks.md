@@ -1,5 +1,7 @@
 # Colour-map banks on the Entry board (Bt479 variant)
 
+Also looked up as: Bt479 RAMDAC, LG1 colour map, Indigo Entry colour map (the LSI LUT1 replaces it on board revision 2 and up).
+
 How IRIX 5.3 loads and reads the colour map's four banks, what lives in each, and what a model has to keep. The access protocol
 for a single palette entry is on the [colour map page](README.md); which bank a pixel is displayed through is decided by the VC1 and is
 on [VC1: display IDs and the mode table](../vc1/did-xmap.md).
@@ -10,6 +12,13 @@ Kernel addresses are byte offsets into the named member of the IRIX 5.3 `IP20boo
 addresses in the 5.3 `lg1mc.so`. **No Bt479 data sheet is held** (Library searched by part name and by "Brooktree"; nothing
 under the held data sheets), and the public OpenBSD `grtwo.c` and `grtworeg.h` use the Bt479 only on the Express board through a different
 interface. So every statement about what the part does internally is **unknown**; what follows is what software writes and expects back.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What do the four banks mean for the video output, and how do the pixel and window ID choose one? | Four 256-entry palettes behind one 1024-entry store: bank 0 holds the third distinct 8-plane colour map, bank 1 the default map (a grey ramp after server start), bank 2 the second map, bank 3 the pop-up and overlay maps and the cursor colours. The bank is per window: the X server writes a 16-bit mode word per display ID, bits 3:2 being the bank and bits 7:4 an index offset (0x30 or 0x40 for two bank-3 maps); the VC1 reads the display-ID tables while scanning and hands the bank and offset to the colour map beside the pixel value. [Where each bank is used](#where-each-bank-is-used), [VC1 display IDs](../vc1/did-xmap.md#summary) | software writes established; the chip's use inferred |
+| What do the low nibble bits of the selector-6 value mean (0xf on loads, 0x0 on clears)? | Unknown. Bits 5:4 name the access bank while the address register holds 0x82. The user programs (PROM, X server, kernel loads and read-back, the ide palette test) write 0xf; only the kernel's start-up `initBt479` writes 0x0 (and 0x10, 0x20, 0x30 for its clears). It is not a read-only mask (diagnostics read back with the same value) and no document describes it; a model accepts palette writes whatever it holds. Would be settled by a Bt479 data sheet, or a board test that loads an entry with nibble 0 and with 0xf and reads it back. | unknown |
 
 ## The access bank
 
