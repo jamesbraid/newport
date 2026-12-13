@@ -68,4 +68,4 @@ What a model does: enable `SMASK1` when `AUX2` bit 0 is set, treat bit 4 as insi
 
 ## Open
 
-Final unknown, filed in [questions/README.md](../../questions/README.md): what `FRACTION0/1` and `DITHERRANGE` do. No hardware measurement is planned.
+Final unknown: what `FRACTION0/1` and `DITHERRANGE` do ([shaded drawing](shaded-drawing.md)). No hardware measurement is planned.

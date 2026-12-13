@@ -129,7 +129,7 @@ row) and the polygon rows built on it leave it clear. **Established** for the so
 
 **What would settle it.** Draw a shaded row or a sloped line that leaves non-zero fractions in the accumulators, then draw a second one
 that rewrites only the integer start and colour registers, once with the flag set and once clear, and compare the pixels (a line's
-minor-axis pixel, or a dithered colour). The question is a final unknown in [questions/README.md](../../questions/README.md); no hardware measurement is planned.
+minor-axis pixel, or a dithered colour). The question is a final unknown; no hardware measurement is planned.
 
 ## 3. A row whose end is before its start
 

@@ -133,4 +133,4 @@ A test for the accumulator, which is a prediction of the inferred model and not 
 
 ## Open
 
-Filed in [questions/README.md](../../questions/README.md): the effect of `INITFRAC`, the chip's behaviour when the slope or the accumulator overflows, and the wide-line routine.
+The effect of `INITFRAC` is a final unknown ([span and pattern rules](span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000)); no hardware measurement is planned. Filed in [questions/README.md](../../questions/README.md): the chip's behaviour when the slope or the accumulator overflows, and the wide-line routine.

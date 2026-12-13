@@ -3,7 +3,7 @@
 
 Questions the binaries and sources read so far do not yet answer. No hardware is available, so each one is answered from software or published material.
 
-Each entry gives the owning file, the routes already tried and the next route to try. Open questions are listed above. An answered question moves to the Answered section below, with a one-line answer and a link to the page that holds it.
+Each entry gives the owning file, the routes already tried and the next route to try. When a question is answered, move the answer into the owning header or chapter and delete the entry.
 
 ## LG1 (Entry graphics board)
 
@@ -32,26 +32,6 @@ stream). Next: the LSI Logic VC1 data sheet if it can be found outside the Libra
 
 Only photographs exist (Library `photos/`): the REX part number is not legible. Next: a higher-resolution photograph of an LG1
 board, or the board's parts list if SGI published one.
-
-### Shaded drawing: SHADECONTINUE and INITFRAC
-
-Owning files: [shaded drawing](../devices/rex1/shaded-drawing.md), [GL context state](../devices/rex1/gl-context-state.md) and [true lines](../devices/rex1/true-lines.md). What is open is a hardware behaviour the IRIX 6.2 GL expects but whose arithmetic no shipped software contains (the dither, command bit 25, the `AUX1` fraction and range bits, `AWEIGHT`, the physical buffer nibbles and how the screen masks combine are settled as unknown (final) on the owning pages, the dither in its own entry below; out-of-range colours have an inferred sibling reading there; the outside polarity is a software expectation there):
-
-Unknown (final): no shipped binary, published specification or capture decides the effect of `SHADECONTINUE`, `INITFRAC`, `LRQPOLY`, `AWEIGHT` or the colour clamp. Only a framebuffer read of a line or shaded row from an Entry board would show it, and no hardware measurement is planned.
-
-- The effect of `SHADECONTINUE` (the reading "continue the colour between 32-pixel pieces" is a name-based inference) and of `INITFRAC`.
-
-`INITFRAC` narrowed 2026-11-29: the IRIS GL sets it in all seven command words it keeps, including lines and polygon rows that write fractions, and the OpenGL library never does, so it neither enables written fractions nor replaces them (reading and the discriminating draw in [span and pattern rules](../devices/rex1/span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000)). The remaining reading, that it matters only for state a previous draw left behind, has no software that depends on it. No hardware measurement is planned.
-
-Added 2026-11-29 from emulator-side guest stores of the IRIS GL `bongo` saver on the Entry model (what the guest sends, not a board): its polygon rows use the words 0x3206c121 and 0x3206c521 (shade, dither, RGB mode, LRQPOLY and INITFRAC set, SHADECONTINUE clear), with `AUX1` 0x2c2 on every patterned row and 0x2e6 and 0x2fa alternating (523 and 520 stores): the OpenGL values (0x202, 0x226, 0x23a) plus bits 7:6 (COLORCOMPLT and COLORCOMPEQ), and no command sets bit 16, so the compare is read as unused. In those guest stores, of 5.3 million colour-register stores, 199875 (3.8 per cent) carry an integer part outside the 512 to 767 window that encodes 0 to 255, so the chip sees under- and overshoot from the host and its clamp or wrap rule matters; no software states it. Still unknown for the same reasons below.
-
-Added 2026-12-04: the ide source's one `INITFRAC` writer is its line draw (integer start, slope, no fraction register written); its point, block, shaded span and polygon rows leave the flag clear and draw colours from a written start and slopes. That points the flag at the minor-axis start fraction and away from colour fractions, weakly ([span and pattern rules](../devices/rex1/span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000)). No hardware measurement is planned.
-
-Routes tried: every `__glRex*` routine for the span, triangle-row, point, line, clear and copy paths in the 6.2 `libGLcore.so` of the IP20LG1MC arch, the constants of the 6.2 `libgl.so`, the ide diagnostics' REX, VRAM and pattern tests and the ide GL test (source tree), the 6.2 `lg1.a` context code, `lg1mc.so` for the command words, and the public Linux Newport header by name (the file body was not retrievable). Routes not run: the IRIS GL (`libgl.so`) polygon and line code for the same board, which was read only for its command words and context set-up (2026-11-25); the 5.3 and 6.5 builds of the same library if the media hold one for this board; published Newport (REX3) documentation, used only for names unless the register layouts are shown to match. No hardware measurement is planned.
-
-### REX1 dither: matrix, phase, amplitude, and the `AUX1` fraction and range bits
-
-Owning file: [shaded drawing](../devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither). Known: the chip dithers in hardware when command bit 15 is set (header name, the GL's use, and a 1991 remark by an SGI employee that REX dithers 24-bit colour into the colour map); the position dependence is inferred, and so is the absence of a visible wrap on a carry. Weakly inferred: the matrix is the REX3 4 by 4 Bayer matrix, from lineage (shared register shapes, command-bit names and order) against known differences (REX3 scales and rounds in hardware, REX1's GL does both itself). Unknown (final): no shipped binary, published specification or capture decides whether that is REX1's matrix, whether its phase is window-relative or screen-absolute, the compare rule, the amplitude, which fraction bits feed it, or what `FRACTION1:0` and `DITHERRANGE` control (REX3 has no counterpart). Only a read of a dithered fill on an Entry board would show them, and no hardware measurement is planned. Routes tried: the REX3 specification (sections 3.8.2, 3.8.3, 5.4.3.2, the DRAWMODE tables), NetBSD, OpenBSD and Linux Newport headers (names only), MAME's Entry-board model (no drawing dither), the `ide` LG1 sources, both PROMs, the 5.3, 6.2 and 6.5 kernels, X server modules and `Xsgi`, the 6.2 and 6.5 OpenGL and IRIS GL libraries of the Entry arch (the generic software table is the same matrix; the Entry board never reaches it), the Library's Usenet archive (one 1991 remark, no table), the Indigo owner's guide (no dither text). Not searched: a published framebuffer dump or high-magnification screenshot of a dithered fill from an Indigo Entry board. No hardware measurement is planned.
 
 ### Rows whose end is before their start
 
@@ -168,8 +148,3 @@ by string and constant search. Next: decode the code that fills those records (t
 
 - **Does a masked local0 bit still show in the status word, or only on the output line?** Unknown here. [rex1/README.md](../devices/rex1/README.md) says `lightFIFO` clears the mask bit, waits for the status bit to fall and re-enables the mask, and says nothing about what a masked bit does to the status read. A reading that the mask gates only the CPU output, and that IRIX ANDs the status with the mask in software, is plausible but not established: `lightInitInfo` writing the status back with bit 4 cleared is one lead. Routes tried: the page's FIFO section and the `lightFIFO` description. Next route: read the status-read and `lightFIFO` code in the IRIX 6.2 LG1 objects in full and check each use of the status against the mask, then grade the result.
 - **Status of each Indigo graphics board in one place.** No page here holds it. LG1 window, probe and the 1024 by 768 by 8 mode are established ([platforms/lg1](../platforms/lg1/README.md)). REX1 has an unknown dither range (`ditherrange`, [rex1/registers.md](../devices/rex1/registers.md)), and logic-op and out-of-range colour behaviour are unknown; that is the first blocker for a bit-exact REX1. GR2, HQ2 and GE7 are in the gr2 repository, where their probe and window facts are graded; the HQ2 instruction set is partly unknown there. Next route: a short board table linking each repository's page, written once those pages are on main.
-
-## Answered
-
-None yet. Entries that are only partly answered stay above, with the partial answer linked.
-
