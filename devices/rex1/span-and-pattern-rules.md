@@ -1,5 +1,7 @@
 # REX1 patterned rows, INITFRAC, empty spans, unnamed commands and the IRIS GL clear: what the shipped software shows
 
+Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip; stipple rows, `ZPATTERN`, `INITFRAC`, opcodes 4 to 7.
+
 Five questions about how the Entry board's REX1 turns register writes into pixels, answered from the drivers and libraries that
 drive it. Section 5 is the newest: why the IRIS GL `clear` can arrive as patterned rows. No REX1 document is held (a Library search for REX1 finds only the REX3 specification, a sibling chip, which this page does
 not use). Nothing was measured on a board, so every statement about the chip is a reading of what software expects.
@@ -15,6 +17,17 @@ command stores of the ide and standalone-library graphics code); it is cited onl
 Disassembled by hand with a MIPS objdump; no decompiler. "Model trace" is a log of the guest's stores to the emulated Entry board
 while IRIX 6.2 ran the IRIS GL `bongo` saver: it shows what the guest sends, not what a chip does, and carries no grade of its own. The 6.2 copies of the libraries were
 not re-read for this page; the store order and command words of the model trace match the 6.5 routines read here.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| A patterned row without `LENGTH32` and without `XYCONTINUE`: does it cover `XSTARTI` to `XENDI` with the 32-bit word repeating, and what anchors the pattern? | Yes, inferred: software stores one word per row however wide the row is, rotated by the row's start x, so the chip must repeat the word every 32 pixels from `XSTARTI` with bit 31 on the first pixel; the pattern is anchored to the span start, not to window x or screen x. [Section 1](#1-a-patterned-row-without-length32-and-without-xycontinue) | inferred, strongly; the repeat itself has no read-back to confirm it |
+| What does `INITFRAC` (bit 18) do? | Unknown whether it resets colour fractions at span start or keeps the stored ones. Software facts: the IRIS GL sets it in every command word (including rows that write fractions), the OpenGL library never sets it, the ide GL test sets it only on its line draw, which writes no fraction. Would be settled by drawing a sloped line and a shaded row with stale fractions left in the accumulators, with the bit set and clear. [Section 2](#2-initfrac-command-bit-18-0x40000) | unknown |
+| What are the line first-pixel and overflow rules, and what do `LRQPOLY` and `SHADECONTINUE` do? | The line first-pixel rule (a pixel is lit when the line leaves its diamond; count zero draws nothing) is the library's own arithmetic, on [true lines](true-lines.md#which-line-is-x-major-where-it-starts-and-ends); the chip's rule is inferred. Colour overflow: [shaded drawing](shaded-drawing.md#3-the-colour-dda), chip behaviour unknown. `SHADECONTINUE`: colour continues between 32-pixel pieces (inferred from where it is set). `LRQPOLY`: unknown, no software depends on it. | line rule inferred; `SHADECONTINUE` inferred; `LRQPOLY` unknown |
+| A span with start greater than end (`XSTARTI` 0x836, `XENDI` 0x835): empty row or one pixel? | Unknown. The X server never sends it; the IRIS GL does, with fractions on the end. Weak reading: no pixel when the end is exactly one before the start. Would be settled by storing `XSTARTI` 20, `XENDI` 19, running a plain span and reading the row back. [Section 3](#3-a-row-whose-end-is-before-its-start) | unknown |
+| What does REX1 do with a command word whose command field is not documented (ignore, hang, bus error)? | Unknown, and no shipped software issues one: every command word in the kernel, PROMs, X server and both GL libraries has opcode 0, 1, 2 or 3. A model should log the access, change no pixel and clear busy. Would be settled by storing opcodes 4 to 7 on a board and watching busy and a read-back. [Section 4](#4-a-command-value-the-header-does-not-name) | unknown |
+| What do opcodes 4 to 7 do? | Unknown. The header names 4, 5 and 6 `ANTITOP`, `ANTIBOT`, `ANTIAUX` (names only); 7 has no name; nothing issues them. Same settling test as above. | unknown (names established) |
 
 ## 1. A patterned row without `LENGTH32` and without `XYCONTINUE`
 
