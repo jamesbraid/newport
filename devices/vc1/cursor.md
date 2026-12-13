@@ -1,11 +1,21 @@
 # VC1: the hardware cursor
 
+Also looked up as: LG1 cursor, VC1 hardware cursor, Indigo Entry pointer.
+
 What the IRIX 5.3 X server and kernel do to draw the pointer on the Entry board, and what a model needs to show it. The chip-level
 register list is on the [VC1 page](README.md); this page adds the glyph format, where the glyph lives, the enable bits and the colours.
 
 Grades and tags are as on the [display ID page](did-xmap.md): **[binary]** read at a function and address in the IRIX 5.3 `lg1.a`
 (kernel, offsets in the member) or `lg1mc.so` (X server, virtual addresses), **[hdr]** a name or value from the shipped `sys/lg1hw.h`
 and `sys/lg1.h`, **[inferred]** with its basis. No VC1 or colour-map data sheet is held.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What is the cursor glyph format? | 256 bytes: two 128-byte bit planes of 32 rows by 32 pixels, four bytes per row, leftmost pixel in bit 31; pixel code = plane 1 bit << 1 \| plane 0 bit, 0 transparent. The X server keeps it at VC1 SRAM 0x0700; the kernel and the standalone library use 0x3000 through `CUR_EP`. [Glyph format](#glyph-format) | byte layout established; pixel rule inferred |
+| What are the position registers? | `CUR_XL` 0x22/0x23 = x + 0x8c - hot x and `CUR_YL` 0x24/0x25 = y + 0x27 - hot y, high byte first (`CURSOR_XOFF` 140, `CURSOR_YOFF` 39); widths 11 and 12 bits. | established |
+| Which colour entries does the cursor use? | Bank 3, entries 0x21, 0x22, 0x23 for the X server (foreground, background, optional third), entries 1 and 2 for the PROM; the base is chosen by the submap field of `CUR_MODE` (see below). Cursor colours are in the main palette, not the overlay registers. [Colours](#colours) | stores established; selection inferred |
 
 ## What the reviewed pages already said, and what is new
 
@@ -36,8 +46,16 @@ New here:
 | 0x28 to 0x31 | `CUR_LY`, `CUR_YC`, `CUR_XC`, `CUR_CC`, `CUR_RC` | never written by the kernel, the X server module or the PROM; roles unknown |
 
 [hdr] also lists `CUR_MODE_NORMAL` 0, `CUR_MODE_SPECIAL` 1 and `CUR_MODE_CROSSHAIR` 2. The values 0xc8 and 0xcb do not map onto those three
-by their low bits alone (0xc8 has low bits 0, 0xcb has low bits 3); what bits 7:6 and 3 are is **unknown**. A model can store the byte
-and treat any non-zero upper nibble as "cursor mode set".
+by their low bits alone (0xc8 has low bits 0, 0xcb has low bits 3). **IRIX source** (the standalone graphics library's board
+set-up, and the ide cursor-mode command): the library's colour set-up writes the word 0xc000 at address 0x26, that is `CUR_MODE` 0xc0 and
+`CUR_BX` 0, and its comment names the fields "map 3, submap 0", with its cursor colours in bank-3 entries 1 and 2; the ide command
+writes `CUR_MODE` with a mode 0 to 2 (normal, special, crosshair) and, in normal mode, `CUR_BX` 32 with `CUR_EP` 0x3000, and
+in special mode `CUR_EP` 0x2000, `CUR_BX` = bitmap width in bytes and `CUR_LY` = height in lines. Reading the byte as bits 7:6 colour-map
+bank (3), bits 5:3 submap number selecting 32 colour entries each, bits 2:0 the mode, 0xc0 is bank 3, submap 0 (entries 1 and 2: the
+PROM's colours), 0xc8 is bank 3, submap 1 (entries 0x21 to 0x23: the X server's colours) and the two entry bases agree with the two
+colour sets. **Inferred** (the field split rests on the comment's words and on those two uses; no data sheet); what the low three bits
+of 0xcb select is **unknown**. A model can store the byte and select the cursor colours as bank 3, entry 32 times the submap plus the
+pixel code.
 
 **Established** (traced store sequence of `vc1Init`): the initial position is 0x0240 in both axes (x = 436, y = 537 on screen),
 with an all-zero glyph, so nothing shows until the server loads one. A position of 0x8c in x and 0x27 in y puts the glyph's
@@ -74,9 +92,7 @@ The cursor colour routine (unnamed in the symbol table, at 0x5e308640 after `rex
 0x82, selector 6 = 0x3f, or `0xc0 | low nibble` on the LUT1 variant), then writes palette entries 0x21, 0x22 and 0x23 with red, green,
 blue (high byte of each 16-bit X colour). Entry 0x21 takes the cursor's foreground colour, 0x22 its background colour, and 0x23 an optional third
 colour taken from a separate record the caller may pass (the field order matches the X cursor structure's fore then back
-triples). Entry 0x20 is never written. **Inferred** that pixel code k reads entry 0x20 + k of bank 3; **unknown** what in the VC1 supplies the 0x20 or the bank
-(the cursor registers 0x28 to 0x31 are the only candidates and nobody writes them, and the only mode words with bank 3 are DIDs 6 to 8,
-whose index offsets are 0x00, 0x30 and 0x40). Shipped code never writes the Bt479's overlay registers (selectors 4, 5 and 7; `OVERLAY_WRITE_ADDR`,
+triples). Entry 0x20 is never written. **Inferred** that pixel code k reads entry 0x20 + k of bank 3; the 0x20 base and the bank come from `CUR_MODE`, bits 5:3 and 7:6 (inferred, [registers](#registers-hdr); the display-ID mode words are not involved). Shipped code never writes the Bt479's overlay registers (selectors 4, 5 and 7; `OVERLAY_WRITE_ADDR`,
 `OVERLAY`, `OVERLAY_READ_ADDR` [hdr]); the cursor colours are in the main palette.
 
 ## What a model must do

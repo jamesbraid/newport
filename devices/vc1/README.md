@@ -1,5 +1,7 @@
 # VC1 video controller (Indigo Entry graphics board)
 
+Also looked up as: LG1 video controller, Indigo Entry VC1, the LSI Logic VC1 on the Entry board.
+
 The chip that generates video timing, the hardware cursor and the per-pixel display-mode lookup on the Indigo's Entry (LG1)
 graphics board, and holds the tables for them in a small external SRAM. Software reaches it only through the REX1 chip's
 `RWVC1` port, with a function selector in `CONFIGSEL` (see [REX1](../rex1/README.md#the-off-chip-ports)). The same part
@@ -11,6 +13,13 @@ Grades follow [AGENTS.md](../../AGENTS.md). Sources: the IRIX 6.5 IP20 boot obje
 (070-8116-004) and 4.0.5G (070-8116-005), the NetBSD sgimips `light.c` and `lightreg.h` (public driver; names and the
 SYS_CTL bits), and a photograph of a board. MAME's `vc1.cpp` and `light.cpp` are notes from another project: where this page
 agrees with them it says so, and nothing here rests on them. Nothing was measured on a board.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What is the VC1 SRAM entry format on Entry? | The display-ID tables: the frame table is one 16-bit big-endian pointer per screen row (768 rows, at `DID_EP`), each pointing at a line record of a 16-bit count n followed by n 16-bit entries `(x << 5) \| did`, the display ID of the pixels from x onward; a frame-table entry with bit 15 set is read back as a repeat count. Layout and packing in [display IDs](did-xmap.md#the-two-tables). The video-timing line and frame tables (SRAM 0x0000 and 0x0800) are byte strings the software loads whole; what each byte means (line type, count, sync polarity) is unknown: no shipped code interprets them and no VC1 data sheet is held. Would be settled by a VC1 data sheet. | display-ID entries established (packing) and inferred (direction of use); timing entries unknown |
+| How wide are the registers, and where do the cursor and mode registers sit? | Widths in the [read-back table](#read-back-widths-the-prom-and-ide-power-on-tests); cursor registers 0x20 to 0x31 on the [cursor page](cursor.md). | established |
 
 ## Identity
 
