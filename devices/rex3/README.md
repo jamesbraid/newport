@@ -1,5 +1,7 @@
 # REX3 raster engine (Indy and Indigo2 Newport graphics)
 
+Also looked up as: Newport REX3, NG1 REX3, the Indy and Indigo2 XL raster engine.
+
 REX3 is the drawing chip of the Newport graphics board in the Indy (IP24) and the Indigo2 (IP22). It draws into the frame buffer,
 passes host pixel data through the `HOSTRW0` and `HOSTRW1` ports, and reaches the video controller, colour maps and DAC through a
 display control bus (`DCBMODE`, `DCBDATA0`, `DCBDATA1`). The register map is in [registers.md](registers.md), built from the public Linux and NetBSD Newport headers. The pages below cover how the host reaches the chip and the way the Newport board changes between its 8-bit and 24-bit builds; behaviour beyond the drivers' expectations is not yet written.
@@ -16,6 +18,12 @@ Grades follow [AGENTS.md](../../AGENTS.md).
 | [../../platforms/newport/README.md](../../platforms/newport/README.md) | The board: how software finds the frame-buffer depth, and what an XL24 changes against an XL8 |
 
 LG1's REX1 is a different chip; see [REX1](../rex1/README.md) and the lineage notes in the [top README](../../README.md#rex1-and-rex3).
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What is the Newport glyph token layout? | There is no glyph token or command stream on Newport (that belongs to the Express boards, see the [gr2 repository](https://github.com/jamesbraid/gr2)). A text glyph is drawn through `ZPATTERN`: one 16-bit bitmap row per store to the `ZPATTERN` GO alias (0x814), the halfword left-justified in the top half of the word (bit 31 is the leftmost pixel), `XYSTARTI` and `XYENDI` set to the glyph's corners first; a glyph wider than 16 pixels is drawn in 16-pixel columns advancing `XYSTARTI`, and one over 16 rows high in chunks with a wait on `STATUS` bit 3. The cursor glyph is separate: 32 by 32 by 2 planes in VC2 RAM at word 0x500 ([VC2 cursor](../vc2/README.md#glyph-format)). | established (kernel `newport_drawbitmap` and the standalone text port in IRIX source) |
 
 ## What the IRIX 6.5 IP22 kernel does with each REX3 register
 

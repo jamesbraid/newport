@@ -1,5 +1,7 @@
 # VC2 video controller: the hardware cursor (Newport graphics)
 
+Also looked up as: Newport VC2, the Indy and Indigo2 XL video controller, NG1 VC2.
+
 The VC2 is the Newport board's video controller. It generates the video timing, a per-pixel display ID for the XMAP9 and the cursor.
 It does this by reading three tables from a 64 KB external RAM that the host fills over REX3's display bus. This page covers the
 cursor and the registers a driver needs to show one: the RAM, the glyph format, the position and enable registers, the colours
@@ -24,6 +26,14 @@ Sources (hashes and paths in [irix-files.md](../../references/irix-files.md)):
   and `newportreg.h` (revisions in the irix-files page).
 
 The colour-map (CMAP) specification is not held, so what the colour map does with the cursor colours rests on software.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| What does a real Indy return for the VC2 configuration read (revision bits 7:5, temperature high byte, soft reset) and the CMAP revision register? | Published `gfxinfo` transcripts of real Indys print the decoded revisions: VC2 revision A in every transcript found, with REX3 revision B, XMAP9 revision A, and CMAP revision C or D and Bt445 revision A or D (board revision 3 or 6), for example the R5000 Indy at [hardware.majix.org](https://hardware.majix.org/computers/sgi.indy/indy5k.shtml): "NG1 revision 6, REX3 revision B, VC2 revision A, MC revision C, xmap9 revision A, cmap revision D, bt445 revision D". Taking the printed letter as the code plus 'A', VC2 reads revision code 0 (matching the specification's 000 for the first revision). No transcript shows the raw configuration word, so its temperature field and the reset-state bits are unknown, as is which bit range the software keeps: the PROM and the standalone Newport library both keep `(config >> 2) & 0xf`, while the specification and a diagnostic header put the revision at bits 7:5. Would be settled by a raw read of index 0x1f. The CMAP revision register is bits 2:0 chip revision and bits 7:4 board-revision straps on the first chip and the monitor type on the second ([colour map page](../cmap/README.md)). | letters observed (published transcripts); raw bits unknown |
+| What are the configuration register's low bits? | Bit 0 normal operation (0 holds soft reset), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, per the diagnostic header; the PROM writes 0x0001 to release reset. The diagnostic's printed decode of bits 3 to 6 disagrees with its own header, so treat those low. | software expectation; low confidence on 3 to 6 |
+| How does the cursor y term enter the position? | The kernel writes `y - hoty - (b164 - b168) + 31` to the Cursor Y register (index 3) and `x - hotx + 29` to index 2; the two bookkeeping words start equal and `b164` is rewritten as 1024 minus a timing field, so the term is 0 for a 1024-line mode and shifts the cursor with the visible-line offset otherwise. [Position](#position) | established for the code; purpose inferred |
 
 ## Answer
 
