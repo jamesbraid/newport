@@ -28,7 +28,7 @@ Nothing is written yet beyond the workspace layout. Every fact will note the bin
 - `devices/`, `formats/`, `platforms/`, `software/`: chip, data-format, board and IRIX-side pages.
 - `references/`: what we hold and cite.
 - `generated/`: tool output built from the register maps.
-- `questions/`: open questions.
+- [`questions/`](questions/README.md): open questions, and the answered ones with links to their pages.
 - `retools/`: shared tooling (submodule).
 
 Working rules are in [AGENTS.md](AGENTS.md).

@@ -3,7 +3,7 @@
 
 Questions the binaries and sources read so far do not yet answer. No hardware is available, so each one is answered from software or published material.
 
-Each entry gives the owning file, the routes already tried and the next route to try. When a question is answered, move the answer into the owning header or chapter and delete the entry.
+Each entry gives the owning file, the routes already tried and the next route to try. Open questions are listed above. An answered question moves to the Answered section below, with a one-line answer and a link to the page that holds it.
 
 ## LG1 (Entry graphics board)
 
@@ -101,7 +101,7 @@ are filled at run time in `rex3Init`); the contents of Bt445 (the Brooktree Bt44
 page); whether a board with revision 2 or higher can report 24 planes with bit 7 set. Routes tried: the PROM source, the IP22 kernel's
 `newport_init.o`, the `ng1.so` data tables and `rex3Install24Map`, the Library by part name. Next: decompile `rex3Init` and `rex3Probe` in
 `ng1.so` for the visual arrays; read the Bt445 scan page by page from images. (The Indigo2 board-revision source and the colour-map specification
-were answered 2026-12-10: see the board page and [CMAP](../devices/cmap/README.md).)
+were answered 2026-12-10: see the [board page](../platforms/newport/README.md#how-software-finds-the-depth) and [CMAP](../devices/cmap/README.md).)
 
 ### Stock Indy PROM bring-up: Bt445 registers and the address-11 clock chip
 
@@ -115,9 +115,11 @@ display-bus address 0xA, register 0 (mode word `0x00844501`), then writes 4, wai
 and colour-map documents, the kernel object, the Library by name. Next: the IRIX `ide` Newport sources for the Indigo2 board-version read
 (`lg3_version`), and the Indigo2 Newport board photographs in the Library for a part near the display connector.
 
+Partly answered: where the board revision is read, and how the PROM maps the value (raw 7 is board revision 1, raw 0 is 2), are on the [Newport board page](../platforms/newport/README.md#how-software-finds-the-depth) and in [PROM bring-up, phase C](../platforms/newport/prom-bringup.md#phase-c-per-board-entry-and-board-information-probe). Still open: what the device is (Linux's header names address 10 as an LG3 board-version chip, one source, name only), what the 4 and the 7 writes do, and whether a raw 7 means no device.
+
 ### Where red's integer sits in the shade registers in RGB mode, and the slopes' bit positions
 
-Owning file: [REX3 colour sources](../devices/rex3/colour-and-patterns.md). The specification's register table prints `o12.11` for `colorred` and `o8.11` for green, blue and alpha, with the note "RGB red = o8.15"; the slopes print as signed magnitude in and two's complement out with no bit numbers. The 24-bit placement of a pixel in `colori` and `colorback` is answered (red in bits 7:0, from the X server's writers). Still open: the shade iterators. Routes tried, all without a non-zero shade write: `ng1.so` and the `IP22NG1` server (zero at initialisation only), the kernel textport, `ng1.a`, both PROM images, the specification text. The Newport OpenGL core is not in the held media. Next: that library, from any release that holds it.
+Owning file: [REX3 colour sources](../devices/rex3/colour-and-patterns.md). The specification's register table prints `o12.11` for `colorred` and `o8.11` for green, blue and alpha, with the note "RGB red = o8.15"; the slopes print as signed magnitude in and two's complement out with no bit numbers. The 24-bit placement of a pixel in `colori` and `colorback` is answered ([red in bits 7:0](../devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24), from the X server's writers). Still open: the shade iterators. Routes tried, all without a non-zero shade write: `ng1.so` and the `IP22NG1` server (zero at initialisation only), the kernel textport, `ng1.a`, both PROM images, the specification text. The Newport OpenGL core is not in the held media. Next: that library, from any release that holds it.
 
 ## VC2 cursor
 
@@ -166,3 +168,8 @@ by string and constant search. Next: decode the code that fills those records (t
 
 - **Does a masked local0 bit still show in the status word, or only on the output line?** Unknown here. [rex1/README.md](../devices/rex1/README.md) says `lightFIFO` clears the mask bit, waits for the status bit to fall and re-enables the mask, and says nothing about what a masked bit does to the status read. A reading that the mask gates only the CPU output, and that IRIX ANDs the status with the mask in software, is plausible but not established: `lightInitInfo` writing the status back with bit 4 cleared is one lead. Routes tried: the page's FIFO section and the `lightFIFO` description. Next route: read the status-read and `lightFIFO` code in the IRIX 6.2 LG1 objects in full and check each use of the status against the mask, then grade the result.
 - **Status of each Indigo graphics board in one place.** No page here holds it. LG1 window, probe and the 1024 by 768 by 8 mode are established ([platforms/lg1](../platforms/lg1/README.md)). REX1 has an unknown dither range (`ditherrange`, [rex1/registers.md](../devices/rex1/registers.md)), and logic-op and out-of-range colour behaviour are unknown; that is the first blocker for a bit-exact REX1. GR2, HQ2 and GE7 are in the gr2 repository, where their probe and window facts are graded; the HQ2 instruction set is partly unknown there. Next route: a short board table linking each repository's page, written once those pages are on main.
+
+## Answered
+
+None yet. Entries that are only partly answered stay above, with the partial answer linked.
+
