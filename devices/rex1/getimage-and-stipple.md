@@ -1,6 +1,6 @@
 # REX1: the GetImage read-back (0x2000ab) and the stippled rectangle fill (0x...9a9)
 
-Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip; GetImage read-back and the stippled rectangle.
+Also looked up as: LG1 Entry GL, REX1 (Entry), REX1.5 (the name in MAME's LG1 model), the Indigo Entry graphics GL chip; GetImage read-back and the stippled rectangle.
 
 Two command words the IRIX 5.3 X server issues often, and what it expects from the board for each. Grades and tags follow the
 [REX1 page](README.md) and [AGENTS.md](../../AGENTS.md): **[binary]** read in `lg1mc.so` at the address given (5.3 virtual addresses),

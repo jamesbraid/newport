@@ -1,6 +1,6 @@
 # REX1 tile fill: command 0x00200121
 
-Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip; X server tile fill (command 0x00200121).
+Also looked up as: LG1 Entry GL, REX1 (Entry), REX1.5 (the name in MAME's LG1 model), the Indigo Entry graphics GL chip; X server tile fill (command 0x00200121).
 
 How the X server fills a rectangle with a four-pixel-wide tile, and what the chip has to do with the one data word per row. Register
 layout and the other commands are on the [REX1 page](README.md) and the [register list](registers.md); the board context is the
