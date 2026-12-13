@@ -122,7 +122,7 @@
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":3082,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":3580,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#stippled-lines","grade":"named-only","row":4315,"section":"Stippled lines","state":"To do"}
-{"doc":"devices/rex1/gl-context-state.md#aux1-and-the-double-buffer","grade":"named-only","row":4350,"section":"`AUX1` and the double buffer","state":"To do"}
+{"doc":"devices/rex1/gl-context-state.md#quick-answers","grade":"named-only","row":4350,"section":"Quick answers","state":"To do"}
 {"doc":"devices/rex1/gl-context-state.md#rwmask","grade":"named-only","row":4358,"section":"`RWMASK`","state":"To do"}
 {"doc":"devices/rex1/gl-context-state.md#rwmask","grade":"named-only","row":4360,"section":"`RWMASK`","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#1-the-command-bits","grade":"named-only","row":4363,"section":"1. The command bits","state":"To do"}

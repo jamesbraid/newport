@@ -1,6 +1,19 @@
 # REX1 context state the IRIX 6.2 GL sets: buffers, write mask and clip
 
+Also looked up as: LG1 Entry GL, REX1 (Entry), the Indigo Entry graphics GL chip: `AUX1`, `AUX2`, `RWMASK`, `SMASK1`, double buffering.
+
 What the OpenGL library for the Indigo Entry board puts in `AUX1`, `AUX2`, `RWMASK`, the screen mask and the window offset around its draws, and what each is expected to do. The colour and shading side is on [shaded drawing](shaded-drawing.md), lines on [true lines](true-lines.md), the register list in [registers.md](registers.md). Grades, tags and the objects read are the same as on the shaded-drawing page (`libGLcore.so` of `usr/gfx/arch/IP20LG1MC` in IRIX 6.2, read as MIPS disassembly; the ide sources under the ide source directory); the Entry-run trace is a decoded log of `ivview` on the emulated Entry model and shows what the guest sends, not what a chip does.
+
+## Quick answers
+
+| Question | Answer | Grade |
+|---|---|---|
+| Which `AUX1` bit writes which buffer? | `DBLDST0` (0x4) writes buffer 0, `DBLDST1` (0x8) buffer 1, both together write both; `DBLSRC` (0x10) set reads buffer 1; `DOUBLEBUF` (0x20) makes the pixel and mask four bits wide. GL words: 0x202 single-buffered, 0x222 plus the destination bits double-buffered. [`AUX1` and the double buffer](#aux1-and-the-double-buffer) | established for the words and bit names |
+| Which nibble is buffer 0, and does mode-word bit 1 pick the scanned-out one? | Unknown which physical nibble is buffer 0: nothing shipped names it (low nibble is an arbitrary model choice). Mode-word bit 1 of the window's display ID is the number of the buffer shown; the retrace handler flips it at a pending swap and only a double-buffered window gets its own display ID. Bit 0 of the mode word has an unknown role: the server sets it in display IDs 6 to 8 at start-up, and the emulated trace shows it set on a double-buffered window's ID; it is inferred to mark a four-bit pixel whose nibble bit 1 picks ([mode word](../vc1/did-xmap.md#mode-word-layout)). Would be settled by a data sheet for the video side, or a board test that draws distinct values into each destination and reads the screen. | bit 1 inferred; nibble unknown |
+| How does the chip know a window is double-buffered? | Software sets `DOUBLEBUF` in `AUX1`; the video side learns it from the display ID's mode word bit 1. | inferred |
+| What does `RWMASK` gate, given GL sets `AUX1` bit 9 and X never does? | Bit 9 is `DITHERRANGE`, not a mask-gating bit, so no gating rule hangs on it. The GL stores 0xff at set-up, then the full mask, or 0 for `glDrawBuffer(GL_NONE)`; the X server never stores `RWMASK` and keeps its mask in `XSTATE` bits 23:16. The hardware rule is unknown; every shipped writer is satisfied by write mask = `RWMASK` OR `XSTATE` 23:16 (model approximation). [`RWMASK`](#rwmask) | unknown; model rule an approximation |
+| Does hardware mask PutImage and GetImage with `RWMASK`, and is the 0xff store only the probe path? | The desktop draws these with `RWMASK` 0 and its pictures appear, so the host-data paths are inferred not to be gated by it; they use the `XSTATE` mask. The 0xff stores are the board-information probe (the PROM always, the kernel when `CONFIGMODE` bits 7:4 read 0), plus the GL's own set-up. See also [colour-map install, `RWMASK`](../../platforms/lg1/colormap-install.md#4-rwmask). | inferred |
+| What does a screen mask with outside polarity do? | Software expectation: a set polarity bit passes pixels inside the rectangle, a clear bit on an enabled mask passes pixels outside it (the X server's obscured-rectangle words use it). How several enabled masks combine is unknown. Would be settled by a board test: enable `SMASK1` with polarity clear and fill a larger block. [`SMASK1` and `AUX2`](#smask1-and-aux2) | inferred; combination unknown |
 
 ## Coordinates, the window offset and what a clear leaves behind
 
