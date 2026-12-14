@@ -60,7 +60,7 @@ Public header `usr/include/sys/lg1hw.h` and `lg1.h` from the public IRIX 4.0.5F 
 
 The IRIX source tree files cited by path are the IRIX kernel's IP20 machine code, the IRIX kernel's IP20 header, the PROM library's LG1 init routine, the PROM library's LG1 test-pattern routine,
 the PROM library's colour setup code, the PROM's background code, the PROM's style header, the ide source directory (the ide CID test, the ide colour-map table, the ide GL test, the ide REX test, the ide VRAM test, the ide DMA stride test and the other `vdma` tests that issue the read command)
-and the ide INT2 mask test, from the 6.5.7 tree, plus `6.5.5/f/root/usr/include/sys/gfx.h` from the 6.5.5 tree.
+and the ide INT2 mask test, from the 6.5.7 tree, plus the installed `sys/gfx.h` header from the 6.5.5 tree.
 
 ## IRIX 6.2 install media (shaded-drawing pages, 2026-11-25)
 
