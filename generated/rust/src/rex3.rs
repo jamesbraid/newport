@@ -1,7 +1,7 @@
 // @generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 e42e83cceac6e0414dd10b4b7593dd1e174b29aad7c84b0a42d806291b3b7cdb
+// input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf
 // REX3 raster engine (Indy and Indigo2 graphics)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -1639,17 +1639,7 @@ pub mod config {
 pub mod status {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x1338;
-    pub mod gfirq { // bits 20:20, inferred
-        pub const SHIFT: u32 = 20;
-        pub const MASK: u32 = 0x1;
-        pub const fn get(v: u32) -> u32 {
-            (v >> SHIFT) & MASK
-        }
-        pub const fn set(v: u32, x: u32) -> u32 {
-            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
-        }
-    }
-    pub mod bfirq { // bits 19:19, inferred
+    pub mod gfirq { // bits 19:19, established
         pub const SHIFT: u32 = 19;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1659,7 +1649,17 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod blevel { // bits 17:13, inferred
+    pub mod bfirq { // bits 18:18, established
+        pub const SHIFT: u32 = 18;
+        pub const MASK: u32 = 0x1;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
+    pub mod blevel { // bits 17:13, established
         pub const SHIFT: u32 = 13;
         pub const MASK: u32 = 0x1f;
         pub const fn get(v: u32) -> u32 {
@@ -1679,7 +1679,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod vidint { // bits 6:6, inferred
+    pub mod vidint { // bits 6:6, established
         pub const SHIFT: u32 = 6;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1689,7 +1689,7 @@ pub mod status {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod vrint { // bits 5:5, inferred
+    pub mod vrint { // bits 5:5, established
         pub const SHIFT: u32 = 5;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {

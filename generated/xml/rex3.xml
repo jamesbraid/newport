@@ -2,9 +2,9 @@
 <!-- generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 e42e83cceac6e0414dd10b4b7593dd1e174b29aad7c84b0a42d806291b3b7cdb -->
+<!-- input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf -->
 <genxml unit="rex3" prefix="REX3" title="REX3 raster engine (Indy and Indigo2 graphics)" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header">
-  <doc>Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are not given: no source states one. Nothing was measured on a board.</doc>
+  <doc>Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are given for the four registers whose initial value the published REX3 specification states (the other registers have none stated). No reset was measured on a board.</doc>
   <enum name="adrmode">
     <value name="span" value="0" grade="established"/>
     <value name="block" value="1" grade="established"/>
@@ -95,7 +95,7 @@
     <value name="sa" value="4" grade="established"/>
     <value name="msa" value="5" grade="established"/>
   </enum>
-  <struct name="DRAWMODE1" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE1" register="yes" offset="0x0" access="rw" reset="unknown">
+  <struct name="DRAWMODE1" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE1" register="yes" offset="0x0" access="rw" reset="0x3002f001">
     <doc>Draw mode word 1: the plane group and depth a draw writes, the host-port packing (RWPACKED, HOSTDEPTH, RWDOUBLE, SWAPENDIAN, written up in devices/rex3/host-pixels.md), the compare, dither, blend and logic-operation state. Every bit and value here is named at the same position in both headers (two value names differ, noted on the enums); what a bit does is graded per field, and only the host-port fields have a reading beyond the name.</doc>
     <field name="logicop" start="28" size="4" type="logicop" grade="established"/>
     <field name="blendalpha" start="27" size="1" type="uint" grade="inferred"/>
@@ -119,7 +119,7 @@
     <field name="drawdepth" start="3" size="2" type="depth" grade="established"/>
     <field name="planes" start="0" size="3" type="planes" grade="established"/>
   </struct>
-  <struct name="DRAWMODE0" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE0" register="yes" offset="0x4" access="rw" reset="unknown">
+  <struct name="DRAWMODE0" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE0" register="yes" offset="0x4" access="rw" reset="0x0">
     <doc>Draw mode word 0, the command register: the opcode, the addressing mode and the per-primitive option bits. NetBSD's console code draws with opcode draw in block mode and copies with scr2scr; the host-pixel paths are in devices/rex3/host-pixels.md. Bit positions and names are the same in both headers, except that only Linux names addressing modes 5 and 6. What each option bit does is not read beyond its name, except where the field says otherwise.</doc>
     <field name="ystride" start="23" size="1" type="uint" grade="established"/>
     <field name="endptfilter" start="22" size="1" type="uint" grade="established"/>
@@ -302,7 +302,7 @@
   <struct name="HOSTRW1" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_HOSTRW1" register="yes" offset="0x234" access="rw" reset="unknown">
     <doc>Host data port, least significant word; used only for 64-bit transfers (devices/rex3/host-pixels.md).</doc>
   </struct>
-  <struct name="DCBMODE" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBMODE" register="yes" offset="0x238" access="rw" reset="unknown">
+  <struct name="DCBMODE" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBMODE" register="yes" offset="0x238" access="rw" reset="0x780">
     <doc>Display control bus mode: the data width, the slave address and register select, the acknowledge type and the chip-select timing for the next DCBDATA transfer. The two headers define the same bit positions and names. devices/rex3/byte-lanes.md records how the data bytes travel.</doc>
     <field name="swapendian" start="28" size="1" type="uint" grade="established"/>
     <field name="cssetup" start="23" size="5" type="uint" grade="established"/>
@@ -363,7 +363,7 @@
     <field name="x" start="16" size="16" type="uint" grade="inferred"/>
     <field name="y" start="0" size="16" type="uint" grade="inferred"/>
   </struct>
-  <struct name="CLIPMODE" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_CLIPMODE, REX3_CLIPMODE_*; Linux NPORT_CMODE_*" register="yes" offset="0x1328" access="rw" reset="unknown">
+  <struct name="CLIPMODE" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_CLIPMODE, REX3_CLIPMODE_*; Linux NPORT_CMODE_*" register="yes" offset="0x1328" access="rw" reset="0x0">
     <doc>Clipping mode: one enable per screen mask (0 to 4) in bits 4:0 and four window-id match enables in bits 12:9. NetBSD stores a value at init that sets exactly the four match enables. Bits 8:5 are unnamed in both headers.</doc>
     <field name="cidmatch3" start="12" size="1" type="uint" grade="established"/>
     <field name="cidmatch2" start="11" size="1" type="uint" grade="established"/>
@@ -400,12 +400,12 @@
   </struct>
   <struct name="STATUS" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*" register="yes" offset="0x1338" access="r" reset="unknown">
     <doc>Status. Drivers only read it, polling the busy bits and the FIFO levels before sending more work. NetBSD and Linux agree on the busy bits and on the graphics FIFO level mask; they differ by one bit on the back-end FIFO level.</doc>
-    <field name="gfirq" start="20" size="1" type="uint" grade="inferred"/>
-    <field name="bfirq" start="19" size="1" type="uint" grade="inferred"/>
-    <field name="blevel" start="13" size="5" type="uint" grade="inferred"/>
+    <field name="gfirq" start="19" size="1" type="uint" grade="established"/>
+    <field name="bfirq" start="18" size="1" type="uint" grade="established"/>
+    <field name="blevel" start="13" size="5" type="uint" grade="established"/>
     <field name="glevel" start="7" size="6" type="uint" grade="established"/>
-    <field name="vidint" start="6" size="1" type="uint" grade="inferred"/>
-    <field name="vrint" start="5" size="1" type="uint" grade="inferred"/>
+    <field name="vidint" start="6" size="1" type="uint" grade="established"/>
+    <field name="vrint" start="5" size="1" type="uint" grade="established"/>
     <field name="bbusy" start="4" size="1" type="uint" grade="established"/>
     <field name="gbusy" start="3" size="1" type="uint" grade="established"/>
     <field name="vers" start="0" size="3" type="uint" grade="established"/>

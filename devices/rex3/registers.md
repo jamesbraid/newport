@@ -1,11 +1,11 @@
 <!-- generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 e42e83cceac6e0414dd10b4b7593dd1e174b29aad7c84b0a42d806291b3b7cdb -->
+<!-- input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf -->
 
 # REX3 raster engine (Indy and Indigo2 graphics)
 
-Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are not given: no source states one. Nothing was measured on a board.
+Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are given for the four registers whose initial value the published REX3 specification states (the other registers have none stated). No reset was measured on a board.
 
 Unit `rex3`, macro prefix `REX3`.
 Default source: Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header.
@@ -16,8 +16,8 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 | Register | Offset | Access | Width | Count | Space | Reset | Grade | Source |
 |---|---|---|---|---|---|---|---|---|
-| `drawmode1` | 0x0 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE1 |
-| `drawmode0` | 0x4 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE0 |
+| `drawmode1` | 0x0 | rw | 32 |  |  | 0x3002f001 (established) | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE1 |
+| `drawmode0` | 0x4 | rw | 32 |  |  | 0x0 (established) | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE0 |
 | `lsmode` | 0x8 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_LSMODE |
 | `lspattern` | 0xc | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_LSPATTERN |
 | `lspatsave` | 0x10 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_LSPATSAVE |
@@ -69,7 +69,7 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | `slopered1` | 0x22c | rw | 32 |  |  | unknown | inferred |  |
 | `hostrw0` | 0x230 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_HOSTRW0 |
 | `hostrw1` | 0x234 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_HOSTRW1 |
-| `dcbmode` | 0x238 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBMODE |
+| `dcbmode` | 0x238 | rw | 32 |  |  | 0x780 (established) | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBMODE |
 | `dcbdata0` | 0x240 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBDATA0 |
 | `dcbdata1` | 0x244 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBDATA1 |
 | `smask1x` | 0x1300 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_SMASK1X |
@@ -82,7 +82,7 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | `smask4y` | 0x131c | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_SMASK4Y |
 | `topscan` | 0x1320 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_TOPSCAN; NetBSD sgimips Newport driver writes 0x3ff |
 | `xywin` | 0x1324 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_XYWIN; NetBSD sgimips Newport driver writes (4096 << 16) \| 4096 |
-| `clipmode` | 0x1328 | rw | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_CLIPMODE, REX3_CLIPMODE_*; Linux NPORT_CMODE_* |
+| `clipmode` | 0x1328 | rw | 32 |  |  | 0x0 (established) | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_CLIPMODE, REX3_CLIPMODE_*; Linux NPORT_CMODE_* |
 | `stall1` | 0x132c | rw | 32 |  |  | unknown | inferred | NetBSD sgimips Newport register header REX3_REG_STALL1; Linux Newport framebuffer header leaves the word undeclared |
 | `config` | 0x1330 | rw | 32 |  |  | unknown | inferred | NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout) |
 | `status` | 0x1338 | r | 32 |  |  | unknown | established | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* |
@@ -478,15 +478,15 @@ Status. Drivers only read it, polling the busy bits and the FIFO levels before s
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
-| 20 | `gfirq` | inferred |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Linux names it GFIRQ; no reading. |
-| 19 | `bfirq` | inferred |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Linux names it BFIRQ; no reading. |
-| 17:13 | `blevel` | inferred |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Back-end FIFO level. NetBSD's mask covers bits 17:13; Linux's covers 18:13, so bit 18 is left out here and its owner is unknown. |
+| 19 | `gfirq` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Graphics FIFO interrupt seen (GFIFO_INT in the specification). REX3 specification rev. 1.0, STATUS register table, p. 27. Sticky; cleared by a read of STATUS, not USER_STATUS. Linux puts its GFIRQ name at bit 20, which the specification does not define. |
+| 18 | `bfirq` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Back-end FIFO interrupt seen (BFIFO_INT in the specification): the level went above the configured depth. REX3 specification rev. 1.0, STATUS register table, p. 27. Sticky; cleared by a read of STATUS, not USER_STATUS. Linux puts its BFIRQ name one bit higher, at 19; the specification wins. |
+| 17:13 | `blevel` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Display-bus FIFO level, five bits, 0 = empty. REX3 specification rev. 1.0, STATUS register table, p. 27. NetBSD agrees; Linux masks one bit more (18:13), but bit 18 is the back-end FIFO interrupt flag. |
 | 12:7 | `glevel` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Graphics FIFO level, six bits; NetBSD's wait for an empty FIFO tests it. |
-| 6 | `vidint` | inferred |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Video interrupt flag (Linux names it VIDINT). |
-| 5 | `vrint` | inferred |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Vertical retrace interrupt flag (Linux names it VRINT). |
+| 6 | `vidint` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Video option interrupt line state. REX3 specification rev. 1.0, STATUS register table, p. 27. |
+| 5 | `vrint` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Vertical retrace interrupt: the falling edge of the video controller line was seen. REX3 specification rev. 1.0, STATUS register table, p. 27. Cleared by a read of STATUS, not by a read of USER_STATUS. |
 | 4 | `bbusy` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Back-end (display bus) busy; both drivers poll it before display-bus transfers, and devices/vc2/README.md records the kernel doing the same. |
 | 3 | `gbusy` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Graphics engine busy; NetBSD's wait loop polls it. |
-| 2:0 | `vers` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Three bits named VERS by Linux; read as a revision number (inferred from the name). |
+| 2:0 | `vers` | established |  | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* | Revision code, read only. REX3 specification rev. 1.0, STATUS register table, p. 27. 001 is the first revision. |
 
 ### Register `ustatus`
 

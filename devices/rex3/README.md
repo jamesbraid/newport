@@ -25,6 +25,101 @@ LG1's REX1 is a different chip; see [REX1](../rex1/README.md) and the lineage no
 |---|---|---|
 | What is the Newport glyph token layout? | There is no glyph token or command stream on Newport (that belongs to the Express boards, see the [gr2 repository](https://github.com/jamesbraid/gr2)). A text glyph is drawn through `ZPATTERN`: one 16-bit bitmap row per store to the `ZPATTERN` GO alias (0x814), the halfword left-justified in the top half of the word (bit 31 is the leftmost pixel), `XYSTARTI` and `XYENDI` set to the glyph's corners first; a glyph wider than 16 pixels is drawn in 16-pixel columns advancing `XYSTARTI`, and one over 16 rows high in chunks with a wait on `STATUS` bit 3. The cursor glyph is separate: 32 by 32 by 2 planes in VC2 RAM at word 0x500 ([VC2 cursor](../vc2/README.md#glyph-format)). | established (kernel `newport_drawbitmap` and the standalone text port in IRIX source) |
 
+## Reset state and revisions
+
+All **established** from the REX3 specification, rev. 1.0, 13 Aug 1993 (page numbers are the printed page, which matches the PDF page). The specification's register tables carry an Init column; a blank Init means it states no value.
+
+- **Registers with a stated initial value.** `DRAWMODE0` all zero; `DRAWMODE1` `PLANES` 1 (RGB), `DRAWDEPTH` 0 (4 bits), `COMPARE` 7, `RGBMODE` 1, `FASTCLEAR` 1, `LOGICOP` 3, so 0x3002f001 (p. 23 and 25); `CLIPMODE` zero (p. 27); `DCBMODE` all zero except `DCBADDR` 0xf, the reserved null device, so 0x780 (p. 29). The same values are in [registers.md](registers.md) as reset values. The kernel's `DRAWMODE1` start-up word is different (0x30007109, see [below](#register-by-register)): software sets its own, it does not keep the reset value.
+- **`CONFIG`.** Init fields: `EXTREGXCVR` 1, `BFIFODEPTH` 8, `BFIFOABOVEINT` 1, `GFIFODEPTH` 0x10, `GFIFOABOVEINT` 1, `VREFRESH` 1, `TIMEOUT`, `GIO32MODE` and `BUSWIDTH` 0, which is 0x230c4 for bits 19:0. `FB_TYPE` (bit 20) has no Init (p. 28). After reset the chip assumes a 32-bit-wide GIO bus with registered transceivers present; a system without them must clear `EXTREGXCVR` before the first register read, a 64-bit bus must set `BUSWIDTH` and a GIO32 master must set `GIO32MODE` (p. 83; p. 84 says the same bit "must be programmed to 1" when the transceivers are absent, so the specification contradicts itself on its polarity).
+- **`STATUS`.** `GFXBUSY`, `BACKBUSY`, both FIFO levels and the two FIFO-interrupt flags start at 0 (p. 27); `VERSION`, `VRINT` and `VIDEOINT` have no Init.
+- **Everything else** (the position, colour, slope, stipple, mask and Bresenham registers) has no stated initial value. Unknown beyond that; would be settled by a read of each register straight after reset, which no shipped software does (the kernel and the PROM clear what they use before drawing, [path registers](#register-by-register) first).
+- **Revision.** `STATUS` bits 2:0 read 1 on the first revision (p. 27). The specification's own history names two silicon revisions, here called revision 0 (the prototypes) and revision 1: see [revisions and errata](#revisions-errata-and-driver-workarounds). Revision 1 added `USER_STATUS`, turned the `CONFIG` bit 20 from `FB24` into `FB_TYPE`, added `YSTRIDE` to `DRAWMODE0` and changed the revision field to 1 (p. 149). The `STATUS` rows of [registers.md](registers.md) were corrected to the specification's bit positions with this page: back-end FIFO interrupt flag at bit 18 and graphics FIFO interrupt flag at bit 19, where Linux's names sit one bit higher.
+
+## Bring-up sequence
+
+The register values the PROM and the kernel write, in order, are in [the PROM page, phases B to D](../../platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base) and in [the kernel table below](#display-bus-mode-words-in-the-kernel). In outline (specification p. 83, **established**; the PROM order **established** from its code):
+
+1. Load `CONFIG` before any read (width, transceivers, FIFO depths, refresh count). The PROM writes its RAM shadow, 0x00020000 on an Indy and with bit 2 set on an Indigo2.
+2. Poll `STATUS` until the graphics-busy bit clears, then check the chip is there by writing `XSTARTI` and reading back `XSTART`.
+3. Program the display-bus devices through `DCBMODE` and `DCBDATA0`, VC2 and clock first ([VC2 bring-up](../vc2/README.md#bring-up-sequence)).
+4. Zero the path, stipple and colour registers and the screen masks, set the window origin, and clear the frame buffer with block draws.
+
+## Interrupts
+
+**Established** (specification p. 84; the line wiring from the [chips repository](https://github.com/jamesbraid/chips/blob/main/platforms/ip22/graphics-reset-and-retrace-latch.md#the-retrace-latch)).
+
+- `VV_INT_N` is the sum of the VC2's vertical-retrace line and the video option's `VIDEO_INT_N`. A falling edge of the VC2 line is latched in `STATUS.VRINT` (bit 5); a low level on the video-option line shows in bit 6 and is not latched. Reading `STATUS` clears the retrace latch; reading `USER_STATUS` does not, and programs that cannot service the interrupt should read only that.
+- `FIFO_INT_N` rises when the graphics or display-bus FIFO is at or above its programmed depth for the programmed time-out, or, with the above-interrupt bit cleared, when it falls below that depth. The fields are `CONFIG` `BFIFODEPTH`, `GFIFODEPTH`, `BFIFOABOVEINT`, `GFIFOABOVEINT` and `TIMEOUT`. An above-depth event is latched in `STATUS` bit 18 (back end) or 19 (graphics); a `STATUS` read clears the latch but not `FIFO_INT_N` while the condition holds.
+- On the Indy and Indigo2 the FIFO interrupt arrives on GIO line 0 and the retrace on GIO line 2 (the Indigo's REX1 board uses the same lines, [LG1 interrupts](../../platforms/lg1/README.md#kernel-interrupts)). Which line carries which is from the chips repository; the specification does not name board lines.
+- The display bus has no error or interrupt line among its signals (p. 84 and 85), so a display-bus fault raises no interrupt; see [errors](#errors-timing-and-ordering).
+
+## DMA and descriptor formats
+
+REX3 has no descriptor format and no DMA engine of its own: it is a GIO slave and the host's memory controller does the DMA, with REX3 setting the draw registers a burst uses. Table 24 of the specification (p. 80, **established**) gives the register settings by case.
+
+| Case | Context-switchable | Bursts | Prefetch | `STOPONX, STOPONY` |
+|---|---|---|---|---|
+| PIO write | yes | | | 0, 0 |
+| PIO read | yes | | yes | 0, 0 |
+| linear span DMA write | yes | single | | 0, 0 |
+| linear span DMA read | no | single | no | 1, 0 |
+| linear block DMA write | yes | single | | 0, 0 |
+| linear block DMA read | no | single | no | 1, 1 |
+| stride block DMA write | yes | per row | | 0, 0 |
+| stride block DMA read | no | per row | no | 1, 0 |
+
+The start-byte count is 0 to 7 for 64-bit transfers (0 to 3 for 32-bit), and a linear block's length is a multiple of 8 (of 4 for 32-bit). A span that crosses a page boundary costs an extra burst. A read DMA cannot be context-switched while preempted. Pixel packing for the host port is in [host-pixels.md](host-pixels.md). **Unknown:** whether any shipped IRIX or PROM code uses the DMA modes; would be settled by a search of the kernel and X server for `STOPONX` settings paired with a burst, which this page has not made.
+
+## Errors, timing and ordering
+
+**Established** unless marked (specification p. 80 to 85).
+
+- **Bus timeout.** `CONFIG.TIMEOUT` sets the interval before a stalled host access times out, 0.96 ms (000) to 4.32 ms (111) in steps of 0.48 ms (p. 28; the FIFO text on p. 80 says 1 to 4.3 microseconds, which is a units typo against the table). A time-out raises the FIFO interrupt and releases the bus.
+- **Graphics FIFO.** 32 entries. REX3 stalls the bus while the level is at or above `GFIFODEPTH` and the above-interrupt bit is set; at time-out the stall is dropped but the interrupt stays until the FIFO drains. If the depth is set so high that the FIFO would overflow, the push is refused and the data is lost, visible only as the stall line during the overflow clocks (p. 81).
+- **Read rule.** Before a read the host must see `GFXBUSY` 0 and graphics FIFO level 0, or the read can time out. Reads are delayed by VRAM transfer and refresh cycles, more so on a slow or interlaced display (p. 81).
+- **Display bus.** Writes to `DCBMODE` and `DCBDATA` pass through the back-end FIFO; the bus empties it before a read starts. The bus runs at the 33 MHz GIO clock, all outputs change on its rising edge, at least two idle cycles separate transactions that change direction or slave, and `DCBADDR` 0xf is a reserved null slave that never answers. Timing modes: asynchronous acknowledge (a four-edge handshake, at best a byte every 4 cycles), synchronous acknowledge (a byte per cycle), or neither, where `CSSETUP`, `CSWIDTH` + 1 and `CSHOLD` cycles set the pulse (p. 82, 83, 85). A slave that never acknowledges in a handshake mode is not described: **Unknown**; would be settled by a hang test on a board, or a later DCB specification the Library does not hold.
+- **Context switch.** Wait for `GFXBUSY` 0 and an empty FIFO, read the registers that have a read format, never with the go address. On restore, `SLOPERED` must be converted from 2's complement to sign-magnitude, `COLORRED` restored with `RGBMODE` 1, and `XSAVE` after `XSTART` (p. 81). The kernel's `newportPcxSwap` does these, [below](#register-by-register).
+- **Draw set-up.** Spans and blocks cost 3 clocks, integer lines 5, subpixel lines 15, then 1 clock per pixel (revision history, p. 148). The line section text says 12 clocks for subpixel set-up (p. 38); the later history entry supersedes it, **inferred**.
+- **Order of writes.** A write to `XEND` with go set is not allowed; a point can be drawn without writing `XEND` and `YEND` (p. 148). The ignored write after `HOSTRW1` is in [errata](#revisions-errata-and-driver-workarounds).
+
+## Revisions, errata and driver workarounds
+
+**Established** as statements in the specification's revision history (p. 148 and 149); nothing here was reproduced on a board.
+
+Revision 0 (the prototypes) bugs, fixed in revision 1 unless noted:
+
+- DMA preemption and resumption protocol bugs: 32-bit DMA fails on revision 0 (the memory controller behaviour was unspecified).
+- Screen-to-screen read-modify-write moves hit a memory-controller state bug.
+- The stipple rotate fails for an x-by-2 move when `XSTARTI` equals `XENDI`; software worked around it by initialising the octant. The octant's x-decrement bit also read 1 for equal x, changed to 0.
+- The subpixel Bresenham set-up test was unnecessary and removed (software workaround meanwhile); the antialiased-line coverage term used the wrong sign term (now based on the sign of `BRESS1`).
+- Saving and restoring `COLORGREEN` and `COLORBLUE` lost their sign: treat them as `COLORRED` is treated (a software fix, not hardware-fixed).
+- A write to `YSTARTF` had a format bug: software used the other address.
+- The read opcode bit was not pipelined, breaking loops of PIO reads and writes.
+- Fast clear does 4 bits per VRAM, not 8, on TI VRAMs; a new mode bit (`FB_TYPE`) fixes it.
+- A write of a register just after a write of `HOSTRW1` is sometimes ignored, blamed on a fab problem; the workaround is to write that register two or three times. (Not reported fixed.)
+- The `LRONLY` span reject for polygons does not auto-increment `YSTARTI` for a block, so software draws spans.
+
+Revision 1 bugs (dated 21 Jul 1993): preempting a burst read from `DCBDATA` as the last byte is transferred leaves REX3 asserting its stall line for later `DCBDATA` reads and loses that (double)word; recovery is a write to `DCBRESET` and a restarted burst (seen only in DMA reads from a video option). A preempted burst read of the host pixel port cannot resume if the display-bus data port is read in between, and the other way round, so the host must make sure no DMA read from either is under way before a read of the other.
+
+Software workarounds seen in shipped code, **software expectation** only: the IRIX kernel's context switch converts the slope registers as above, restores the red colour twice when its `DRAWMODE1` special case applies, and [writes `DCBRESET` at init](#register-by-register); a diagnostic in the standalone tools zeroes the low 11 bits of the colour fractions before a screen-to-screen copy in RGB mode, citing an error in the specification (which one is unnamed). No separate errata sheet is held; **Unknown:** whether the revision-1 bugs were fixed in a later part; would be settled by a later REX3 specification revision.
+
+## Wiring on the Newport board
+
+- **GIO slot and address.** REX3 sees only the two low slot bits and assumes the two high ones are 1, so a board answers at 0x1f000000, 0x1f400000, 0x1f800000 or 0x1fc00000 (slots C to F; the Indy's graphics slot and the two PROM-probed bases are on [the Newport page](../../platforms/newport/README.md) and [the PROM page](../../platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base)). Up to four heads (specification p. 84, **established**).
+- **Display bus.** `DCBADDR` decode, **established** (p. 82): 0 VC2; 1 both colour maps (write only); 2 colour map 0; 3 colour map 1; 4 both XMAP9 (write only); 5 XMAP9 0; 6 XMAP9 1; 7 RAMDAC; 8 and 9 the two video-option channels; 10 to 14 undefined; 15 reserved. Indigo2 boards also answer at 0xa, a board register, see [the Newport page](../../platforms/newport/README.md#open) and [the kernel table](#display-bus-mode-words-in-the-kernel).
+- **Interrupt and reset lines.** [Interrupts](#interrupts) above; the graphics reset is a bit in the memory controller (Indy) or the port-configuration word (Indigo2), in the [chips repository](https://github.com/jamesbraid/chips/blob/main/platforms/ip22/graphics-reset-and-retrace-latch.md).
+- **Transceivers.** The Indy PROM leaves `EXTREGXCVR` clear and the Indigo2 sets it ([PROM page, phase B](../../platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base)): **established** as what the PROM writes, **unknown** which board has which physical part; would be settled by the board's schematic, which is not held.
+
+## Algorithms
+
+Line set-up and drawing are in the specification's line section (p. 36 to 41); the repository had no write-up, so this is a summary of what it states (**established**, a design description, not a measurement).
+
+- All lines are Bresenham, not DDA: exact positioning, no division at set-up for aliased lines, and one algorithm for aliased and antialiased lines and polygon edges. `DRAWMODE0.BRESROUND` has one bit per octant and picks whether the decision term `d` compares as `d < 0` or `d <= 0`, which gives lines without hysteresis.
+- **Integer line.** Set-up `d = 2dy - dx` in 5 clocks; the chip works out the octant; 1 clock per pixel; `SKIPFIRST` and `SKIPLAST` leave out the end points. The registers saved over a context switch are the current position, the end point, `BRESD` and the octant and increments words.
+- **Fractional line.** Position in 16.4 fixed point; `d = 3dy - 2dx + 2(dx*yfrac - dy*xfrac)` (every GL line uses the `3dy - 2dx` form because of its coordinate system) from a serial multiplier, with the fractional end-point pixels drawn separately.
+- **Antialiased line.** One pixel wide; two pixels (one on each side in the minor-axis direction) per major-axis step, 3 clocks per pair, with coverage indexed by the fraction of the signed distance `s` through the `AWEIGHT` table, which the host reloads whenever the slope `BRESE1` changes. The host must compute the slope from coordinates with their seven low mantissa bits cleared to match REX3's 4-bit subpixel snapping (p. 148). The top and bottom antialiased edge primitives were removed from the instruction set and remain in the text to show how to build the masks; they are not supported.
+- Spans, blocks and the pixel arithmetic that follows (shading, dither, blend, logic operation) are in [colour-and-patterns.md](colour-and-patterns.md). **Unknown:** the exact `AWEIGHT` table contents the IRIX libraries load, and the per-octant `BRESROUND` values; would be settled by a trace of the antialiased-line path in an IRIX GL client.
+
 ## What the IRIX 6.5 IP22 kernel does with each REX3 register
 
 Read from `newport.o`, `newport_init.o` and `newport_tp.o` in the IP22 kernel archive `ng1.a` (sha256 in [irix-files.md](../../references/irix-files.md)), by disassembling the routines named. Addresses are offsets into each member's text. The kernel reaches the register file through a pointer at word 0x78 of its board record. Register names are the public Linux and NetBSD headers' names, as in [registers.md](registers.md). This is the kernel's expectation of the chip, not a hardware measurement. The stock Indy PROM's equivalent sequence is on [its own page](../../platforms/newport/prom-bringup.md), which also decodes the DCBMODE words below.
@@ -113,3 +208,24 @@ The kernel's mode words are the PROM's, decoded in [the PROM page](../../platfor
 | 0x00844501 | slave 10, CRS 0, one byte | Established. Indigo2 board register: `newportInitialize` 0x440 and 0x468 store 0xf, `newportInit` 0x1dd8 to 0x1e10 and `ng1_setvideotiming` 0x2338 store 4 then 7 or 0xf, and `newportPrivate` 0x13ac stores 7. The function of slave 10 is unknown. |
 | 0x00848161, 0x008481e1, 0x00848141, 0x00848171, 0x008481f1, 0x008480b1, 0x1084808a, 0x008480a3 | CMAP 0, CMAP 1 or both | Established. Revision, monitor id, FIFO status, command, address and RGB writes: `initCMAP` 0x444 to 0x648, `initNg1Cursor` 0xaf8 to 0xb48, `ng1_mapcolor` (`newport_tp.o` 0x20 to 0xb8), `newportSetGammaRamp` 0x9c4 to 0xbe8 and `newportInitInfo` 0x1514 and 0x15a8. The halfword at 0x242 holds the colour-map address: 0x1d00 for the identity ramp, 0x1ce0 for the cursor colours, 0x1f00 and 0x1e00 in `newportSetGammaRamp`. |
 | 0x01040281, 0x01040301, 0x01040231, 0x01040241, 0x01046281, 0x01046291, 0x010462a1, 0x01040250, 0x02940250, 0x06300250 | XMAP9 chip 0, chip 1 or both | Established. `initXMAP9` 0x1a20 to 0x1ad8 (configuration byte, cursor MSB 0xe7, then the mode-table word 0x400 at 0x240), `newportSetDisplayMode` 0x838 to 0x8dc and `newportRetraceHandler` 0x248 to 0x338 (both in `newport_retrace.o`, mode-table updates choosing the timing variant of the 0x0250 word) and `ng1_setvideotiming` 0x2640 to 0x267c. |
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [registers.md](registers.md) |
+| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| bring-up sequence | [Bring-up sequence](#bring-up-sequence) |
+| interrupts | [Interrupts](#interrupts) |
+| DMA and descriptor formats | [DMA and descriptor formats](#dma-and-descriptor-formats) |
+| byte order | [byte-lanes.md](byte-lanes.md#answer) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| revision differences | [Reset state and revisions](#reset-state-and-revisions) |
+| software expectations (IRIX, PROM, Linux) | [What the IRIX 6.5 IP22 kernel does with each REX3 register](#what-the-irix-65-ip22-kernel-does-with-each-rex3-register) |
+| pixel formats and arithmetic | [colour-and-patterns.md](colour-and-patterns.md) and [host-pixels.md](host-pixels.md#packing-per-depth) |
+| algorithms | [Algorithms](#algorithms) |
+| errata and driver workarounds | [Revisions, errata and driver workarounds](#revisions-errata-and-driver-workarounds) |
+| board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
+
+Checklist: complete

@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 e42e83cceac6e0414dd10b4b7593dd1e174b29aad7c84b0a42d806291b3b7cdb */
+/* input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf */
 /* REX3 raster engine (Indy and Indigo2 graphics) */
 #ifndef REX3_GEN_H
 #define REX3_GEN_H
@@ -125,7 +125,7 @@
  * (two value names differ, noted on the enums); what a bit does is graded per
  * field, and only the host-port fields have a reading beyond the name.
  */
-/* drawmode1: rw32, reset unknown; Linux Newport framebuffer header (struct
+/* drawmode1: rw32, reset 0x3002f001; Linux Newport framebuffer header (struct
  * newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header
  * REX3_REG_DRAWMODE1 */
 #define REX3_DRAWMODE1_OFFSET                        0x0u /* established */
@@ -202,7 +202,7 @@
  * option bit does is not read beyond its name, except where the field says
  * otherwise.
  */
-/* drawmode0: rw32, reset unknown; Linux Newport framebuffer header (struct
+/* drawmode0: rw32, reset 0x0; Linux Newport framebuffer header (struct
  * newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header
  * REX3_REG_DRAWMODE0 */
 #define REX3_DRAWMODE0_OFFSET                        0x4u /* established */
@@ -777,7 +777,7 @@
  * transfer. The two headers define the same bit positions and names.
  * devices/rex3/byte-lanes.md records how the data bytes travel.
  */
-/* dcbmode: rw32, reset unknown; Linux Newport framebuffer header (struct
+/* dcbmode: rw32, reset 0x780; Linux Newport framebuffer header (struct
  * newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header
  * REX3_REG_DCBMODE */
 #define REX3_DCBMODE_OFFSET                          0x238u /* established */
@@ -935,7 +935,7 @@
  * window-id match enables in bits 12:9. NetBSD stores a value at init that sets
  * exactly the four match enables. Bits 8:5 are unnamed in both headers.
  */
-/* clipmode: rw32, reset unknown; Linux Newport framebuffer header (struct
+/* clipmode: rw32, reset 0x0; Linux Newport framebuffer header (struct
  * newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header
  * REX3_REG_CLIPMODE, REX3_CLIPMODE_*; Linux NPORT_CMODE_* */
 #define REX3_CLIPMODE_OFFSET                         0x1328u /* established */
@@ -1026,22 +1026,22 @@
  * newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header
  * REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* */
 #define REX3_STATUS_OFFSET                           0x1338u /* established */
-#define REX3_STATUS_GFIRQ_SHIFT                      20 /* inferred */
+#define REX3_STATUS_GFIRQ_SHIFT                      19 /* established */
 #define REX3_STATUS_GFIRQ_MASK                       0x1u
 #define REX3_STATUS_GFIRQ_INPLACE (REX3_STATUS_GFIRQ_MASK << REX3_STATUS_GFIRQ_SHIFT)
-#define REX3_STATUS_BFIRQ_SHIFT                      19 /* inferred */
+#define REX3_STATUS_BFIRQ_SHIFT                      18 /* established */
 #define REX3_STATUS_BFIRQ_MASK                       0x1u
 #define REX3_STATUS_BFIRQ_INPLACE (REX3_STATUS_BFIRQ_MASK << REX3_STATUS_BFIRQ_SHIFT)
-#define REX3_STATUS_BLEVEL_SHIFT                     13 /* inferred */
+#define REX3_STATUS_BLEVEL_SHIFT                     13 /* established */
 #define REX3_STATUS_BLEVEL_MASK                      0x1fu
 #define REX3_STATUS_BLEVEL_INPLACE (REX3_STATUS_BLEVEL_MASK << REX3_STATUS_BLEVEL_SHIFT)
 #define REX3_STATUS_GLEVEL_SHIFT                     7 /* established */
 #define REX3_STATUS_GLEVEL_MASK                      0x3fu
 #define REX3_STATUS_GLEVEL_INPLACE (REX3_STATUS_GLEVEL_MASK << REX3_STATUS_GLEVEL_SHIFT)
-#define REX3_STATUS_VIDINT_SHIFT                     6 /* inferred */
+#define REX3_STATUS_VIDINT_SHIFT                     6 /* established */
 #define REX3_STATUS_VIDINT_MASK                      0x1u
 #define REX3_STATUS_VIDINT_INPLACE (REX3_STATUS_VIDINT_MASK << REX3_STATUS_VIDINT_SHIFT)
-#define REX3_STATUS_VRINT_SHIFT                      5 /* inferred */
+#define REX3_STATUS_VRINT_SHIFT                      5 /* established */
 #define REX3_STATUS_VRINT_MASK                       0x1u
 #define REX3_STATUS_VRINT_INPLACE (REX3_STATUS_VRINT_MASK << REX3_STATUS_VRINT_SHIFT)
 #define REX3_STATUS_BBUSY_SHIFT                      4 /* established */

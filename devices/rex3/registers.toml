@@ -1,7 +1,7 @@
 unit = "rex3"
 prefix = "REX3"
 title = "REX3 raster engine (Indy and Indigo2 graphics)"
-doc = "Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are not given: no source states one. Nothing was measured on a board."
+doc = "Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are given for the four registers whose initial value the published REX3 specification states (the other registers have none stated). No reset was measured on a board."
 from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header"
 public_from = ["Linux Newport framebuffer header", "NetBSD sgimips Newport register header", "NetBSD sgimips Newport driver"]
 name_source = "public"
@@ -56,6 +56,9 @@ values = { vc2 = { value = 0, grade = "established" }, cmap_all = { value = 1, g
 offset = 0x000
 access = "rw"
 width = 32
+reset = 0x3002F001
+reset_grade = "established"
+reset_from = "REX3 specification rev. 1.0 (13 Aug 1993), Init column of the register table, p. 25"
 grade = "established"
 from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE1"
 doc = "Draw mode word 1: the plane group and depth a draw writes, the host-port packing (RWPACKED, HOSTDEPTH, RWDOUBLE, SWAPENDIAN, written up in devices/rex3/host-pixels.md), the compare, dither, blend and logic-operation state. Every bit and value here is named at the same position in both headers (two value names differ, noted on the enums); what a bit does is graded per field, and only the host-port fields have a reading beyond the name."
@@ -87,6 +90,9 @@ logicop = { bits = [31, 28], grade = "established", enum = "logicop" }
 offset = 0x004
 access = "rw"
 width = 32
+reset = 0x0
+reset_grade = "established"
+reset_from = "REX3 specification rev. 1.0 (13 Aug 1993), Init column of the register table, p. 23"
 grade = "established"
 from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DRAWMODE0"
 doc = "Draw mode word 0, the command register: the opcode, the addressing mode and the per-primitive option bits. NetBSD's console code draws with opcode draw in block mode and copies with scr2scr; the host-pixel paths are in devices/rex3/host-pixels.md. Bit positions and names are the same in both headers, except that only Linux names addressing modes 5 and 6. What each option bit does is not read beyond its name, except where the field says otherwise."
@@ -538,6 +544,9 @@ doc = "Host data port, least significant word; used only for 64-bit transfers (d
 offset = 0x238
 access = "rw"
 width = 32
+reset = 0x780
+reset_grade = "established"
+reset_from = "REX3 specification rev. 1.0 (13 Aug 1993), Init column of the register table, p. 29"
 grade = "established"
 from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_DCBMODE"
 doc = "Display control bus mode: the data width, the slave address and register select, the acknowledge type and the chip-select timing for the next DCBDATA transfer. The two headers define the same bit positions and names. devices/rex3/byte-lanes.md records how the data bytes travel."
@@ -663,6 +672,9 @@ y = { bits = [15, 0], grade = "inferred" }
 offset = 0x1328
 access = "rw"
 width = 32
+reset = 0x0
+reset_grade = "established"
+reset_from = "REX3 specification rev. 1.0 (13 Aug 1993), Init column of the register table, p. 27"
 grade = "established"
 from = "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_CLIPMODE, REX3_CLIPMODE_*; Linux NPORT_CMODE_*"
 doc = "Clipping mode: one enable per screen mask (0 to 4) in bits 4:0 and four window-id match enables in bits 12:9. NetBSD stores a value at init that sets exactly the four match enables. Bits 8:5 are unnamed in both headers."
@@ -719,15 +731,15 @@ from = "Linux Newport framebuffer header (struct newport_rexregs or newport_creg
 doc = "Status. Drivers only read it, polling the busy bits and the FIFO levels before sending more work. NetBSD and Linux agree on the busy bits and on the graphics FIFO level mask; they differ by one bit on the back-end FIFO level."
 
 [registers.status.fields]
-vers = { bits = [2, 0], grade = "established", doc = "Three bits named VERS by Linux; read as a revision number (inferred from the name)." }
+vers = { bits = [2, 0], grade = "established", doc = "Revision code, read only. REX3 specification rev. 1.0, STATUS register table, p. 27. 001 is the first revision." }
 gbusy = { bits = [3, 3], grade = "established", doc = "Graphics engine busy; NetBSD's wait loop polls it." }
 bbusy = { bits = [4, 4], grade = "established", doc = "Back-end (display bus) busy; both drivers poll it before display-bus transfers, and devices/vc2/README.md records the kernel doing the same." }
-vrint = { bits = [5, 5], grade = "inferred", doc = "Vertical retrace interrupt flag (Linux names it VRINT)." }
-vidint = { bits = [6, 6], grade = "inferred", doc = "Video interrupt flag (Linux names it VIDINT)." }
+vrint = { bits = [5, 5], grade = "established", doc = "Vertical retrace interrupt: the falling edge of the video controller line was seen. REX3 specification rev. 1.0, STATUS register table, p. 27. Cleared by a read of STATUS, not by a read of USER_STATUS." }
+vidint = { bits = [6, 6], grade = "established", doc = "Video option interrupt line state. REX3 specification rev. 1.0, STATUS register table, p. 27. " }
 glevel = { bits = [12, 7], grade = "established", doc = "Graphics FIFO level, six bits; NetBSD's wait for an empty FIFO tests it." }
-blevel = { bits = [17, 13], grade = "inferred", doc = "Back-end FIFO level. NetBSD's mask covers bits 17:13; Linux's covers 18:13, so bit 18 is left out here and its owner is unknown." }
-bfirq = { bits = [19, 19], grade = "inferred", doc = "Linux names it BFIRQ; no reading." }
-gfirq = { bits = [20, 20], grade = "inferred", doc = "Linux names it GFIRQ; no reading." }
+blevel = { bits = [17, 13], grade = "established", doc = "Display-bus FIFO level, five bits, 0 = empty. REX3 specification rev. 1.0, STATUS register table, p. 27. NetBSD agrees; Linux masks one bit more (18:13), but bit 18 is the back-end FIFO interrupt flag." }
+bfirq = { bits = [18, 18], grade = "established", doc = "Back-end FIFO interrupt seen (BFIFO_INT in the specification): the level went above the configured depth. REX3 specification rev. 1.0, STATUS register table, p. 27. Sticky; cleared by a read of STATUS, not USER_STATUS. Linux puts its BFIRQ name one bit higher, at 19; the specification wins." }
+gfirq = { bits = [19, 19], grade = "established", doc = "Graphics FIFO interrupt seen (GFIFO_INT in the specification). REX3 specification rev. 1.0, STATUS register table, p. 27. Sticky; cleared by a read of STATUS, not USER_STATUS. Linux puts its GFIRQ name at bit 20, which the specification does not define." }
 
 [registers.ustatus]
 offset = 0x133c
