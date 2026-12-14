@@ -1,7 +1,7 @@
 # VC1 timing, frame and display-id tables
 
 The byte tables the Indigo software loads into the VC1's external SRAM at start-up. They are listed as bytes only. The format of
-the table entries is **unknown** (see [the VC1 page](README.md#timing-tables)), so no row is decoded here. Both come from
+the table entries is **unknown** (see [the VC1 page](README.md#sram-layout)), so no row is decoded here. Both come from
 shipped binaries read in full: the table bytes were dumped from the object's data section and from the PROM image; nothing
 was typed in.
 
