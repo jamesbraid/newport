@@ -131,7 +131,7 @@ this page and is not transcribed). Its gamma-bypass and clocking modes are not d
 | reset values | [Reset state and revisions](#reset-state-and-revisions) |
 | bring-up sequence | [What the stock Indy PROM does](#what-the-stock-indy-prom-does) |
 | interrupts | Not applicable: the part has no interrupt output; its two FIFO flag pins and the status register are polled |
-| DMA and descriptor formats | Not applicable: a display-bus slave with no bus master; the write FIFO holds address and colour pairs the part builds itself |
+| DMA and descriptor formats | Not applicable: the host loads each palette entry by programmed I/O through the display control bus, and the part has no bus master ([Host access](#host-access)) |
 | byte order | [Byte order on the display bus](#byte-order-on-the-display-bus) |
 | error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
 | timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
