@@ -1,5 +1,7 @@
 # CMAP: the Newport colour map
 
+Also looked up as: Newport colour map, CMAP0 and CMAP1, NG1 colour map, the Mosel Vitelic MS622424 8K by 24 colour map, Newport palette and gamma ramps, Newport LUT.
+
 The two CMAP chips (CMAP0 and CMAP1) turn the 24 bits that XMAP9 sends them into the 24-bit RGB value the RAMDAC takes, through an 8K by 24 palette.
 Labels as in [AGENTS.md](../../AGENTS.md): **established**, **inferred**, **unknown**. The second rating on a fact is the manual-page one (software
 expectation for what drivers do; the rest are the same words).
@@ -77,7 +79,67 @@ section 3.13, Table 25). The register select on the bus is the data sheet's `CON
 
 **Established** (IP24 PROM 5.3 Rev B10; details and addresses in [the PROM bring-up](../../platforms/newport/prom-bringup.md)). It reads CMAP0 CRS 6 for the revisions and CMAP1 CRS 6 bits 7:4 as the monitor ID, then loads three identity ramps at `0x1D00` to `0x1FFF` with a command of 7 before and 3 after each entry. Every 32 entries it reads CMAP0 CRS 4 and waits for bit 3 to be set, which fits the FIFO half-full flag above (**inferred**), and it runs only after the VC2's video timing is enabled. The cursor entries `0x1CE0` to `0x1CE2` are loaded last, black, red and white.
 
+## Reset state and revisions
+
+- **Reset.** **Established** for the part (MS622424 data sheet, Rev. 1.0 January 1995, pin `RSB` and the register tables, pp. 8-3, 8-4 and 8-7): an asynchronous reset clears the address register, the status register and the colour buffer, empties the write FIFO, sets command bits 1:0 and clears bits 7:2 (command value 3), and tri-states the data pins while it is held. The palette RAM contents are not stated to change. Unknown: what the 8K by 24 RAM holds at power-on; would be settled by a cold read of the palette (none exists) or a full vendor data sheet. Software does not depend on it: the PROM writes entry 0 and `0x1D00` to `0x1FFF` itself ([PROM bring-up, steps 61 to 65](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)) and the colour-index entries are loaded by the X server.
+- **Reset line on the board.** The graphics-slot reset (memory controller `CPUCTRL0` bit 10 on an Indy, `PORT_CONFIG` on an Indigo2) is described on the [chips repository's graphics reset page](https://github.com/jamesbraid/chips/blob/main/platforms/ip22/graphics-reset-and-retrace-latch.md). Whether it reaches `RSB` is **inferred** (the PROM pulses it before the first CMAP access).
+- **Revision register.** Bits 2:0 are mask-programmed by the vendor, bits 7:4 are the four `BD.REV` pins (data sheet p. 8-4). Published `gfxinfo` transcripts print the CMAP revision as the letter C or D, that is codes 2 and 3 if the letter is the code plus 'A' (**inferred**; see the transcript summary in [VC2 quick answers](../vc2/README.md#quick-answers)).
+- **What differs by revision.** The standalone library and the PROM run the palette-read start and end register (`CONFIGSEL` 7) only when the CMAP revision is 2 or more; the library's own comment says it clears a "special diag mode" of a part it labels "rev d3". So revision 0 and 1 parts are **inferred** not to have, or not to need, the read bracket the data sheet describes. The macro that names the register is in a header not held, so that it is `CONFIGSEL` 7 is **inferred** from the PROM doing the same two reads (one per chip) at the same point. With two chips of different revision, both the PROM (step 22) and the library keep the lower revision.
+- **Board revision straps.** Bits 7:4 of the first chip carry the board revision and, on the second chip, the monitor ID ([Newport board](../../platforms/newport/README.md#how-software-finds-the-depth), [PROM timing choice](../../platforms/newport/prom-bringup.md#the-timing-selection-rule)).
+
+## Byte order on the display bus
+
+The part sees one byte per transfer, and REX3 splits a word into those bytes ([REX3 byte lanes](../rex3/byte-lanes.md)). **Established** as the drivers' expectation (Linux, NetBSD, the IRIX kernel and PROM agree): the 13-bit address goes as two bytes, low byte to `CONFIGSEL` 0 and high byte to 1, which a driver gets from one two-byte transfer with `DCBMODE` `SWAPENDIAN` set and the address in a halfword store; a colour is one three-byte transfer to `CONFIGSEL` 2 with red first, packed `red << 24 | green << 16 | blue << 8` ([VC2 colour-map access](../vc2/README.md#colour-map-access)); the command byte is a single byte. The part itself has no byte order: it takes bytes in the order the bus delivers them. On a little-endian CPU the lane rule is [unknown](../rex3/byte-lanes.md#the-little-endian-question).
+
+## Errors, timing and ordering
+
+All **established** for the part (data sheet pp. 8-2 to 8-4 and 8-6), except where marked.
+
+- **Invalid selects.** Writes to `CONFIGSEL` 4, 5 and 6 and a blue read from the colour buffer register are marked "invalid operation" with no stated effect. Unknown: whether the part ignores them, returns the bus unchanged or stores something; would be settled by the vendor's full data sheet. No shipped code issues one (the PROM and kernel use selects 0, 1, 2, 3, 4, 6 and 7 as in the table above).
+- **Order.** An address write resets the red/green/blue counter. A colour needs red, green, blue in that order; only the blue write commits to the FIFO and advances the address. A half-written triple is recoverable through the colour buffer register until the address is rewritten. The address is a 13-bit value; the high register uses bits 4:0 only.
+- **Palette reads.** Bracket with `CONFIGSEL` 7 and wait for FIFO empty first. A red read may disturb the pixel stream; the output holds the last valid pixel's value meanwhile. Reads of `CONFIGSEL` 0 and 1 return the address; select 1 reads zero in its upper three bits.
+- **Write FIFO.** 64 entries of a 13-bit address and a 24-bit colour; emptied only while `CBLANKB` says blanking. A write into a full FIFO moves four entries into the map at once whatever blanking says, which can disturb the picture. When the pixel clock is much below 70 MHz the host should slow its accesses accordingly (data sheet p. 8-2).
+- **Pixel latency.** The pixel input passes four latches (input, address decoder, sense amplifier, output) on the rising edge of `CLOCK.IN`, so a pixel appears at `POUT` four pixel clocks after it was latched (data sheet p. 8-7 figure; the stage count is read from the figure, so **inferred** as a latency). The two timing inputs `PIPE.IN` go through the same stages.
+- **Display-bus access.** The select, direction and data are latched on the falling edge of the chip enable. REX3's protocol words for the CMAP set no acknowledge and a four-clock chip-select width ([PROM DCBMODE table](../../platforms/newport/prom-bringup.md#dcbmode-words-the-prom-uses)).
+
+## Driver workarounds
+
+**Software expectation** (the standalone Newport library in the IRIX source, read for the colour-map initialisation; the PROM does the same per entry):
+
+- The library's own comment says the colour-map address is lost at random when the bus switches between write and read mode. It therefore sets the address again before every entry, and every 32 entries it waits for the FIFO to empty and writes the address twice. The PROM sets the address for every entry too ([step 65](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)). A model that never loses the address passes the same code; the symptom a real part shows is a ramp shifted or overwritten.
+- Writing the palette is bracketed by command 7 and 3, and every 16 entries the code waits for the display-bus back end, every 32 for the FIFO half-full flag (above).
+- A revision-2-and-up part is taken out of its special diagnostic mode at initialisation by the read pair described under the revision paragraph above.
+
+## Wiring on the Newport board
+
+- **Chips and select.** Two chips: CMAP0 (display-bus address 2), CMAP1 (3), both at address 1 for writes (REX3 specification Table 25, p. 82; [REX3 DCBADDR table](../rex3/registers.md#enum-dcbaddr)). Two parts run in parallel at half the pixel rate (the data sheet's 1280 by 1024 arrangement; XMAP9 splits even and odd pixels the same way). Which XMAP9 feeds which CMAP is **inferred** (chip 0 to chip 0); the specifications do not say.
+- **Pixel path.** XMAP9 chips drive `PIXIN` and the two-bit tag `PIX.RGB`; `POUT` goes to the Bt445 RAMDAC at address 7 ([XMAP9](../xmap9/README.md#colour-map-addresses-the-chip-produces)).
+- **Blanking.** The VC2's `CBLANK_CMAP_N` timing channel ("composite blanking, loads FIFO into the colour-map look-up tables", channel 9, state B) is the blanking the part needs for `CBLANKB` (VC2 specification p. 19). **Established** for the VC2 side; that it is wired to this pin is **inferred** from the name and the description. Which timing signal feeds `PIPE.IN2` is unknown (above).
+- **Straps.** `BD.REV` pins: board revision on chip 0, monitor ID on chip 1 (see above and the Newport board page).
+- **Flag pins.** `AFB` and `FFB` are outputs of the part. Unknown: whether the board connects either; would be settled by a board schematic, which is not held. Software reads the same state from the status register.
+
 ## Not covered
 
 The RAMDAC behind the CMAP (display bus address 7) is a Brooktree Bt445 (a scanned 78-page data sheet is in the Library; it was only skimmed for
 this page and is not transcribed). Its gamma-bypass and clocking modes are not described here.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Host access](#host-access) |
+| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| bring-up sequence | [What the stock Indy PROM does](#what-the-stock-indy-prom-does) |
+| interrupts | Not applicable: the part has no interrupt output; its two FIFO flag pins and the status register are polled |
+| DMA and descriptor formats | Not applicable: a display-bus slave with no bus master; the write FIFO holds address and colour pairs the part builds itself |
+| byte order | [Byte order on the display bus](#byte-order-on-the-display-bus) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| revision differences | [Reset state and revisions](#reset-state-and-revisions) |
+| software expectations (IRIX, PROM, Linux) | [What the stock Indy PROM does](#what-the-stock-indy-prom-does) and [Driver workarounds](#driver-workarounds) |
+| pixel formats and arithmetic | [How the map is addressed](#how-the-map-is-addressed-established-for-the-part-inferred-that-it-is-the-boards) |
+| algorithms | Not applicable: a table lookup with no computation beyond the address prefix for the RGB ramps |
+| errata and driver workarounds | [Driver workarounds](#driver-workarounds) |
+| board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
+
+Checklist: complete
