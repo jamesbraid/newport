@@ -237,7 +237,7 @@ The VC1 sits on the daughter card of the photographed board with the colour map,
 | Section | Answer |
 |---|---|
 | register map | [Internal register file](#internal-register-file-configsel-0) |
-| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| reset values | Unknown: the reset value of the VC1 registers, the address counter and `SYS_CTL`, since the PROM writes `SYS_CTL` before anything else; would be settled by the LSI Logic VC1 data sheet or a register read straight after power-on |
 | bring-up sequence | [Bring-up sequence](#bring-up-sequence) |
 | interrupts | [Interrupts](#interrupts) |
 | DMA and descriptor formats | [SRAM layout](#sram-layout) |

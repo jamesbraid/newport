@@ -411,7 +411,7 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | Section | Answer |
 |---|---|
 | register map | [registers.md](registers.md) |
-| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| reset values | Unknown: the reset value of each LG1 register, since the standalone init writes `XYWIN`, `CONFIGMODE`, `AUX2`, `COMMAND` and `AUX1` before any shipped software reads one; would be settled by a REX1 data sheet or a register read straight after power-on |
 | bring-up sequence | [Board initialisation and probe, in order](#board-initialisation-and-probe-in-order) |
 | interrupts | [Interrupts](#interrupts) |
 | DMA and descriptor formats | [DMA and descriptor formats](#dma-and-descriptor-formats) |
