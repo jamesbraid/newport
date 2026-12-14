@@ -201,6 +201,58 @@ unblank routine turns the output on. Read in full: the table loads and register 
 0xbfc0fe40 and 0xbfc10040 to 0xbfc100dc; the function mapping to the kernel's `initVC1` is by pattern (the stores match one for
 one), so **inferred** for the parts not compared byte by byte.
 
+## Reset state and revisions
+
+- **Reset values.** Unknown: no shipped software reads a VC1 register, the address counter or `SYS_CTL` before it has written it, and no VC1 data sheet is held (searched the Library by part number `L1A6654` and by maker); would be settled by the LSI Logic VC1 data sheet or a read of the registers straight after power-on, which the project does not plan. What software leaves afterwards is in [Internal register file](#internal-register-file-configsel-0) and [SYS_CTL](#sys_ctl-configsel-6): the PROM writes `SYS_CTL` 0x03 (video and cursor off) before anything else, so it does not rely on a reset value.
+- **Revision.** Read through `CONFIGSEL` 3 as `(value & 7) - 1`; zero stops the kernel initialising the chip ([Identity](#identity)). The photographed board carries revision B silicon. What differs between revisions of the part, and what a real revision B returns, is unknown; would be settled by the data sheet or a run on a board.
+
+## Bring-up sequence
+
+**Established** from the kernel's `initVC1` and the PROM ([what the PROM does](#what-the-prom-does-with-it), [the kernel's probe and initialisation](../../platforms/lg1/README.md#kernel-probe-and-initialisation)): read the revision, write `SYS_CTL` 3 (video and cursor off), load the video-timing line and frame tables into SRAM ([SRAM layout](#sram-layout), bytes in [timing tables](timing-tables.md)), write the table pointers and the video, display-ID and blanking registers ([register file](#internal-register-file-configsel-0)), clear the cursor glyph and mode window, load the display-ID tables, then write `SYS_CTL` 0xfc (kernel) or 0xb9 (PROM, video off until its unblank runs). The pixel clock is programmed first through the `WCLOCK` port ([clock bytes](timing-tables.md#clock-programming-bytes)). Which order the chip needs, as against what the code does, is unknown; would be settled by the data sheet.
+
+## Interrupts
+
+The VC1 has no interrupt register that software reads or acknowledges. Vertical retrace reaches the CPU on GIO line 2 (INT2 local 1 bit 7) and is acknowledged at the INT2, not at the board; what on the board raises the pulse is unknown, and a model raises it once per frame ([kernel interrupts](../../platforms/lg1/README.md#kernel-interrupts)). The REX1 FIFO interrupt, on GIO line 0, is the raster engine's. **Established** from the kernel; the source of the pulse is **unknown**, would be settled by the data sheet or the board schematic.
+
+## Errors, timing and ordering
+
+All **established** for the sequences, **inferred** for causes unless marked.
+
+- Every write is a store to the port and a second store to its GO alias, 0x800 higher; the second moves the byte to the chip ([addressing](#how-the-chip-is-addressed)).
+- A read is a selector write, a GO read whose value is dropped, a delay (the revision read waits one microsecond) and the read of the port; a run of bytes needs only the first dropped read ([readback](#readback-and-the-retrace-handler)). The first byte of a run is the previous fetch, so a model that returns the byte at the counter on every read is one byte out.
+- The 16-bit address counter is shared by the three data windows, advances after each data byte and is readable. The retrace handler saves and restores it and the selector because it can interrupt a user program mid-access; with an odd saved low byte and window 1 or 2 selected it reads register 0x80 first as a workaround ([errata](#errata-and-driver-workarounds)).
+- Bits above a register's width read back 0 after ones are written ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)).
+- Unknown: what the chip does with `CONFIGSEL` 7, with a counter past the SRAM end, or with a write while a table is being scanned; would be settled by the data sheet. No shipped software issues them.
+
+## Errata and driver workarounds
+
+One software workaround is known: the retrace handler's odd-address step described under [readback](#readback-and-the-retrace-handler) (a chip quirk of the address counter, inferred). No silicon errata are held. Unknown: VC1 errata; would be settled by the data sheet or an LSI Logic note.
+
+## Wiring on the Entry board
+
+The VC1 sits on the daughter card of the photographed board with the colour map, its SRAM external, reached only through the REX1 `RWVC1` port and `CONFIGSEL` ([Identity](#identity), [chips on the board](../../platforms/lg1/README.md#chips-on-the-board)). Which video-timing outputs go where (blank and sync to the colour map and the monitor, the pixel clock source) is known only from what the PROM programs: **unknown**, would be settled by the board schematic or the data sheet. Interrupt line: [Interrupts](#interrupts).
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Internal register file](#internal-register-file-configsel-0) |
+| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| bring-up sequence | [Bring-up sequence](#bring-up-sequence) |
+| interrupts | [Interrupts](#interrupts) |
+| DMA and descriptor formats | [SRAM layout](#sram-layout) |
+| byte order | [How the chip is addressed](#how-the-chip-is-addressed) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| revision differences | [Reset state and revisions](#reset-state-and-revisions) |
+| software expectations (IRIX, PROM, Linux) | [What the PROM does with it](#what-the-prom-does-with-it) |
+| pixel formats and arithmetic | [Glyph format](cursor.md#glyph-format) and [mode word layout](did-xmap.md#mode-word-layout) |
+| algorithms | [How the timing tables are put together](timing-tables.md#how-the-tables-are-put-together-read-2026-11-29) |
+| errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
+| board wiring | [Wiring on the Entry board](#wiring-on-the-entry-board) |
+
+Checklist: complete
+
 ## Open
 
 See the open questions list in [questions/README.md](../../questions/README.md): the table entry format, the register map's
