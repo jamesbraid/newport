@@ -268,6 +268,130 @@ address auto-increments after each RGB triple (the PROM and kernel rely on it fo
    crosshair into the same two-bit output as code 01).
 5. Keep position and pointer latched until the next vertical blanking.
 
+## Register map
+
+**Established** (VC2 specification rev. 2.0, 17 May 1993, p. 10 to 15; the Library copy is the Newport VC2 specification PDF). Registers are reached over the display bus at `DCBADDR` 0 with the index register at CRS 0, the high byte of the selected register at CRS 1 and the low byte at CRS 2; RAM data is CRS 3. The index is 5 bits.
+
+| Index | Register | Bits | Host use |
+|---|---|---|---|
+| (CRS 0) | Index | 4:0 | selects the register below |
+| 0x00 | Video Entry Pointer | 16 | RAM address of the video-timing frame table; programmed |
+| 0x01 | Cursor Entry Pointer | 16 | RAM address of the cursor glyph; programmed; latched at vertical blanking |
+| 0x02 | Cursor X Location | 16 | programmed; write before Y |
+| 0x03 | Cursor Y Location | 16 | programmed; the write copies X to index 4 |
+| 0x04 | Current Cursor X | 16 | read only for the host |
+| 0x05 | DID Entry Pointer | 16 | RAM address of the display-ID frame table; programmed |
+| 0x06 | Scanline Length | bits 15:5 | visible pixels per line, for display-ID generation (bits 4:0 reserved); at most 2046 |
+| 0x07 | RAM Address | 16 | address for host RAM access, auto-increments |
+| 0x08 to 0x0a, 0x0c to 0x0f | running pointers and counters of the video-timing, cursor and display-ID blocks | 16 | diagnostic only; never written in normal operation |
+| 0x0b | Vertical Line Counter | 16 | read; starts 31 lines before the visible frame |
+| 0x10 | Display Control | 16 | [Enable and mode](#enable-and-mode) |
+| 0x1f | Configuration | 16 | bit 0 soft reset (0 resets), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, bits 7:5 revision, bits 15:8 temporary high byte (read only: the high byte of the last CRS 1 access) |
+
+All registers except the index are 16 bits; the configuration and index registers answer after power-up, every other register and the RAM only after the soft reset is released. The Cursor X maximum is 4095 in the register table and 2047 in the text ([open](#open)). The three error flags are set by the chip and cleared by writing 0.
+
+## Reset state and revisions
+
+- **System reset** (power-on): resets the whole chip, including the soft-reset bit, which comes up 0, so the VC2 starts in soft reset. The slow-clock bit clears. Display Control clears: video timing, display-ID and cursor functions are off and the screen is blacked out. The video-timing channels come up high, which is inactive for the active-low channels; a channel programmed active high powers up active. **Established** (specification p. 11, 12, 16 and 19). Every other register, the internal register file and the external RAM are not stated to have a value: "the programmer should not assume the state of any registers". Unknown value beyond these; would be settled by a read after power-on, which no software does (every user writes before use).
+- **Soft reset** (configuration bit 0 cleared): resets everything except the display-bus interface and the programmable registers (specification p. 15); hold it whenever the pixel clock changes. Registers other than index and configuration, and the RAM, must not be touched while it is asserted: the VC2 does not answer and may hang the display bus too. The PROM and the standalone library both clear it before the Bt445 clock changes and set it afterwards ([PROM steps 34 and 46](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)). **Established** (specification p. 11 and 15; PROM and library code).
+- **Revision.** Configuration bits 7:5, `000` for the first revision (specification). Published `gfxinfo` transcripts show VC2 revision A on every Indy found, matching `000` ([quick answers](#quick-answers)). The part is the Toshiba TC160G gate array, SGI part 099-8918-001, vendor part number S0895, 144-pin quad flat pack (specification p. 2). No differences between revisions are described anywhere read; the PROM keeps bits 5:2 of the word instead of 7:5, so what it stores in its board record is [unknown](../../platforms/newport/prom-bringup.md#unknowns).
+
+## Bring-up sequence
+
+**Established** (specification p. 15 and 16) and matched by the PROM ([steps 29 to 55](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)):
+
+1. Program the RAMDAC clock for the monitor.
+2. Set the slow-clock bit if the pixel clock is under 70 MHz and release the soft reset (together is allowed). The chip is ready.
+3. Load the video-timing tables into RAM and write the Video Entry Pointer.
+4. Set Video Timing Enable (and the interlace bit for an interlaced monitor). Video starts about 32 pixel clocks later. VINTR enable, blackout off and gensync can follow now or later.
+5. Load the display-ID tables, write the DID Entry Pointer and the Scanline Length.
+6. Set DID Function Enable.
+7. Set Cursor Function Enable (the cursor comes up in glyph mode, disabled); load the glyph and position at any time.
+
+To change monitor: clear the cursor, DID, video-timing, vertical-interrupt, gensync and display enables, soft-reset, redo steps 1 to 4, then re-enable DID and cursor. The tables and registers keep their values. A minimum delay between clearing the soft reset and a clock change may be needed (the specification does not give one). The PROM's final Display Control value is `0x009f`.
+
+## Interrupts
+
+- **Source.** The vertical interrupt is a video-timing channel (`VERT_INT_REX_N`, channel 0, state C) that the timing table drives; it reaches the REX3 only while Display Control bit 0 (VINTR enable) is set (specification p. 12 and 19). `VERT_STAT_GIO_N` (channel 4) is a separate vertical-status line to the GIO bus. Where in the frame the table raises the channel is a property of the table, not of the chip.
+- **Latch and acknowledge.** The REX3 latches the falling edge in its `STATUS` register and ORs it with the Video Option's interrupt; reading `STATUS` clears it, `USER_STATUS` does not ([REX3 interrupts](../rex3/README.md#interrupts)). The VC2 itself has no status bit for it.
+- **Board line.** The retrace interrupt appears on GIO line 2, local interrupt 1 bit 7, on the Indy and Indigo2 ([chips repository](https://github.com/jamesbraid/chips/blob/main/platforms/ip22/graphics-reset-and-retrace-latch.md#the-retrace-latch)).
+- The VC2 raises nothing for its three error flags.
+
+## Table formats
+
+The VC2 is not a bus master; it reads three tables in its own RAM, which the host fills ([RAM map](#ram-map-the-irix-software-uses)). The cursor glyph is in [Glyph format](#glyph-format). **Established** for both tables below (specification p. 17 to 22, read as text and as the printed figures); the PROM's frame and line tables ([where the tables live](../../platforms/newport/prom-bringup.md#where-the-tables-live)) were not decoded against this grammar.
+
+**Video timing** (entry pointer, index 0). Terms: a *state* is the value of 21 timing channels in three groups of seven (A = channels 20 to 14, B = 13 to 7, C = 6 to 0; the channel table lists channel 7 under C, which disagrees with its own group range); a *state run* is a state and a duration; a *line* is a list of state runs; a *line sequence* is a circular chain of lines. Each duration counts 2-pixel clocks, at most 127.
+
+- *Frame table:* a list of two-word entries, each a RAM pointer to a line sequence and a count of lines (individual lines, not cycles of the sequence); a count of 0 ends the frame and the generator restarts at the top.
+- *Line table:* per state run, one or two 16-bit words. First word: bit 15 end-of-line flag, bits 14:8 duration, bit 7 set when no second word follows (clear when state B and C follow), bits 6:0 state A. Second word, when present: bit 15 equal to the first word's end flag, bits 14:8 state B, bit 7 always 1, bits 6:0 state C. If B and C do not change, the second word is left out. After the last run of a line comes one word, the RAM pointer of the next line in the sequence; a line may point to itself, and the existing tables always do. A typical monitor takes about 150 words, NTSC or PAL about 300.
+
+**Display ID** (entry pointer, index 5). A frame table of one 16-bit pointer per scanline, ended by `0xffff`, each pointing at a scanline record: a list of 16-bit transitions, bits 15:5 the X position and bits 4:0 the display ID in force from there, the first X being 0 and the last record an X of 2047 as the end marker. Records need not be contiguous or in order, may be longer than the screen (the chip stops at the Scanline Length register or the end marker) and may be shared between lines or monitors by changing only the entry pointer and the scanline length. Generation uses a 64 by 21 FIFO of two display IDs and an 11-bit duration. The PROM's single record `0x0000, 0xffe0` (X 0, ID 0, then the end marker) is the smallest instance ([step 52](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)).
+
+## Errors, timing and ordering
+
+All **established** (specification p. 11 to 16, 24 and 25) unless marked.
+
+- **Clocks.** The cursor, display-ID and video-timing back end and the display-bus interface run at half the pixel clock (at most 70 MHz); the master controller runs at a quarter of it for pixel clocks of 70 MHz or more and at half below. The slow-clock bit tells the chip which.
+- **Display-bus accesses.** The chip synchronises the chip select and answers with an acknowledge, so the protocol is asynchronous (REX3 `ENASYNCACK`). RAM and register words are two bytes, most significant first, and must not be split ([RAM and register access](#the-cursor-ram-and-how-to-reach-it)). While a write is being committed the chip withholds the acknowledge for the next access, so back-to-back accesses stall rather than fail. A write to RAM Address resets the byte phase.
+- **FIFO underflow.** The video-timing FIFO (16 words of 28 bits, refilled when it falls below 12) and display-ID FIFO (64 by 21 bits, refilled below 58) are refilled from RAM during operation. An empty read is an error: for video timing the chip recovers once the FIFO refills; for display IDs it recovers at the next vertical retrace. The flags are configuration bits 4 and 3. Too many display-ID transitions on a line, or a table too slow to read, cause it.
+- **Cursor error.** Configuration bit 2: the cursor position channel arrived before the line's cursor data was ready.
+- **Table writes during use.** Changing display-ID entries while the chip reads them may give wrong IDs for a frame; the next vertical retrace flushes the FIFO and corrects it. The Cursor Entry Pointer and the cursor position are latched at vertical blanking, so a change shows on the next frame and never tears; disable the cursor when pointer, mode and position change together. The DID Entry Pointer takes effect after the next vertical retrace. Cursor Enable and the blackout bit act at once.
+- **Bad programming.** A video-timing enable before a valid table and entry pointer, or any enable before its tables, may leave the chip in an unknown state or hang it and the display bus. Unknown: how to recover short of a soft reset; would be settled by the VC2 state tables (a related document the specification names and the Library does not hold).
+- **Pixel clock range.** 12 to 140 MHz (an NTSC clock of 12.27 MHz at the low end).
+
+## Wiring on the Newport board
+
+- **Position.** `DCBADDR` 0, with a 32K by 16 static RAM (expandable to 64K by 16) on the chip's own memory bus and the clock input at half the pixel clock. Reset and genlock inputs come from the board.
+- **Outputs** (specification p. 19; the specification calls the channel assignment "presumed" for the Newport and Guinness boards):
+
+| Channel | Name | Goes to |
+|---|---|---|
+| 20, 19 | `CBLANK_DAC_N`, `CSYNC_DAC_N` | RAMDAC |
+| 3, 2, 1 | composite, horizontal, vertical sync for the monitor | monitor connector |
+| 18 | `TX_REQ_REX_N` | REX3, VRAM transfer request (two requests skip a line in interlace) |
+| 10 | `SET_TSC_REX_N` | REX3, vertical sync that clears its line counter |
+| 0 | `VERT_INT_REX_N` | REX3 vertical interrupt |
+| 4 | `VERT_STAT_GIO_N` | GIO vertical status |
+| 17, 16 | `SER_EN_RO_N`, `DSPLY_EN_RO_N` | the RO1 reorganiser chips (three copies each) |
+| 9 | `CBLANK_CMAP_N` | the colour maps ([CMAP](../cmap/README.md#wiring-on-the-newport-board)) |
+| 6 | `CBLANK_XMAP_N` | the XMAP9 pair |
+| 8, 7 | `EOF_AB_N`, `HBLANK_AB_N` | the video option |
+| 13, 12, 15, 14, 11 | `VPOS_VC_N`, `EOF_VC_N`, `HPOS_VC_N`, `VIS_LN_VC_N`, `ODDFIELD_VC_N` | inside the VC2 (cursor position, display-ID flush, vertical counter); odd-field also to a stereo monitor |
+| 5 | spare | none |
+
+- Cursor bits (two per pixel, two pixels wide) and display IDs (five bits, two pixels wide) go to the XMAP9 pair ([XMAP9](../xmap9/README.md#wiring-on-the-newport-board)). Cursor-position lead and the 29-pixel offset by board revision are in [where the constant 29 comes from](#where-the-constant-29-comes-from).
+- Polarity and function of every channel are programmable per table; **inferred** that the shipped tables follow the listed assignment (the cursor-lead and display-ID decoding in this repository fits it; the channel bits of the shipped tables were not decoded).
+
+## Errata and driver workarounds
+
+- No errata list or revision history comes with the specification. Unknown: errata of the first revision; would be settled by a later specification revision or the VC2 state tables, neither held.
+- **Cursor X offset:** Linux subtracts 8 pixels (21 instead of 29) on board revision 3 where IRIX does not ([cursor origin](#where-the-constant-29-comes-from), [open](#open)). Software expectation; which is right is unknown.
+- **Configuration index:** Linux's header defines the configuration register as index 0x20 where the specification and NetBSD use 0x1f; with a 5-bit index 0x20 would select the Video Entry Pointer, so the revision Linux prints is unreliable ([open](#open)).
+- **Soft-reset discipline:** every shipped driver releases the soft reset before any other VC2 access and holds it across clock changes, the avoidance of the hang above. The kernel polls `STATUS` bit 4 every 16 RAM words ([RAM and register access](#the-cursor-ram-and-how-to-reach-it)).
+- **Display-ID updates:** the specification says a display-ID table edited while the chip reads it costs at most one frame, because the next vertical retrace flushes the FIFO. Unknown: whether any shipped software relies on it; would be settled by a search of the X server and kernel for table writes outside blanking.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Register map](#register-map) |
+| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| bring-up sequence | [Bring-up sequence](#bring-up-sequence) |
+| interrupts | [Interrupts](#interrupts) |
+| DMA and descriptor formats | [Table formats](#table-formats) |
+| byte order | [The cursor RAM and how to reach it](#the-cursor-ram-and-how-to-reach-it) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| revision differences | [Reset state and revisions](#reset-state-and-revisions) |
+| software expectations (IRIX, PROM, Linux) | [What a model has to do](#what-a-model-has-to-do) |
+| pixel formats and arithmetic | [Glyph format](#glyph-format) |
+| algorithms | [Table formats](#table-formats) and [Position](#position) |
+| errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
+| board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
+
+Checklist: complete
+
 ## Open
 
 Entered in [questions](../../questions/README.md#vc2-cursor).
