@@ -284,6 +284,33 @@ NetBSD's `light.c` agrees with every register offset and command value above tha
 reading `XYWIN` (0x08000800), it names the board revision register `WCLOCKREV` and the selector `CFGSEL`, and it uses ZOPAQUE
 glyphs. It never programs the colour map. All differences with this page are noted in the register list; none contradicts it.
 
+## Reset state and revisions
+
+- **Reset values.** Unknown: no shipped software reads a register before writing it (the register list's reset column is "unknown" for that reason). The standalone init is what software relies on: it writes `XYWIN`, `CONFIGMODE`, `AUX2`, a no-op `COMMAND` and `AUX1`, and rejects the board unless `XYWIN` reads back 0x08000800 ([Board initialisation](#board-initialisation-and-probe-in-order)). Would be settled by a REX1 data sheet, which is not held (searched the Library by part name), or by reading the registers straight after power-on, which the project does not plan.
+- **Revision.** The board revision is read from `WCLOCK` bits 2:0 ([Identity](#identity-and-what-software-can-learn)); below 2 the colour map is a Bt479 and the pixel-memory probe runs, 2 and up a LUT1. The REX1's own silicon revision is not readable by any shipped code; the photographed part number is not legible ([open question](../../questions/README.md#rex1-chip-part-number-and-colour-map-part-on-a-revision-below-2-board)).
+
+## Interrupts
+
+One FIFO interrupt on GIO line 0 (INT2 local 0 bit 0) and, as an input to the CPU from the video side, the retrace on GIO line 2 (local 1 bit 7). The handlers, what the FIFO handler waits for and what a model may omit are in [busy handling](#busy-handling) and the board page's [kernel interrupts](../../platforms/lg1/README.md#kernel-interrupts). **Established** for the handlers; what raises the FIFO interrupt (a threshold on the command FIFO) is **inferred**, and the `CONFIGMODE` field that sets it is open ([question](../../questions/README.md#configmode-bit-31-bits-2221-and-the-fifo-interrupt-condition)). The kernel's DMA self-test uses a memory-controller interrupt, not a REX1 one.
+
+## DMA and descriptor formats
+
+REX1 has no descriptor format. Pixel DMA is the memory controller's virtual-DMA engine moving user pixels to the board's host-data port, with `CONFIGMODE` held at 0x807fe000 for the transfer ([What IRIX does after init](#what-irix-does-after-init)); the MC's self-test DMA is in the board page's [probe and initialisation](../../platforms/lg1/README.md#kernel-probe-and-initialisation). **Established** for what the kernel programs; which board register the MC writes into is not read, see the open questions. Would be settled by the MC virtual-DMA specification and a trace of the transfer.
+
+## Errors, timing and ordering
+
+- **Busy.** `CONFIGMODE` bit 0 is the engine's busy flag, polled before each group of stores; bits 28:24 are inferred to count queued commands ([busy handling](#busy-handling)). A write to a GO address runs the command in `COMMAND` and a read of a GO address runs it too ([address model](#address-model)).
+- **Odd inputs.** An unnamed command value, an empty row and a patterned row without `LENGTH32` are in [span and pattern rules](span-and-pattern-rules.md#4-a-command-value-the-header-does-not-name); no bus error or interrupt is known for any of them. **Unknown:** the chip's response; would be settled by a REX1 data sheet or a board test.
+- **Ordering.** `CONFIGMODE` is written last when a window context is restored, and the context-toggle register is stored between two saves of ten registers, inferred to select a second copy ([register list](registers.md)).
+
+## Wiring on the Entry board
+
+The REX1 is the LSI Logic gate array on the GIO32 half of the board; the frame buffer is eight memory parts beside it, and the colour map, VC1 and clock sit behind its three ports ([chips on the board](../../platforms/lg1/README.md#chips-on-the-board), [slot and addresses](../../platforms/lg1/README.md#where-it-sits-gio-and-addresses), [off-chip ports](#the-off-chip-ports)). The MC graphics-reset bit that pulses the board is in [the initialisation steps](#board-initialisation-and-probe-in-order). **Unknown:** the pin-level wiring (byte lanes to the frame buffer, interrupt pins); would be settled by the board schematic.
+
+## Errata and driver workarounds
+
+Driver workarounds seen in IRIX: the X server loads `XENDI` four higher and shifts `XYWIN` for a leftward copy that starts below x 4 ([LG1 window moves](../../platforms/lg1/window-move.md)); the PROM and kernel wait for `CONFIGMODE` bit 0 before every group of stores; no workaround is known for `INITFRAC`, whose effect is unknown ([span and pattern rules](span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000)). Whether the copy workaround hides a chip fault is **inferred** only. No chip errata are held. Unknown: REX1 errata; would be settled by the data sheet or an LSI Logic note.
+
 ## Open
 
 How patterned rows, `INITFRAC`, rows whose end is before their start and unnamed command values behave is on [span and pattern rules](span-and-pattern-rules.md).
@@ -378,3 +405,24 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | 0x4fe8 | RWDAC go | Established. The go alias of the DAC port: `initBt479`, `initLUT1`, `lg1_mapcolor`, `lg2_mapcolor` and the `light_read_*` routines write or read each palette and control byte through it after the plain-address store: `lg1_mapcolor` stores 0x82 at 0x44 and 0xf at 0x50 through it. |
 | 0x4fec | CONFIGSEL go | Established. The go alias of `CONFIGSEL`: `vc1LoadSRAM` writes 5, 4 and 2 here (the high and low address selectors, then 2) at 0x458, 0x468 and 0x478, `initVC1` writes 6, 5 and 4 and `initLg1Cursor` 5 and 4, and `initClock` writes 2 at 0x78c. |
 | 0x4ff0 | RWVC1 go | Established. The go alias of `RWVC1`: each byte `vc1LoadSRAM`, `initVC1` and `initLg1Cursor` send to the VC1 data port goes to the plain address and then here (0x464 and 0x470 in `vc1LoadSRAM`), and `lightSetDisplayMode` writes its four words through it at 0x1240 to 0x1254. |
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [registers.md](registers.md) |
+| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| bring-up sequence | [Board initialisation and probe, in order](#board-initialisation-and-probe-in-order) |
+| interrupts | [Interrupts](#interrupts) |
+| DMA and descriptor formats | [DMA and descriptor formats](#dma-and-descriptor-formats) |
+| byte order | [Address model](#address-model) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Busy handling](#busy-handling) |
+| revision differences | [Reset state and revisions](#reset-state-and-revisions) |
+| software expectations (IRIX, PROM, Linux) | [What IRIX does after init](#what-irix-does-after-init) |
+| pixel formats and arithmetic | [Shaded drawing: colour to pixel](shaded-drawing.md#2-colour-to-pixel-truncation-or-dither) |
+| algorithms | [True lines: how the steps accumulate](true-lines.md#how-the-steps-accumulate) |
+| errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
+| board wiring | [Wiring on the Entry board](#wiring-on-the-entry-board) |
+
+Checklist: complete
