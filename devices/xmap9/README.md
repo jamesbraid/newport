@@ -1,5 +1,7 @@
 # XMAP9 mode and overlay mapper (Newport graphics)
 
+Also looked up as: Newport XMAP9, XMAP, the mode mapper, the display-mode table chip, LSI L1A7726 (SGI part 099-8913-001).
+
 The pair of chips on the Newport board that sit between the frame buffer and the colour maps. For every pixel they pick what is
 shown (cursor, pop-up, overlay, video, pixel or underlay), read the window's display mode from a 32-entry mode table indexed by the
 display ID the VC2 supplies, and turn the frame buffer's bit-interleaved pixel into either a 24-bit RGB value or a 13-bit
@@ -118,3 +120,67 @@ select 1). `DRAWMODE1` depths are the diagnostics' choice of `DRAWDEPTH` / `HOST
 
 The write masks 0xcc and 0x33 for the pop-up and CID planes, with the PROM's `REX3_PUP_WRMASK` 0xcc, `REX3_CID_WRMASK` 0x33 and
 overlay mask 0xffff00, show the aux planes are interleaved bit-pairs of one plane group: **inferred**.
+
+## Reset state and revisions
+
+- **Configuration.** All zero after reset and never changed by the chip, so a reset chip is a 24-bit system, even-pixel path, pop-up off, fast display-bus timing, video option off, Starter mode, colour-index video map. **Established** (XMAP9 specification rev. 2.1, p. 13).
+- **Mode FIFO.** Reports 3 entries free (empty) at reset; the chip has a fourth entry it does not count. **Established** (p. 13).
+- **Not stated.** The mode table's contents and the two colour-map MSB registers at reset. Unknown; would be settled by a later specification revision or a board read (none held). Software writes all of them before use: the PROM loads all 32 entries and both MSB registers, the kernel entry 0 and both MSB registers ([PROM bring-up, steps 58 to 60](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)).
+- **Revision.** CRS 1 reads a 3-bit hardwired number that "starts at 0" (specification p. 13). Published `gfxinfo` transcripts of Indys print XMAP9 revision A, code 0 if the letter is the code plus 'A' ([VC2 quick answers](../vc2/README.md#quick-answers)); no other revision was seen. What changed between spins is not stated. The specification does say the XMAP9 drops many modes of the earlier XMAP5 (24-bit mode entries instead of 32).
+
+## Selection order and dithering
+
+**Established** (specification section 3.3, p. 16, and section 4.3, p. 23; block diagram p. 25). For each pixel the chip picks one source, first match wins:
+
+1. cursor data, if non-zero;
+2. pop-up data, if non-zero;
+3. overlay data, if the window's mode enables overlay and the data is non-zero;
+4. video, if the mode has video overlay on and the video key is set;
+5. video, if the mode is video replace and the key is set;
+6. the frame-buffer pixel, if the mode is not video replace and the pixel is non-zero;
+7. video, if the mode has video underlay on and the key is set;
+8. underlay data, if enabled;
+9. otherwise video when the mode is video replace (whatever the key says: the last resort the specification names "consistent with XMAP5/7"), else the pixel.
+
+Cursor and pop-up data are global: they ignore the window's display ID. The video path out of the chip is always 24-bit RGB; the video select block offers full 24-bit, spatially dithered 12-bit or truncated 12-bit (section 5.4, p. 27). The spatial dither takes its position from the blanking signal and the even/odd-pixel bit (section 4.3, p. 23). Unknown: the dither pattern and its rounding; would be settled by the XMAP9 gate-level description or a captured video-option output (neither held).
+
+## Frame-buffer pixel layouts
+
+**Established** (specification Table 3d and 3e, p. 17 and 18, from the extracted text). The chip sees the pixel with its colour bits interleaved, most significant bit first. In a 24-bit system the 24-bit RGB layout, written as colour and bit number from `Pix_In` bit 23 down to bit 0, is B0 R0 G0, B1 R1 G1, B2 R2 G2, B3 R3 G3, B4 R4 G4, B5 R5 G5, B6 R6 G6, B7 R7 G7 (so green bit 7 is bit 0 and an 8-bit RGB pixel in bits 7:0 is the top three red, three green and two blue bits, 3-3-2). A 12-bit RGB buffer is the top four bits of each colour in the same interleave: buffer 1 in bits 23:12 and buffer 0 in bits 11:0, each B4 R4 G4 B5 R5 G5 B6 R6 G6 B7 R7 G7. A 12-bit colour-index buffer is index bits 11 to 0 in bits 11:0 (buffer 1 in 23:12). An 8-bit index is bits 7:0; two 4-bit indices put buffer 1 in bits 7:4 and buffer 0 in bits 3:0. The aux inputs are separate: a 24-bit system has 8 aux and 2 pop-up bits (4 and 4 for two 4-bit overlay buffers); an 8-bit system has the two pop-up bits only. Layouts with alpha (RGBA 4448, 3324 double buffered) are in the table and not repeated here. How the host's 32-bit pixel word turns into this interleave is REX3's job ([host pixels](../rex3/host-pixels.md)); the interleave rule itself, beyond the table, is unknown (**inferred** that the reorganiser chips do it, as the specification names them).
+
+## Errors, timing and ordering
+
+- **Mode FIFO.** A mode write is a four-byte transfer (entry number in the first byte, then the 24-bit entry most significant byte first), queued and applied only in blanking. The host must keep the FIFO from overflowing, either by reading CRS 2 before each write or by pacing; the spec does not say what an overflow does. Unknown; would be settled by a later specification revision. The PROM reads CRS 2 before every entry (waits until `(byte & 3) == 2`), the kernel waits for an empty FIFO. CRS 2 is Gray coded and may be off by one, always on the safe side.
+- **Visible delay.** Data written to the table reaches the RAM about ten half-rate pixel clocks after the chip-select edge, even when blanked (1.6 microseconds at an NTSC clock). A read right after a write may return old data; write another entry or use another chip first. **Established** (p. 15).
+- **Other registers.** Writable at any time and effective at once, even mid-frame; the change is clean (no transitory addresses). The colour-map MSB registers are never changed by the chip (p. 11 to 13).
+- **Display-bus timing.** Configuration bit 3 selects the write timing the chip accepts: fast mode (the reset default) takes a chip-select low time under three half-rate clocks and four clocks plus 5 ns between falling edges; slow mode one clock and two clocks plus 5 ns. Slow mode on a fast monitor cannot be met by the 33 MHz bus; recover by rewriting the configuration byte, switching to a slow monitor, or resetting (p. 12 and 13). The PROM retimes with the pixel clock: [DCBMODE table](../../platforms/newport/prom-bringup.md#dcbmode-words-the-prom-uses).
+- **Write to both chips.** `DCBADDR` 4 writes both XMAP9s with a shared chip select; reads need `DCBADDR` 5 or 6. A mode read writes the entry and byte to the index register (CRS 7), then reads CRS 5 once per byte. The index register is never modified by the chip.
+- **Errors.** None signalled: the chip has no status flag other than the FIFO count, and no error response is described for a reserved mode (mode-table combinations the specification does not list). Unknown; would be settled by a later specification revision.
+
+## Wiring on the Newport board
+
+- **Two chips**, one per half-rate pixel path: chip 0 handles even pixels (`DCBADDR` 5, configuration bit 1 clear), chip 1 odd pixels (`DCBADDR` 6, bit 1 set). Part: LSI Logic L1A7726, SGI part 099-8913-001, 208-pin quad flat pack, a 1.0 micron gate array (specification p. 2). **Established.**
+- **Inputs.** Pixel, aux and pop-up bits from the RO1 reorganiser chips (the frame buffer has no direct path to the XMAP9); cursor bits, display ID and composite blanking from the VC2 at half the pixel clock (the VC2's `CBLANK_XMAP_N` channel, channel 6, VC2 specification p. 19); the colour map's 24-bit output back for the video path. **Established** (specification pp. 23, 24).
+- **Outputs.** 24-bit pixel, two-bit tag and the gamma-bypass line to the colour maps and RAMDAC ([CMAP](../cmap/README.md#wiring-on-the-newport-board)); video bus to the Video Option board at a quarter of the pixel clock, 24-bit bidirectional with three controls (p. 24).
+- **Board variants.** The 8-bit and 24-bit boards differ only in configuration bit 2 and the planes populated ([Newport board](../../platforms/newport/README.md#what-changes-between-an-8-bit-and-a-24-bit-board)).
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Registers](#registers) |
+| reset values | [Reset state and revisions](#reset-state-and-revisions) |
+| bring-up sequence | [PROM bring-up, steps 58 to 60](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10) |
+| interrupts | Not applicable: the chip has no interrupt output; the FIFO count is polled |
+| DMA and descriptor formats | Not applicable: a display-bus slave with no bus master; the mode table is written by the host |
+| byte order | [Registers](#registers) and [REX3 byte lanes](../rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| revision differences | [Reset state and revisions](#reset-state-and-revisions) |
+| software expectations (IRIX, PROM, Linux) | [The visuals the IRIX diagnostics program](#the-visuals-the-irix-diagnostics-program) |
+| pixel formats and arithmetic | [Frame-buffer pixel layouts](#frame-buffer-pixel-layouts) and [Colour-map addresses the chip produces](#colour-map-addresses-the-chip-produces) |
+| algorithms | [Selection order and dithering](#selection-order-and-dithering) |
+| errata and driver workarounds | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
+
+Checklist: complete
