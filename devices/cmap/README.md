@@ -138,7 +138,7 @@ this page and is not transcribed). Its gamma-bypass and clocking modes are not d
 | revision differences | [Reset state and revisions](#reset-state-and-revisions) |
 | software expectations (IRIX, PROM, Linux) | [What the stock Indy PROM does](#what-the-stock-indy-prom-does) and [Driver workarounds](#driver-workarounds) |
 | pixel formats and arithmetic | [How the map is addressed](#how-the-map-is-addressed-established-for-the-part-inferred-that-it-is-the-boards) |
-| algorithms | Not applicable: a table lookup with no computation beyond the address prefix for the RGB ramps |
+| algorithms | [How the map is addressed](#how-the-map-is-addressed-established-for-the-part-inferred-that-it-is-the-boards): the 13-bit lookup address and the five-bit prefix that selects each RGB ramp |
 | errata and driver workarounds | [Driver workarounds](#driver-workarounds) |
 | board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
 
