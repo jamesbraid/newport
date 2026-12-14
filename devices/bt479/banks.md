@@ -9,16 +9,16 @@ on [VC1: display IDs and the mode table](../vc1/did-xmap.md).
 Grades and tags follow [AGENTS.md](../../AGENTS.md) and the note on the [display ID page](../vc1/did-xmap.md): **[binary]** is read in a
 shipped object with function and address, **[hdr]** is a name or value from the shipped `sys/lg1hw.h`, **[inferred]** gives its basis.
 Kernel addresses are byte offsets into the named member of the IRIX 5.3 `IP20boot/lg1.a`; X server addresses are virtual
-addresses in the 5.3 `lg1mc.so`. **No Bt479 data sheet is held** (Library searched by part name and by "Brooktree"; nothing
-under the held data sheets), and the public OpenBSD `grtwo.c` and `grtworeg.h` use the Bt479 only on the Express board through a different
-interface. So every statement about what the part does internally is **unknown**; what follows is what software writes and expects back.
+addresses in the 5.3 `lg1mc.so`. The Bt479 data sheet is the part's entry (L479001 Rev. E) in the 1991 Brooktree
+Product Databook, pages 4-481 to 4-499, held in the Library; what it says about the palette and control registers is established for the
+part and inferred for this board. The public OpenBSD `grtwo.c` and `grtworeg.h` use the Bt479 only on the Express board through a different interface.
 
 ## Quick answers
 
 | Question | Answer | Grade |
 |---|---|---|
 | What do the four banks mean for the video output, and how do the pixel and window ID choose one? | Four 256-entry palettes behind one 1024-entry store: bank 0 holds the third distinct 8-plane colour map, bank 1 the default map (a grey ramp after server start), bank 2 the second map, bank 3 the pop-up and overlay maps and the cursor colours. The bank is per window: the X server writes a 16-bit mode word per display ID, bits 3:2 being the bank and bits 7:4 an index offset (0x30 or 0x40 for two bank-3 maps); the VC1 reads the display-ID tables while scanning and hands the bank and offset to the colour map beside the pixel value. In steps: the scanline's line record gives the pixel's 5-bit display ID by x position; the mode word at 2 x ID gives the bank (bits 3:2) and the offset nibble (bits 7:4, 0x30 or 0x40 for two maps); the colour-map entry shown is `bank`, index `pixel + offset` (the X server writes entries at exactly that index). Whether the chip adds or ORs the offset is unknown, because the shipped table cannot tell the two apart. [Where each bank is used](#where-each-bank-is-used), [VC1 display IDs](../vc1/did-xmap.md#summary) | software writes established; the chip's use inferred |
-| What do the low nibble bits of the selector-6 value mean (0xf on loads, 0x0 on clears)? | Unknown. Bits 5:4 name the access bank while the address register holds 0x82. The user programs (PROM, X server, kernel loads and read-back, the ide palette test) write 0xf; only the kernel's start-up `initBt479` writes 0x0 (and 0x10, 0x20, 0x30 for its clears). It is not a read-only mask (diagnostics read back with the same value) and no document held describes it; the video diagnostic's header names the four palette selectors as 0x00, 0x10, 0x20 and 0x30 (no low nibble) and address 0x82 as "command register 0", so software does not need the nibble to choose a palette. A model accepts palette writes whatever it holds. Would be settled by the Bt479 section (page 4-481) of the 1991 Brooktree Product Databook, which the Library does not hold and which could not be fetched from the public mirror, or by a read-back with nibble 0 and 0xf. | unknown (palette choice by bits 5:4 is a software expectation) |
+| What do the low nibble bits of the selector-6 value mean (0xf on loads, 0x0 on clears)? | They are the overlay read mask of command register 0 (data sheet page 4-495): each bit is ANDed with one of the four overlay inputs before the inputs select an overlay colour, so 0xf leaves the overlay inputs enabled and 0x0 masks them off. Bits 7:4 of the same register select which 256-entry quarter of the 1024-entry palette the processor reaches, which is the access bank. The diagnostic that reads back with the same value is consistent (the mask does not affect palette reads). A model accepts palette writes whatever the nibble holds and uses bits 7:4 for the access bank; whether the board drives the overlay inputs is not known. | part established [data sheet]; board use inferred |
 
 ## The access bank
 
@@ -50,7 +50,7 @@ interface. So every statement about what the part does internally is **unknown**
   for its bank clears); it runs at boot from `gfxinit`'s initialize request ([gfxinit](../../platforms/lg1/gfxinit.md)), before the X server's own 0xf loads. The LUT1 test path uses
   `(bank << 6) | sync | 2`, where the diagnostic's own variable `sync` is "monitor type is not 6", so the nibble there is a sync flag
   and a constant 2; the LG1 path carries its monitor/sync byte at address 0x83 instead (`(argument << 3) | 2`). The nibble is therefore
-  not a read-only mask (the diagnostic reads with the same value) and not documented as a write enable; what it does is **unknown**.
+  not a read-only mask or a write enable: it is the overlay read mask of command register 0 (data sheet page 4-495).
   A model should accept palette writes whatever the nibble holds and use only bits 5:4 for the bank.
 - On the LSI LUT1 variant (board revision 2 and up) the same bank sits in selector 6 bits 7:6 with no 0x82 step: rexStoreNormalColors
   (0x5e3070a4) ORs `bank << 6` into the low nibble it read back, and the cursor colour routine ORs 0xc0.
@@ -104,6 +104,7 @@ words.
 
 ## Open
 
-- The Bt479's own bank/window mechanism (data sheet needed): whether the part has four palettes natively, how many bank pins it has,
-  and what control register bits 3:0 do.
+- Which pins carry the displayed bank. The part has one 1024-entry palette; in its normal mode overlay inputs 3 and 2 are the two high
+  address bits and the pixel the low eight (data sheet Table 5, page 4-488), so the four banks are native and the per-window bank would
+  be those two overlay inputs. That the board wires the VC1's bank bits there is inferred, not read; would be settled by the board schematic.
 - How pop-up pixels reach bank 3 entries 0x10 and up (above). Which bank-3 entries the X server writes, and the plane group code, are on [overlay planes and bank 3](../../platforms/lg1/desktop-and-overlays.md#dids-6-to-8-and-bank-3).

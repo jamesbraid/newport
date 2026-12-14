@@ -148,6 +148,7 @@ Published specifications:
 | MUX Chip Specification | `232fabd4033011941045e82309eb649c8359cc897fef0aa6ae70c274fcb82ed3` |
 | Brooktree Bt445 data sheet (image-only scan; not read) | `53df11f2aa802bb55632baf4526807dea1662ace6dfdc4d8b51c3ef4e222fe5c` |
 | Mosel Vitelic MS622424 8K x 24 CMOS Color Map data sheet, Rev. 1.0, January 1995 | `fdce1e7522b4719206bf9c857285524cf7eb2a134c690b0629b7695e0f3d36d6` |
+| Brooktree Product Databook 1991, Bt479 entry (L479001 Rev. E, preliminary), pages 4-481 to 4-499 | hash not recorded; read through the Library |
 
 Public drivers: Linux v7.2-rc7 (`db2ddb87143519e20a95aa36c60b36107b736a58`) `include/video/newport.h` and
 `drivers/video/console/newport_con.c`; NetBSD tree `07004b2a9dac23a1cdd33b76dc45b65be56c6f1f` `sys/arch/sgimips/gio/newport.c`,

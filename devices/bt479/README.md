@@ -1,5 +1,7 @@
 # Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)
 
+Also looked up as: Bt479 RAMDAC, LG1 colour map, Indigo Entry colour map, LUT1.
+
 The 8-bit-index to RGB lookup that feeds the video output on the Entry board. Software reaches it only through the REX1 chip's
 `RWDAC` port, with the register index in `CONFIGSEL` (see [REX1](../rex1/README.md#the-off-chip-ports)). Two variants exist,
 told apart by the board revision byte the REX1 `WCLOCK` port reports (bits 2:0): below 2 the driver treats the part as a
@@ -12,8 +14,8 @@ IP20 PROM 4.0.5D function at 0xbfc100e0 (and the helper it calls near 0xbfc0fb84
 driver). A photograph of an LG1 board shows a Brooktree-marked package ("Bt", observed) and, separately, a package marked
 `L1A6651 LUT1 REV A` (observed): both appear on the board that the photo shows; which of the two a revision-below-2 board
 actually populates is not settled by the photograph, so the board-revision rule above is the software's, not a hardware
-fact (**inferred**). No Bt479 datasheet is held in the document library (searched by name); register roles below
-are derived from the access patterns only.
+fact (**inferred**). The Bt479 data sheet is the part's entry (document L479001 Rev. E, marked preliminary, pages 4-481 to 4-499) in the 1991 Brooktree Product Databook, held in the Library;
+cited below as the data sheet. It describes the part, so what it says is established for the part and inferred for this board.
 
 ## Port protocol
 
@@ -35,14 +37,13 @@ Index 4 and 5 are never used with the colour map by shipped code. Index 7 is not
 Established as a sequence, role inferred. To change which of four 256-entry banks selectors 0 and 1 address, software writes
 selector 0 with the value 0x82, then selector 6 with a bank value, then returns to selector 0 with the palette index.
 `initBt479` writes the bank values 0x00 (the real palette), 0x10, 0x20 and 0x30 (each followed by 256 entries of zero); the
-mapcolor routine writes 0x0f; the readback routine writes (bank << 4) | 0x0f for banks 0 to 3. The low nibble and what the two
-values (0x0f against 0x00) do: **unknown**. The PROM's colour-set routine (0xbfc2d4e8) writes 0x0f on the Bt479 path, as `lg1_mapcolor` does; 0x3f is the mask `lg2_mapcolor` applies on the LUT1 path. On the LUT1 path the PROM writes (monitor flag | 2) to selector 6.
+mapcolor routine writes 0x0f; the readback routine writes (bank << 4) | 0x0f for banks 0 to 3. The low nibble is the overlay read mask of command register 0 (0x0f enables
+all four overlay inputs, 0x00 masks them off), see [command bits](command-bits.md#2-the-command-byte). The PROM's colour-set routine (0xbfc2d4e8) writes 0x0f on the Bt479 path, as `lg1_mapcolor` does; 0x3f is the mask `lg2_mapcolor` applies on the LUT1 path. On the LUT1 path the PROM writes (monitor flag | 2) to selector 6.
 
 At the start of `initBt479` (before the palette) the first loop writes selector 0 = i then selector 6 = 0 for i in 0 to 0x7f (clears 128 registers
 at those addresses; role **unknown**), then four writes in a row to selector 6 after selecting address
 0x82: 0x00, then (monitor argument << 3) | 2, where the argument is 1 unless the monitor type (bits 5:3 of the `WCLOCK`
-read) is 6 (then 0), then 0x00 twice. Which command bits do what: **unknown**; the fit with the Brooktree family's register selects and
-a reading of the byte are on [command bits](command-bits.md).
+read) is 6 (then 0), then 0x00 twice. The four bytes are command registers 0 and 1 and the two flood registers; the data sheet's decode is on [command bits](command-bits.md).
 
 The default palette is 256 entries of red, green, blue bytes taken from three consecutive 256-byte arrays in the driver's data
 (red, then green, then blue at +0x100 and +0x200), with the entries on a repeating grayscale/colour-cube pattern; `initBt479`
@@ -73,6 +74,63 @@ The 4.0.5G PROM fills one colour-map bank with a byte and reads it back, as the 
 
 The ide diagnostic's full colour-map test (`btdactest` in the ide colour-map test, **[source]**) runs the data bytes 0, 0x55 and 0xaa over maps 0 to 3; the PROM runs map 0 with 0x55 and 0xaa only.
 
+## Registers from the data sheet
+
+All **established** for the part (data sheet pages 4-483 to 4-499); the board's use is inferred, see the grade notes in [command bits](command-bits.md).
+
+- **Access.** Eight register selects (RS2:RS0), `CONFIGSEL` on this board, with the byte-wide data bus the `RWDAC` port provides. The address register is 8 bits plus two hidden bits that count red, green, blue modulo three; a write of the address register clears them, a read does not. A palette write is three bytes (red, green, blue), after the blue byte the 24-bit entry is stored and the address steps by one; a read is the same three bytes, the entry being copied to the output registers when the address is loaded and after each blue read. The address wraps from 0xff to 0x00.
+- **Palette.** 1024 entries of 24 bits, in four segments of 256 chosen by command register 0 bits 7:4, plus 15 overlay colour registers and a flood colour reached through the overlay selects (RS 100, 101, 111).
+- **Control registers** (RS 110, by address): windows 0 to 15 at 0x00 to 0x7f, command register 0 at 0x82, command register 1 at 0x83, flood registers at 0x84 and 0x85 (map in [command bits](command-bits.md#1-the-register-selects)). Each window has 12-bit x1, x2, y1 and y2 registers written low byte then high byte, with the four palette-select bits W3:W0 sharing the high bytes of x1 and x2.
+- **Pixel read mask** (RS 010) is not reached through the address register: it is ANDed bit by bit with the eight pixel inputs.
+- **Command register 0:** bits 7:4 palette segment (0000 to 0011; must be 0000 to reach the window registers), bits 3:0 overlay read mask. **Command register 1:** bits 7:6 with bit 0 the palette and window configuration, bit 5 test, bits 4:2 sync enable for blue, green, red, bit 1 8-bit (1) or 6-bit (0) colour, bit 0 windows mode.
+- **Reserved addresses.** Writes are ignored; reads return invalid data. Window high-byte bits that are unused read back unknown (data sheet pages 4-493, 4-494).
+
+## Reset state
+
+**Established** (data sheet pages 4-493 to 4-497): the window registers, both command registers and the flood registers are "not initialized"; the data sheet gives no power-on value for them, for the palette RAM or for the address register. So no reset value exists to model: software must write them, which both the kernel and the PROM do before first use ([bring-up](#bring-up-sequence)). The pins that fix mode are the 479/471* input (low makes the part a Bt471 with the control registers ignored) and SETUP (the blanking pedestal).
+
+## Bring-up sequence
+
+**Established [binary]** for what the code does, with the data sheet decode above. The kernel's `initBt479` does, in order: clear the window registers (address 0 to 0x7f, value 0); at address 0x82 write command register 0 = 0, command register 1 = `(arg << 3) | 2`, the flood registers = 0, 0; write the pixel read mask 0xff; load the default palette into segment 0 and zeros into segments 1 to 3; end at address 0x82 with segment 0 selected ([command bits](command-bits.md#2-the-command-byte), [banks](banks.md#the-access-bank)). Board revision 2 and up take the [LUT1 path](#lut1-variant-revision-2-and-up) instead.
+
+## Byte order and width
+
+The data bus is one byte wide with no byte-order choice: colour is always red, green, blue in that order, and a 16-bit window coordinate is written low byte first then high byte (data sheet pages 4-482 and 4-493). On this board each byte is one `RWDAC` store, taken from the byte lane the REX1 port defines ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); 6-bit colour mode, selected by command register 1 bit 1, uses the low six data bits and zeros the top two on reads. The kernel selects 8-bit.
+
+## Errors, timing and ordering
+
+**Established** for the part (data sheet pages 4-482, 4-483, 4-493 to 4-499):
+
+- The interface is asynchronous to the pixel clock. Palette and overlay transfers to the output registers happen between processor accesses, and the part holds the previous output colour while one is in progress (anti-sparkle), so a palette write during active video shows no flicker.
+- The window, command and flood registers are transparent latches: writing them during active video can cause artefacts unless the data is stable for the whole write strobe, so they are written in vertical retrace. The part treats 2048 clocks of blank as vertical retrace.
+- Read and write strobes must not be asserted together. Writes to reserved addresses are ignored.
+- The board's read-then-discard sequence is the REX1 port's ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); the part itself returns the first entry's red on the first read after the address is loaded, so a model of the part should not skip a byte.
+
+**Unknown:** whether the discarded read is the REX1 port's own latency or something the colour map does on the board; would be settled by a bus trace of the port.
+
+## Pixel path and windows
+
+**Established** for the part (data sheet pages 4-484 to 4-492):
+
+- Each clock the part latches eight pixel inputs (ANDed with the read mask), four overlay inputs (ANDed with the command register 0 mask), blank and sync, and outputs the 24-bit colour through three DACs, with composite sync and a 0 or 7.5 IRE pedestal. 6-bit and 8-bit data can be mixed; the 6-bit full-scale current is about 1.5 percent lower.
+- **Normal mode** (command register 1 bit 0 clear): the 10-bit palette address is overlay inputs 3 and 2 (high) plus the pixel; overlay inputs 1 and 0 non-zero select overlay colour 1 to 3 instead (Table 5, page 4-488).
+- **Windows mode** (bit 0 set): 16 rectangular windows by x1, x2, y1, y2, priority by window number (0 highest); the highest-priority window under the beam, with the pixel, addresses the palette: sixteen 4-bit palettes, sixteen 6-bit palettes or four 8-bit palettes (Table 4). Equal x1 and x2, or y1 and y2, means the window is not shown; a flood bit fills that window with the flood colour (used when moving a window).
+- Output levels follow RS-343A (75 ohm) or the PS/2 levels, set by the reference resistor and pedestal.
+
+The kernel and X server use only normal mode with the pixel and the overlay mask enabled; windows mode and the overlay registers are never written by shipped code ([banks](banks.md#where-each-bank-is-used)). **Unknown:** how the board drives the overlay inputs; would be settled by the board schematic.
+
+## Revisions and variants
+
+The part is the Bt479 on board revisions below 2 and the LSI LUT1 on revision 2 and up (rule at the top of this page), with different control writes ([LUT1 variant](#lut1-variant-revision-2-and-up)). The data sheet is marked preliminary, revision E, and describes one revision. **Unknown:** differences between Bt479 silicon revisions, if any; would be settled by a later Brooktree data sheet or errata note. **Unknown:** the LUT1's register behaviour; would be settled by the LSI Logic LUT1 data sheet.
+
+## Errata and driver workarounds
+
+No errata are stated in the data sheet. Driver workarounds: none specific to the part were found in the kernel, PROM or X server; the discarded read before a readback ([banks](banks.md#the-access-bank)) belongs to the REX1 port protocol. **Unknown:** errata of the Bt479; would be settled by a later Brooktree data sheet or errata note.
+
+## Wiring on the board
+
+Seen in the code and the data sheet, **inferred** unless noted: `CONFIGSEL` carries RS2:RS0 (see [command bits](command-bits.md#1-the-register-selects)); the data bus is the `RWDAC` byte; the 479/471* pin is tied high (the control registers have an effect). The pixel and overlay inputs, blank, sync and the clock come from the VC1 and the frame-buffer path ([VC1 display IDs](../vc1/did-xmap.md)); which board signal drives each is **unknown**, would be settled by the board schematic. Board position, slot and chip list: [LG1 board page](../../platforms/lg1/README.md#chips-on-the-board).
+
 ## qtest hooks
 
 A register-contract test for a model can check: after `CONFIGSEL` 0 <- n, three writes to selector 1 and `CONFIGSEL` 3 <- n
@@ -84,3 +142,24 @@ GO alias must not change a read value that was latched by the previous GO read (
 For the Bt479 NetBSD's `light.c` does not program the colour map at all; it relies on the PROM's tables and only changes the
 VC1 SYS_CTL byte and fills the screen. A model that matches NetBSD therefore needs only `RWVC1`; the colour map matters for
 the PROM console's visible colours and IRIX.
+
+## Behaviour checklist
+
+| Section | Answer |
+|---|---|
+| register map | [Registers from the data sheet](#registers-from-the-data-sheet) |
+| reset values | [Reset state](#reset-state) |
+| bring-up sequence | [Bring-up sequence](#bring-up-sequence) |
+| interrupts | Not applicable: the part has no interrupt output (its only status output, SENSE*, reports a monitor load on the analog outputs) |
+| DMA and descriptor formats | Not applicable: a byte-wide register-and-RAM slave with no DMA or descriptors |
+| byte order | [Byte order and width](#byte-order-and-width) |
+| error behaviour | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
+| revision differences | [Revisions and variants](#revisions-and-variants) |
+| software expectations (IRIX, PROM, Linux) | [Colour-map banks](banks.md#the-access-bank) |
+| pixel formats and arithmetic | [Pixel path and windows](#pixel-path-and-windows) |
+| algorithms | [Pixel path and windows](#pixel-path-and-windows) |
+| errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
+| board wiring | [Wiring on the board](#wiring-on-the-board) |
+
+Checklist: complete
