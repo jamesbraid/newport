@@ -89,13 +89,7 @@ Owning file: [the PROM bring-up](../platforms/newport/prom-bringup.md). Open: wh
 
 ### What the Indigo2's display-bus device at address 0xA is
 
-Owning file: [Newport board](../platforms/newport/README.md). The IRIX 6.5.22 IP22 driver reads the board revision from bits 7:5 of one byte at
-display-bus address 0xA, register 0 (mode word `0x00844501`), then writes 4, waits 10 ms and writes 7. The REX3 specification marks addresses 0xA to
-0xE undefined for Newport. Open: what the device is, what 4 then 7 do, and whether a raw 7 means "no device". Routes tried: the REX3, XMAP9, VC2
-and colour-map documents, the kernel object, the Library by name. Next: the IRIX `ide` Newport sources for the Indigo2 board-version read
-(`lg3_version`), and the Indigo2 Newport board photographs in the Library for a part near the display connector.
-
-Partly answered: where the board revision is read, and how the PROM maps the value (raw 7 is board revision 1, raw 0 is 2), are on the [Newport board page](../platforms/newport/README.md#how-software-finds-the-depth) and in [PROM bring-up, phase C](../platforms/newport/prom-bringup.md#phase-c-per-board-entry-and-board-information-probe). Still open: what the device is (Linux's header names address 10 as an LG3 board-version chip, one source, name only), what the 4 and the 7 writes do, and whether a raw 7 means no device.
+Owning file: [Newport board](../platforms/newport/README.md). The sequence (4, a 10 ms wait, 7) is read as releasing the clock PLL and then the PLL, VC2 and graphics resets of the Indigo2 board, and the byte's bits 7:5 as the board version ([board page](../platforms/newport/README.md#how-software-finds-the-depth)). Still open: which bit is which of the three resets, and whether a raw 7 read back means no device. Routes tried: the REX3, XMAP9, VC2 and colour-map documents, the kernel object, the standalone graphics library source, the Library by name. Next: the Newport hardware header (not in the source tree), or the Indigo2 board photographs for a part near the display connector.
 
 ### Where red's integer sits in the shade registers in RGB mode, and the slopes' bit positions
 
