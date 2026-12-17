@@ -67,8 +67,8 @@ at 0x5e9545b8, `rex3DrawImage24` at 0x5e8de534, `rex3ReadImage` at 0x5e8dc554, `
 
 - All six routines OR `RWPACKED` (0x80) into the `DRAWMODE1` value, on top of a base word at offset 20 of a per-format record (reached
   through a table at offset 0x84 of the screen record) and a logical-operation nibble shifted to bits 31:28. `HOSTDEPTH` and `DRAWDEPTH` come from that base word, so no
-  X server path was seen to set the host depth directly. Which base word each visual gets was **not traced**; that the 24-bit routines use
-  `HOSTDEPTH` 3 and the 12-bit routines `HOSTDEPTH` 2 is **inferred** from their data movement below.
+  X server path was seen to set the host depth directly. Which base word each visual gets is in the open item below: the 24-bit routines' `HOSTDEPTH` 3 matches `rex3ValidateVisual`'s 24-bit constant; that the 12-bit routines use
+  `HOSTDEPTH` 2 is **inferred** from their data movement below.
 - Image put: `DRAWMODE0` is **0x46** (opcode DRAW, `ADRMODE` block, `COLORHOST`). The routine writes `XYSTARTI` (0x150) and `XYENDI` (0x154) as
   packed X and Y, loads `WRMASK` (0x220), writes 0 to 0x120 (`BRESOCTINC1`), then stores pixel words to `HOSTRW0` at the GO alias **0xa30**.
   One store per word, one primitive per store.
@@ -90,9 +90,7 @@ at 0x5e9545b8, `rex3DrawImage24` at 0x5e8de534, `rex3ReadImage` at 0x5e8dc554, `
 
 ## Open
 
-- **Which base word each visual uses.** The per-visual `DRAWMODE1` base (and so `HOSTDEPTH`) was not traced in `rex3Init` and the visual
-  setup. Would settle it: decode where the per-format records (offset 20, reached through the screen record's table at 0x84) are filled, or the X server's 24-bit visual setup,
-  and compare with the diagnostics' table on the [XMAP9 page](../xmap9/README.md#the-visuals-the-irix-diagnostics-program).
+- **Which base word each visual uses.** `rex3ValidateVisual` in `ng1.so` stores the `DRAWMODE1` base of a window itself, one of a few constants, chosen by the board record's depth byte (`+0x2e`, 8 for an 8-bit board). On a 24-bit board: `0x3000f319` (`PLANES` 1, `DRAWDEPTH` 3, `HOSTDEPTH` 3, `RGBMODE` set) with `WRMASK` `0xffffff`, and `0x3000f109` (`DRAWDEPTH` 1, `HOSTDEPTH` 1, `RGBMODE` set). On an 8-bit board: `0x3000710d` and `0x3000710c` (`PLANES` 5 and 4, `DRAWDEPTH` 1, `HOSTDEPTH` 1, colour index) and `0x30000000` on one other path. Established for the constants and their fields (read in disassembly, the stores are sums of the specification's field positions). Which window class takes which constant follows the plane group each is stored for and is inferred; no constant has `HOSTDEPTH` 2, so which base the 12-bit image routines run under is unknown. Would settle it: decode where the per-format records (offset 20, reached through the screen record's table at 0x84) are filled, or the diagnostics' 12-bit visual setup on the [XMAP9 page](../xmap9/README.md#the-visuals-the-irix-diagnostics-program).
 - **64-bit host transfers.** No shipped software was seen using `RWDOUBLE` from the CPU (the kernel and X server use only word stores
   and the DMA path is not decoded here). Which register a half lands in on a little-endian 64-bit store is on the byte-lane page.
 - **`SWAPENDIAN` on the host port.** Used by the ide DMA test only; no X server path sets it.

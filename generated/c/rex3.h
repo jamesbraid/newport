@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275 */
+/* input sha256 4c32be7ad0b4c6bd91b2de397290ae087bd92f3fa8d87ffdf55949a9dd30d722 */
 /* REX3 raster engine (Indy and Indigo2 graphics) */
 #ifndef REX3_GEN_H
 #define REX3_GEN_H
@@ -623,8 +623,9 @@
  * above the integer part, so the iterator spans [-0.5, +1.5) and is clamped
  * each step before the pixel path (section 3.8, PDF page 70). Reading the
  * printed format as a bit layout is inferred. The kernel archive only zeroes,
- * saves and restores it as one word; the X server module was not searched for
- * shaded writes.
+ * saves and restores it as one word. The X server module and the static server
+ * were searched for stores to the four shade registers and found only zero
+ * stores, made at initialisation; no shaded fill sets them (observed).
  */
 /* colorred: rw32, reset unknown */
 #define REX3_COLORRED_OFFSET                         0x200u /* inferred */
@@ -636,8 +637,9 @@
  * above the integer part, so the iterator spans [-0.5, +1.5) and is clamped
  * each step before the pixel path (section 3.8, PDF page 70). Reading the
  * printed format as a bit layout is inferred. The kernel archive only zeroes,
- * saves and restores it as one word; the X server module was not searched for
- * shaded writes.
+ * saves and restores it as one word. The X server module and the static server
+ * were searched for stores to the four shade registers and found only zero
+ * stores, made at initialisation; no shaded fill sets them (observed).
  */
 /* coloralpha: rw32, reset unknown */
 #define REX3_COLORALPHA_OFFSET                       0x204u /* inferred */
@@ -649,8 +651,9 @@
  * above the integer part, so the iterator spans [-0.5, +1.5) and is clamped
  * each step before the pixel path (section 3.8, PDF page 70). Reading the
  * printed format as a bit layout is inferred. The kernel archive only zeroes,
- * saves and restores it as one word; the X server module was not searched for
- * shaded writes.
+ * saves and restores it as one word. The X server module and the static server
+ * were searched for stores to the four shade registers and found only zero
+ * stores, made at initialisation; no shaded fill sets them (observed).
  */
 /* colorgrn: rw32, reset unknown */
 #define REX3_COLORGRN_OFFSET                         0x208u /* inferred */
@@ -662,8 +665,9 @@
  * above the integer part, so the iterator spans [-0.5, +1.5) and is clamped
  * each step before the pixel path (section 3.8, PDF page 70). Reading the
  * printed format as a bit layout is inferred. The kernel archive only zeroes,
- * saves and restores it as one word; the X server module was not searched for
- * shaded writes.
+ * saves and restores it as one word. The X server module and the static server
+ * were searched for stores to the four shade registers and found only zero
+ * stores, made at initialisation; no shaded fill sets them (observed).
  */
 /* colorblue: rw32, reset unknown */
 #define REX3_COLORBLUE_OFFSET                        0x20cu /* inferred */
@@ -676,7 +680,9 @@
  * write format s(7)12.11, printed read format 13.11. Where the sign flag and
  * the unused bits sit inside the written word is inferred (sign in bit 31,
  * magnitude in the low bits). The kernel archive only saves, restores or
- * initialises it as one word; the X server module was not searched.
+ * initialises it as one word. The X server module and the static server were
+ * searched for stores to the slope registers and none was found that is not a
+ * zero store (observed).
  */
 /* slopered: rw32, reset unknown */
 #define REX3_SLOPERED_OFFSET                         0x210u /* inferred */
@@ -688,8 +694,9 @@
  * significant bit of the read field (PDF page 22). Printed write format
  * s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits
  * sit inside the written word is inferred (sign in bit 31, magnitude in the low
- * bits). The kernel archive only saves, restores or initialises it as one word;
- * the X server module was not searched.
+ * bits). The kernel archive only saves, restores or initialises it as one word.
+ * The X server module and the static server were searched for stores to the
+ * slope registers and none was found that is not a zero store (observed).
  */
 /* slopealpha: rw32, reset unknown */
 #define REX3_SLOPEALPHA_OFFSET                       0x214u /* inferred */
@@ -701,8 +708,9 @@
  * significant bit of the read field (PDF page 22). Printed write format
  * s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits
  * sit inside the written word is inferred (sign in bit 31, magnitude in the low
- * bits). The kernel archive only saves, restores or initialises it as one word;
- * the X server module was not searched.
+ * bits). The kernel archive only saves, restores or initialises it as one word.
+ * The X server module and the static server were searched for stores to the
+ * slope registers and none was found that is not a zero store (observed).
  */
 /* slopegrn: rw32, reset unknown */
 #define REX3_SLOPEGRN_OFFSET                         0x218u /* inferred */
@@ -714,8 +722,9 @@
  * significant bit of the read field (PDF page 22). Printed write format
  * s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits
  * sit inside the written word is inferred (sign in bit 31, magnitude in the low
- * bits). The kernel archive only saves, restores or initialises it as one word;
- * the X server module was not searched.
+ * bits). The kernel archive only saves, restores or initialises it as one word.
+ * The X server module and the static server were searched for stores to the
+ * slope registers and none was found that is not a zero store (observed).
  */
 /* slopeblue: rw32, reset unknown */
 #define REX3_SLOPEBLUE_OFFSET                        0x21cu /* inferred */
@@ -1059,13 +1068,15 @@
 #define REX3_USTATUS_OFFSET                          0x133cu /* established */
 
 /*
- * Linux declares a display-bus reset word here. Single source; no driver writes
- * it. Role inferred from the name only.
+ * Display-bus reset. A write resets the display-bus state machine and flushes
+ * the back-end FIFO, and the revision 1 errata name it as the recovery from a
+ * stuck burst read (established, specification). Shipped software stores zero
+ * here once, right after loading CONFIG (software expectation). The value
+ * written has no known meaning beyond that; whether a read returns anything is
+ * unknown.
  */
-/* dcbreset: rw32, reset unknown; Linux Newport framebuffer header (struct
- * newport_rexregs or newport_cregs; offset from the declared layout, checked
- * with offsetof), member dcbreset */
-#define REX3_DCBRESET_OFFSET                         0x1340u /* inferred */
+/* dcbreset: rw32, reset unknown */
+#define REX3_DCBRESET_OFFSET                         0x1340u /* established */
 
 #define REX3_BASE_FROM_BOARD                         0xf0000u /* established */
 #define REX3_GO_OFFSET                               0x800u /* established */

@@ -88,6 +88,7 @@
 "REX3_COLORX_OFFSET":["rw reset unknown inferred"],
 "REX3_CONFIG_OFFSET":["rw reset # established"],
 "REX3_DCBADDR_VC2":["display bus slave address"],
+"REX3_DCBRESET_OFFSET":["rw reset unknown established"],
 "REX3_DCBWIDTH_W4":["number of bytes of a dcbdata word that go over the display bus as linux s w w w and w name the values # to # devices rex byte lanes md"],
 "REX3_DEPTH_D4":["frame buffer plane depth in bits as the headers name the values dd dd dd and dd"],
 "REX3_DFACTOR_ZERO":["blend destination factor zero one source colour its complement source alpha its complement"],

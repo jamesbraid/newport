@@ -13,7 +13,7 @@ or in an emulator for this page.
 | Question | Answer | Grade |
 |---|---|---|
 | Does the memory controller or the GIO path swap bytes for a little-endian CPU? | No. The data multiplexer can only pass a word through, swap the two 32-bit halves of a double word, or copy one half onto both. There is no byte or halfword swap on the CPU-to-GIO path, and a word keeps its numeric value across it. | **established** (published memory controller and multiplexer specifications; chip revisions in [Sources](#sources)) |
-| Which bytes does REX3 take, on a big-endian CPU? | Those of the transfer, in address order, starting at the transfer's start byte, `DATAWIDTH` bytes of them for the display bus; a word store of a three-byte quantity puts the first byte in bits 31:24. Three independent drivers agree. | **established** as the drivers' expectation; the start-byte rule behind it is **inferred** |
+| Which bytes does REX3 take, on a big-endian CPU? | Those of the transfer, in address order, starting at the transfer's start byte, `DATAWIDTH` bytes of them for the display bus; a word store of a three-byte quantity puts the first byte in bits 31:24. The drivers agree on that for whole words but place one- and two-byte quantities in different bits of the word (the IRIX kernel and Linux at bits 7:0 and 15:0 through byte and halfword stores, NetBSD at bits 31:24 and 31:16 through word stores), and all work on boards, so only the start-byte rule fits them all. | **established** for what each driver stores; the start-byte rule is **inferred** |
 | What must a little-endian driver do for a 32-bit register? | Store the numeric value. No swap. | **inferred**; the alternative (every register word byte-reversed) is disfavoured, not excluded |
 | What must a little-endian driver do for `DCBDATA0` and `HOSTRW0` data that is more than one byte? | **unknown.** The sources leave three candidate rules; [the table below](#what-a-little-endian-driver-stores-under-each-rule) gives the store for each. No shipped software or published source runs REX3 from a little-endian CPU. | **unknown** |
 
@@ -68,7 +68,7 @@ the CPU's endianness select, with the little-endian bit set. This is **inferred*
 
 ## What the drivers do on a big-endian CPU
 
-The shipped IP22 kernel, the PROM source and the two public drivers all touch `DCBDATA0` the same way. Evidence per source:
+The shipped IP22 kernel, the PROM source and the two public drivers all reach `DCBDATA0` with stores whose width follows `DATAWIDTH`, but not at the same lane for one- and two-byte data. Evidence per source:
 
 | Source | One byte (`DATAWIDTH` 1) | Two bytes | Three or four bytes | Grade |
 |---|---|---|---|---|
@@ -118,7 +118,7 @@ turns up, so the Newport sources have no little-endian branch; the 6.5 IP22 kern
 `ng1.so`, every `DCBDATA0` and `HOSTRW` access checked for size and `DATAWIDTH` (table above), with no endian string or branch in
 either; Linux and NetBSD, which are big-endian only for this chip (Linux's `SGI_IP22` selects only `SYS_SUPPORTS_BIG_ENDIAN`,
 `arch/mips/Kconfig` at the cited revision). The IP22 PROM source builds little-endian under `_MIPSEL` (the IP22 PROM start-up code; the IP22 PROM's main module prints "(LE)"), and `libsk`, whose makefile builds the `NEWPORT` directory for IP22, is
-its device library (that a little-endian PROM image was ever shipped was not checked). The Newport code reaches the display bus through helper macros (`xmap9SetReg`, `cmapGetReg` and others) and the panel code in
+its device library. Of the PROM images held, none is a little-endian build: the IP22 5.3 Rev E image (sha256 `7b3eb338...`) and the IP24 5.3 Rev B10 image (sha256 `333a0b2e...`) both carry the banner format "PROM Monitor %s (BE)" (established, read as a string in each image; hashes in [irix-files.md](../../references/irix-files.md)), so they say nothing about a little-endian access pattern, and whether any little-endian IP22 or IP24 PROM was ever shipped is unknown; any image whose banner reads (LE) would show it. The Newport code reaches the display bus through helper macros (`xmap9SetReg`, `cmapGetReg` and others) and the panel code in
 the PROM library's I2C code uses a union member `dcbdata0.bybyte.b3`; the headers that define them are in neither the source tree nor
 the installed media. If those definitions differ between the two endiannesses they would show the PROM's own little-endian access
 pattern. OpenBSD and MAME Newport code is not in the Library and was not read; both target

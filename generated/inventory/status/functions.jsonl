@@ -313,7 +313,7 @@
 {"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9918,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":9935,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":9943,"section":"What the drivers do on a big-endian CPU","state":"To do"}
-{"doc":"devices/rex3/host-pixels.md#open","grade":"named-only","row":9945,"section":"Open","state":"To do"}
+{"doc":"questions/README.md#newport-24-bit-board-remaining-gaps","grade":"named-only","row":9945,"section":"Newport 24-bit board: remaining gaps","state":"To do"}
 {"doc":"devices/rex3/colour-and-patterns.md#what-the-shipped-x-server-writes-at-depth-24","grade":"named-only","row":9946,"section":"What the shipped X server writes at depth 24","state":"To do"}
 {"doc":"questions/README.md#newport-24-bit-board-remaining-gaps","grade":"named-only","row":9951,"section":"Newport 24-bit board: remaining gaps","state":"To do"}
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9971,"section":"What repaints the area the window left","state":"To do"}

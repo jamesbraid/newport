@@ -1,7 +1,7 @@
 // @generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275
+// input sha256 4c32be7ad0b4c6bd91b2de397290ae087bd92f3fa8d87ffdf55949a9dd30d722
 // REX3 raster engine (Indy and Indigo2 graphics)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -1735,7 +1735,7 @@ pub mod ustatus {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x133c;
 }
-/// Linux declares a display-bus reset word here. Single source; no driver writes it. Role inferred from the name only. (inferred)
+/// Display-bus reset. A write resets the display-bus state machine and flushes the back-end FIFO, and the revision 1 errata name it as the recovery from  (established)
 pub mod dcbreset {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x1340;

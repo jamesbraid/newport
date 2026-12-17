@@ -1,7 +1,7 @@
 <!-- generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275 -->
+<!-- input sha256 4c32be7ad0b4c6bd91b2de397290ae087bd92f3fa8d87ffdf55949a9dd30d722 -->
 
 # REX3 raster engine (Indy and Indigo2 graphics)
 
@@ -87,7 +87,7 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 | `config` | 0x1330 | rw | 32 |  |  | 0x230c4 (established) | established |  |
 | `status` | 0x1338 | r | 32 |  |  | 0x0 (established) | established |  |
 | `ustatus` | 0x133c | r | 32 |  |  | unknown | established |  |
-| `dcbreset` | 0x1340 | rw | 32 |  |  | unknown | inferred | Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member dcbreset |
+| `dcbreset` | 0x1340 | rw | 32 |  |  | unknown | established |  |
 
 ### Register `drawmode1`
 
@@ -310,35 +310,35 @@ Start and end x as integers in one word (name only). Single source.
 
 ### Register `colorred`
 
-Red or colour-index shade, full state. Printed write and read format o12.11 (overflow bit, 12 integer bits, 11 fraction bits: bit 23, bits 22:11, bits 10:0, inferred), with the note 'CI modes = o8.11, o4.11; RGB red = o8.15'. A second write view o12.9 sets the 12-bit colour-index shade and needs DRAWMODE1 RGBMODE and DRAWDEPTH set first; it is not for context restore. The o8.15 note disagrees with the o8.11 printed for green, blue and alpha and is not reconciled: where red's 8-bit integer sits in RGB mode is unknown. the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes.
+Red or colour-index shade, full state. Printed write and read format o12.11 (overflow bit, 12 integer bits, 11 fraction bits: bit 23, bits 22:11, bits 10:0, inferred), with the note 'CI modes = o8.11, o4.11; RGB red = o8.15'. A second write view o12.9 sets the 12-bit colour-index shade and needs DRAWMODE1 RGBMODE and DRAWDEPTH set first; it is not for context restore. The o8.15 note disagrees with the o8.11 printed for green, blue and alpha and is not reconciled: where red's 8-bit integer sits in RGB mode is unknown. the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word. The X server module and the static server were searched for stores to the four shade registers and found only zero stores, made at initialisation; no shaded fill sets them (observed).
 
 ### Register `coloralpha`
 
-Alpha shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes.
+Alpha shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word. The X server module and the static server were searched for stores to the four shade registers and found only zero stores, made at initialisation; no shaded fill sets them (observed).
 
 ### Register `colorgrn`
 
-Green shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes.
+Green shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word. The X server module and the static server were searched for stores to the four shade registers and found only zero stores, made at initialisation; no shaded fill sets them (observed).
 
 ### Register `colorblue`
 
-Blue shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word; the X server module was not searched for shaded writes.
+Blue shade, full state. Printed write and read format o8.11 (overflow bit, 8 integer bits, 11 fraction bits: bit 19, bits 18:11, bits 10:0, inferred). the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word. The X server module and the static server were searched for stores to the four shade registers and found only zero stores, made at initialisation; no shaded fill sets them (observed).
 
 ### Register `slopered`
 
-Red or colour-index slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(7)12.11, printed read format 13.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched.
+Red or colour-index slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(7)12.11, printed read format 13.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word. The X server module and the static server were searched for stores to the slope registers and none was found that is not a zero store (observed).
 
 ### Register `slopealpha`
 
-Alpha slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched.
+Alpha slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word. The X server module and the static server were searched for stores to the slope registers and none was found that is not a zero store (observed).
 
 ### Register `slopegrn`
 
-Green slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched.
+Green slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word. The X server module and the static server were searched for stores to the slope registers and none was found that is not a zero store (observed).
 
 ### Register `slopeblue`
 
-Blue slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word; the X server module was not searched.
+Blue slope per pixel, signed-magnitude write and two's-complement read (the table's types 'sm' and '2c'). A write with 's' set is converted from signed magnitude to two's complement, and the sign always lands in the most significant bit of the read field (PDF page 22). Printed write format s(11)8.11, printed read format 9.11. Where the sign flag and the unused bits sit inside the written word is inferred (sign in bit 31, magnitude in the low bits). The kernel archive only saves, restores or initialises it as one word. The X server module and the static server were searched for stores to the slope registers and none was found that is not a zero store (observed).
 
 ### Register `wrmask`
 
@@ -494,7 +494,7 @@ USER_STATUS: the STATUS word read without side effects. It has the STATUS layout
 
 ### Register `dcbreset`
 
-Linux declares a display-bus reset word here. Single source; no driver writes it. Role inferred from the name only.
+Display-bus reset. A write resets the display-bus state machine and flushes the back-end FIFO, and the revision 1 errata name it as the recovery from a stuck burst read (established, specification). Shipped software stores zero here once, right after loading CONFIG (software expectation). The value written has no known meaning beyond that; whether a read returns anything is unknown.
 
 ## Enums
 
