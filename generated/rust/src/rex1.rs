@@ -1,7 +1,7 @@
 // @generated from devices/rex1/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 909cb85a532ec69fca9b8e99867c8e3bf1b2c2f48cbf70918c22c7962f933221
+// input sha256 4a4903a180ab4348d7a509c399a8b098528658389bd02eeaed9db255b1916482
 // REX1 raster engine on the Indigo Entry graphics board (LG1)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -171,6 +171,16 @@ pub mod xstate {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
+    pub mod background { // bits 15:8, inferred
+        pub const SHIFT: u32 = 8;
+        pub const MASK: u32 = 0xff;
+        pub const fn get(v: u32) -> u32 {
+            (v >> SHIFT) & MASK
+        }
+        pub const fn set(v: u32, x: u32) -> u32 {
+            (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
+        }
+    }
     pub mod colour { // bits 7:0, inferred
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0xff;
@@ -212,7 +222,7 @@ pub mod ystartf {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x20;
 }
-/// Draw start y, integer and fraction combined, counterpart of XSTART. Offset inferred; no shipped code reads it. Offset established by the ide test. Com (established)
+/// Draw start y, integer and fraction combined, counterpart of XSTART. lightPcxSwap saves and restores it; offset established by the ide test. Combined y (established)
 pub mod ystart {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x24;
@@ -242,12 +252,12 @@ pub mod colorredi {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x38;
 }
-/// Red channel with fraction for shaded draws, 20 bits in the ide mask. Offset by name order. Offset established by the ide test. COLORRED holds the red  (established)
+/// Red channel with fraction for shaded draws, 20 bits in the ide mask. Offset established by the ide test. COLORRED holds the red channel with its integ (established)
 pub mod colorred {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x3c;
 }
-/// Green channel integer (shaded draws). Never written by shipped light code. Offset from the ide name order and NetBSD. Offset established by the ide te (established)
+/// Green channel integer (shaded draws). Never written by shipped light code. Offset established by the ide test and agreed by NetBSD. A write here appea (established)
 pub mod colorgreeni {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x40;
@@ -377,27 +387,27 @@ pub mod smask2x {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x4790;
 }
-/// Screen mask word 2Y. Packing as smask1x. Added in the 2026-11-23 review so the generated header names all six. (established)
+/// Screen mask word 2Y. Packing as smask1x. (established)
 pub mod smask2y {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x4794;
 }
-/// Screen mask word 3X. Packing as smask1x. Added in the 2026-11-23 review so the generated header names all six. (established)
+/// Screen mask word 3X. Packing as smask1x. (established)
 pub mod smask3x {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x4798;
 }
-/// Screen mask word 3Y. Packing as smask1x. Added in the 2026-11-23 review so the generated header names all six. (established)
+/// Screen mask word 3Y. Packing as smask1x. (established)
 pub mod smask3y {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x479c;
 }
-/// Screen mask word 4X. Packing as smask1x. Added in the 2026-11-23 review so the generated header names all six. (established)
+/// Screen mask word 4X. Packing as smask1x. (established)
 pub mod smask4x {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x47a0;
 }
-/// Screen mask word 4Y. Packing as smask1x. Added in the 2026-11-23 review so the generated header names all six. (established)
+/// Screen mask word 4Y. Packing as smask1x. (established)
 pub mod smask4y {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x47a4;
@@ -550,6 +560,7 @@ pub const CMD_LOGICSRC: u32 = 0x80000; // inferred
 pub const CMD_LRQPOLY: u32 = 0x2000000; // unknown
 pub const CMD_LSADVLAST: u32 = 0x1000; // inferred
 pub const CMD_LSCONTINUE: u32 = 0x2000; // inferred
+pub const CMD_LSOPAQUE: u32 = 0x400000; // inferred
 pub const CMD_LSPATSAVE: u32 = 0x2002; // inferred
 pub const CMD_OP_LDPIXEL: u32 = 0x3; // established
 pub const CMD_PIXMEM_BIT16: u32 = 0x10000; // inferred

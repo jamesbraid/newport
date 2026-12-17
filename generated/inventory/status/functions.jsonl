@@ -45,7 +45,7 @@
 {"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":111,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
 {"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":112,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
 {"doc":"devices/vc1/README.md#display-mode-xmap-table","grade":"named-only","row":113,"section":"Display-mode (XMAP) table","state":"To do"}
-{"doc":"generated/c/rex1.h:655","grade":"named-only","row":118,"section":"","state":"To do"}
+{"doc":"generated/c/rex1.h:657","grade":"named-only","row":118,"section":"","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":119,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":120,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/rex1/README.md#what-each-shipped-routine-does-per-call","grade":"named-only","row":121,"section":"What each shipped routine does per call","state":"To do"}

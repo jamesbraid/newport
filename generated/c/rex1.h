@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 909cb85a532ec69fca9b8e99867c8e3bf1b2c2f48cbf70918c22c7962f933221 */
+/* input sha256 4a4903a180ab4348d7a509c399a8b098528658389bd02eeaed9db255b1916482 */
 /* REX1 raster engine on the Indigo Entry graphics board (LG1) */
 #ifndef REX1_GEN_H
 #define REX1_GEN_H
@@ -26,9 +26,10 @@
  * lightInitInfo and the PROM board-info routine use (see the CMD_PIXMEM
  * constants and rwaux1). Bit 21 is inferred to be host data through RWAUX1, the
  * last carries opcode 3, a read of pixels to the host (CMD_OP_LDPIXEL), and bit
- * 16 is unknown. The direction a pattern or block draw steps y is toward YENDI
- * (inferred from the PROM glyphs, which end at YENDI 0, and NetBSD glyphs,
- * which end at a higher stored y than YSTARTI), not a fixed down.
+ * 16 is inferred to be the colour compare (CMD_PIXMEM_BIT16). The direction a
+ * pattern or block draw steps y is toward YENDI (inferred from the PROM glyphs,
+ * which end at YENDI 0, and NetBSD glyphs, which end at a higher stored y than
+ * YSTARTI), not a fixed down.
  */
 /* command: rw32, reset unknown */
 #define REX1_COMMAND_OFFSET                          0x0u /* established */
@@ -103,19 +104,23 @@
  * pack, not from a manual. The operation is a value from 0 to 15 shifted left
  * by 24, so it occupies bits 27:24; bit 29 is a separate flag that only the
  * copy words set (0x20000000 in rexCopyRect, 0x23ff0000 in
- * rexValidateWindowPriv), role unknown. Open and settled only as a model
- * constraint: the X server fills with command 0x329 and the colour from here,
- * while the kernel's per-rectangle fill (light_sboxfi) uses 0x30000329 and the
- * colour from COLORREDI (the kernel's rexClear does write XSTATE);
- * rexImageGlyphBltTE8 fills its background with 0x30000329 after writing only
- * XSTATE and loads COLORREDI afterwards, which is the discriminating case for
- * the shared reading. The one reading that satisfies every shipped writer is
- * that XSTATE bits 7:0 and COLORREDI are the same eight bits of state. The
- * shipped header names bits 31:28 XSTATE_ZOPAQUE, XSTATE_LSOPAQUE,
- * XSTATE_LOGICSRC and XSTATE_COLORAUX, the same names as command bits 23, 22,
- * 19 and 21, so the upper nibble is the X server's way of keeping those command
- * flags as state (inferred); the tile fill sets bit 28 and the copy words set
- * bit 29. The ide test writes all 32 bits and expects them back unmasked.
+ * rexValidateWindowPriv); the header calls it XSTATE_LOGICSRC, the state copy
+ * of command bit 19 (CMD_LOGICSRC), so it is inferred to mark a screen copy.
+ * Bits 15:8 are inferred to hold the background colour for an opaque stipple
+ * (CMD_LSOPAQUE), from the X server's stippled-fill code. Open and settled only
+ * as a model constraint: the X server fills with command 0x329 and the colour
+ * from here, while the kernel's per-rectangle fill (light_sboxfi) uses
+ * 0x30000329 and the colour from COLORREDI (the kernel's rexClear does write
+ * XSTATE); rexImageGlyphBltTE8 fills its background with 0x30000329 after
+ * writing only XSTATE and loads COLORREDI afterwards, which is the
+ * discriminating case for the shared reading. The one reading that satisfies
+ * every shipped writer is that XSTATE bits 7:0 and COLORREDI are the same eight
+ * bits of state. The shipped header names bits 31:28 XSTATE_ZOPAQUE,
+ * XSTATE_LSOPAQUE, XSTATE_LOGICSRC and XSTATE_COLORAUX, the same names as
+ * command bits 23, 22, 19 and 21, so the upper nibble is the X server's way of
+ * keeping those command flags as state (inferred); the tile fill sets bit 28
+ * and the copy words set bit 29. The ide test writes all 32 bits and expects
+ * them back unmasked.
  */
 /* xstate: rw32, reset unknown */
 #define REX1_XSTATE_OFFSET                           0x8u /* established */
@@ -137,6 +142,9 @@
 #define REX1_XSTATE_PLANEMASK_SHIFT                  16 /* inferred */
 #define REX1_XSTATE_PLANEMASK_MASK                   0xffu
 #define REX1_XSTATE_PLANEMASK_INPLACE (REX1_XSTATE_PLANEMASK_MASK << REX1_XSTATE_PLANEMASK_SHIFT)
+#define REX1_XSTATE_BACKGROUND_SHIFT                 8 /* inferred */
+#define REX1_XSTATE_BACKGROUND_MASK                  0xffu
+#define REX1_XSTATE_BACKGROUND_INPLACE (REX1_XSTATE_BACKGROUND_MASK << REX1_XSTATE_BACKGROUND_SHIFT)
 #define REX1_XSTATE_COLOUR_SHIFT                     0 /* inferred */
 #define REX1_XSTATE_COLOUR_MASK                      0xffu
 #define REX1_XSTATE_COLOUR_INPLACE (REX1_XSTATE_COLOUR_MASK << REX1_XSTATE_COLOUR_SHIFT)
@@ -207,8 +215,8 @@
 #define REX1_YSTARTF_OFFSET                          0x20u /* established */
 
 /*
- * Draw start y, integer and fraction combined, counterpart of XSTART. Offset
- * inferred; no shipped code reads it. Offset established by the ide test.
+ * Draw start y, integer and fraction combined, counterpart of XSTART.
+ * lightPcxSwap saves and restores it; offset established by the ide test.
  * Combined y start, integer in bits 26:15 (the same derivation the probe uses
  * for XSTART).
  */
@@ -280,24 +288,23 @@
 
 /*
  * Red channel with fraction for shaded draws, 20 bits in the ide mask. Offset
- * by name order. Offset established by the ide test. COLORRED holds the red
- * channel with its integer part (COLORREDI, 8 bits) in bits 18:11. Shaded
- * draws: the IRIX 6.2 GL stores the float c + 6144.0, so the word is 0x45c00000
- * + c * 2048 (bits above 19 are ignored by the chip, 9 integer and 11 fraction
- * bits are kept) and a negative c wraps modulo 512. The sibling REX3's register
- * of the same shape clamps each iteration, reading the nine integer bits as
- * -0.5 to +1.5; REX1 is inferred to clamp the same way (unlike the plain
- * unsigned and two's-complement readings, it gives the GL's negative and
- * positive overshoots the result they need), not shown by anything for REX1.
- * devices/rex1/shaded-drawing.md.
+ * established by the ide test. COLORRED holds the red channel with its integer
+ * part (COLORREDI, 8 bits) in bits 18:11. Shaded draws: the IRIX 6.2 GL stores
+ * the float c + 6144.0, so the word is 0x45c00000 + c * 2048 (bits above 19 are
+ * ignored by the chip, 9 integer and 11 fraction bits are kept) and a negative
+ * c wraps modulo 512. The sibling REX3's register of the same shape clamps each
+ * iteration, reading the nine integer bits as -0.5 to +1.5; REX1 is inferred to
+ * clamp the same way (unlike the plain unsigned and two's-complement readings,
+ * it gives the GL's negative and positive overshoots the result they need), not
+ * shown by anything for REX1. devices/rex1/shaded-drawing.md.
  */
 /* colorred: rw32, reset unknown */
 #define REX1_COLORRED_OFFSET                         0x3cu /* established */
 
 /*
  * Green channel integer (shaded draws). Never written by shipped light code.
- * Offset from the ide name order and NetBSD. Offset established by the ide
- * test. A write here appears in COLORGREEN bits 18:11.
+ * Offset established by the ide test and agreed by NetBSD. A write here appears
+ * in COLORGREEN bits 18:11.
  */
 /* colorgreeni: rw32, reset unknown */
 #define REX1_COLORGREENI_OFFSET                      0x40u /* established */
@@ -543,36 +550,31 @@
 #define REX1_SMASK2X_OFFSET                          0x4790u /* established */
 
 /*
- * Screen mask word 2Y. Packing as smask1x. Added in the 2026-11-23 review so
- * the generated header names all six.
+ * Screen mask word 2Y. Packing as smask1x.
  */
 /* smask2y: rw32, reset unknown */
 #define REX1_SMASK2Y_OFFSET                          0x4794u /* established */
 
 /*
- * Screen mask word 3X. Packing as smask1x. Added in the 2026-11-23 review so
- * the generated header names all six.
+ * Screen mask word 3X. Packing as smask1x.
  */
 /* smask3x: rw32, reset unknown */
 #define REX1_SMASK3X_OFFSET                          0x4798u /* established */
 
 /*
- * Screen mask word 3Y. Packing as smask1x. Added in the 2026-11-23 review so
- * the generated header names all six.
+ * Screen mask word 3Y. Packing as smask1x.
  */
 /* smask3y: rw32, reset unknown */
 #define REX1_SMASK3Y_OFFSET                          0x479cu /* established */
 
 /*
- * Screen mask word 4X. Packing as smask1x. Added in the 2026-11-23 review so
- * the generated header names all six.
+ * Screen mask word 4X. Packing as smask1x.
  */
 /* smask4x: rw32, reset unknown */
 #define REX1_SMASK4X_OFFSET                          0x47a0u /* established */
 
 /*
- * Screen mask word 4Y. Packing as smask1x. Added in the 2026-11-23 review so
- * the generated header names all six.
+ * Screen mask word 4Y. Packing as smask1x.
  */
 /* smask4y: rw32, reset unknown */
 #define REX1_SMASK4Y_OFFSET                          0x47a4u /* established */
@@ -671,12 +673,13 @@
  * second write is what performs the transfer. A read of its GO alias returns
  * the chip register value. light_read_bt_colormaps and light_read_lut_colormaps
  * issue one GO read, discard it, and then read the GO alias 768 times per bank
- * (bulk reads: the same one-deep pipeline as RWVC1 fits). The X server reads
- * the command register back (CONFIGSEL 6: GO read, then RWDAC read) for
- * read-modify-write of the blank bit (X server driver function rexBlankScreen)
- * and in rexDisplayCursor, so the DAC command register must be readable.
- * Whether the SET read after a GO read adds anything beyond the pipeline:
- * unknown.
+ * (bulk reads: the same one-deep pipeline as RWVC1 fits). On the LUT1 path the
+ * X server reads the command register back (CONFIGSEL 6: GO read, then RWDAC
+ * read) for read-modify-write of the bank and blank bits (X server driver
+ * functions rexSetColor and rexBlankScreen), so the DAC command register must
+ * be readable there; on the Bt479 path rexBlankScreen writes the pixel mask
+ * (CONFIGSEL 2) instead and reads nothing. Whether the SET read after a GO read
+ * adds anything beyond the pipeline: unknown.
  */
 /* rwdac: rw32, reset unknown */
 #define REX1_RWDAC_OFFSET                            0x47e8u /* established */
@@ -742,12 +745,13 @@
  * server allows per primitive. Bits 7:4 are read by lightInitInfo (value 0
  * triggers the pixel-memory probe described under rwaux1, any other value plus
  * one is stored as a board option byte). initRex and the pixel DMA path store
- * 0x807fe000. The X server (driver function rexInitHW) stores 0x80000000 |
- * 0x40000000 | 0x00180000 | (level << 13) with level 7 by default (see the
- * CPU-board ranges below, or the number in the environment variable
- * REX_GFIFO_LEVEL), raises the level field to 31 for glyph and arc runs
- * (0xc01be000) and writes 0x80000000 | 0x00180000 | (level << 13), without bit
- * 30, only around the pixel DMA of a large PutImage (the CPU-store PutImage
+ * 0x807fe000. The IRIX 6.2 GL context set-up stores 0x80084000 (condition not
+ * decoded; nothing reads it back). The X server (driver function rexInitHW)
+ * stores 0x80000000 | 0x40000000 | 0x00180000 | (level << 13) with level 7 by
+ * default (see the CPU-board ranges below, or the number in the environment
+ * variable REX_GFIFO_LEVEL), raises the level field to 31 for glyph and arc
+ * runs (0xc01be000) and writes 0x80000000 | 0x00180000 | (level << 13), without
+ * bit 30, only around the pixel DMA of a large PutImage (the CPU-store PutImage
  * path leaves bit 30 set); so bits 17:13 are inferred to be a FIFO-level
  * threshold (the interrupt on GIO line 0 or the stall point), bits 20:19 are
  * constant 11 in every X server store, and bit 30 is set except while the pixel
@@ -825,6 +829,7 @@
 #define REX1_CMD_LRQPOLY                             0x2000000u /* unknown */
 #define REX1_CMD_LSADVLAST                           0x1000u /* inferred */
 #define REX1_CMD_LSCONTINUE                          0x2000u /* inferred */
+#define REX1_CMD_LSOPAQUE                            0x400000u /* inferred */
 #define REX1_CMD_LSPATSAVE                           0x2002u /* inferred */
 #define REX1_CMD_OP_LDPIXEL                          0x3u /* established */
 #define REX1_CMD_PIXMEM_BIT16                        0x10000u /* inferred */

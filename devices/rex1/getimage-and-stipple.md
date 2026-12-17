@@ -5,8 +5,8 @@ Also looked up as: LG1 Entry GL, REX1 (Entry), REX1.5 (the name in MAME's LG1 mo
 Two command words the IRIX 5.3 X server issues often, and what it expects from the board for each. Grades and tags follow the
 [REX1 page](README.md) and [AGENTS.md](../../AGENTS.md): **[binary]** read in `lg1mc.so` at the address given (5.3 virtual addresses),
 **[hdr]** a name from the shipped `sys/lg1hw.h`, **[inferred]** with its basis. Sources: `usr/lib/X11/dyDDX/lg1mc.so` of the IRIX 5.3
-install disc (checksum in [irix-files.md](../../references/irix-files.md)). The counts the brief gave (0x2000ab 1283 times and the 9a9 form 230
-times in one X start) come from an emulator run, not from these binaries.
+install disc (checksum in [irix-files.md](../../references/irix-files.md)). The counts of 0x2000ab (1283 times) and of the 9a9 form (230
+times) in one X start were seen in an emulator run, not read from these binaries.
 
 ## Quick answers
 

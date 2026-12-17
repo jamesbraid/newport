@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "909cb85a532ec69fca9b8e99867c8e3bf1b2c2f48cbf70918c22c7962f933221",
+ "input_sha256": "4a4903a180ab4348d7a509c399a8b098528658389bd02eeaed9db255b1916482",
  "schema": "defs-flat/1",
  "source": "devices/rex1/registers.toml",
  "profile": "public",
@@ -163,6 +163,14 @@
    "name": "xstate.planemask",
    "hi": 23,
    "lo": 16,
+   "grade": "inferred"
+  },
+  {
+   "unit": "rex1",
+   "kind": "field",
+   "name": "xstate.background",
+   "hi": 15,
+   "lo": 8,
    "grade": "inferred"
   },
   {
@@ -1125,6 +1133,14 @@
    "kind": "constant",
    "name": "CMD_LSCONTINUE",
    "value": 8192,
+   "count": 1,
+   "grade": "inferred"
+  },
+  {
+   "unit": "rex1",
+   "kind": "constant",
+   "name": "CMD_LSOPAQUE",
+   "value": 4194304,
    "count": 1,
    "grade": "inferred"
   },

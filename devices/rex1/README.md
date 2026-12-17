@@ -84,7 +84,7 @@ All established from what the shipped code issues; the chip's behaviour for comm
   context switches.
 - **Colour.** Foreground is an 8-bit index in `COLORREDI`. Background in `COLORBACK` is used only by NetBSD with ZOPAQUE.
 - **Write mask.** `RWMASK` (0xff from the probe in init) is the pixel write mask the ide graphics shell loads; the X server never writes it and keeps its mask in `XSTATE` bits 23:16 (see [tile fill](tile-fill.md)). While the desktop draws it holds 0: the kernel's context load writes it from a zero image, and the hardware is inferred not to gate host-data pixel writes with it ([colour-map install](../../platforms/lg1/colormap-install.md#4-rwmask)). `AUX2`'s top three bits are one plane-group code (`lightSetDestinationPlanes`): 0 none, 1 pixel planes, 2 overlay planes, 3 CID planes, names from the shipped header (**established** as names; effect **inferred**, see [overlay planes and bank 3](../../platforms/lg1/desktop-and-overlays.md)).
-- **Logic op.** Bits 31:28 of the command. Only value 3 (replace) is ever issued.
+- **Logic op.** Bits 31:28 of the command. The kernel, PROM and NetBSD issue only 3 (replace); the X server and the GL libraries issue all sixteen X raster operations, or leave the nibble empty and take the operation from `XSTATE` bits 27:24 (inferred; [span and pattern rules](span-and-pattern-rules.md)). The table of what the sixteen do is not from a manual.
 
 ### Commands the software issues (kernel, PROM and NetBSD)
 
@@ -175,7 +175,7 @@ The sequence, identical in all three programs (established; the effects are infe
 
 Purpose: inferred to tell which of two pixel-memory arrangements, or none, the board has, in the same info byte that the board
 reports itself through `CONFIGMODE` bits 7:4 on boards that can. No object read afterwards uses the byte (the kernel copies it out
-through the board-info call), and which arrangement each outcome means is unknown. A model needs RWAUX1 as a data port for these
+through the board-info call), and which arrangement each outcome means is unknown. The PROM software names outcome 0x01080909 REX revision A and 0x09091020 revision B (see `CMD_PIXMEM_BIT16` in the [register list](registers.md)); what the revisions differ in is unknown. A model needs RWAUX1 as a data port for these
 three words, one 4-pixel quad at stored row 0 and the pair-select behaviour of the second write; outcome 0 or 1 both satisfy every
 shipped reader, so choosing one is an approximation to state. The sgi-origami engine takes outcome 0: the pair write replaces only the last two pixels of the quad. Its limitation is that command bit 16 and `AUX1` bit 8 are not modelled as a compare. A REX1 data sheet naming the compare, or a board-info consumer that reads the stored byte (none is known), would settle which arrangement each outcome means.
 
@@ -212,10 +212,8 @@ and, by matching register-store patterns instead of a function-by-function readi
    The kernel does this only when `lightInit`'s third argument is nonzero; the PROM pulses it on the console path (per the
    chips repository's `platforms/ip20/address-map.md`, which describes the MC side).
 2. `initRex`: wait idle; `XYWIN` = 0x08000800; `CONFIGMODE` = 0x807fe000; `AUX2` = 0x20000000; `COMMAND` GO write 0; `AUX1` = 0.
-3. `rexClear`: wait idle, write `AUX2` = 0x40000000, wait idle, then `COMMAND` = 0x00000329 (logic op 0 instead of the usual 3;
-   a clear is inferred), `XSTATE` = 0x03ff0000, `XSTARTI` = 0, `YSTARTI` = 0, `XENDI` = 0x3ff, and `YENDI` = 0x2ff written at its
-   GO alias to run it; then the same again with `AUX2` = 0x20000000. So both destination plane groups are cleared. The role of
-   `XSTATE`: unknown.
+3. `rexClear`: wait idle, write `AUX2` = 0x40000000, wait idle, then `COMMAND` = 0x00000329 (an empty logic-operation nibble, so the operation comes from `XSTATE`), `XSTATE` = 0x03ff0000, `XSTARTI` = 0, `YSTARTI` = 0, `XENDI` = 0x3ff, and `YENDI` = 0x2ff written at its
+   GO alias to run it; then the same again with `AUX2` = 0x20000000. So both destination plane groups are cleared. `XSTATE` = 0x03ff0000 reads as operation 3 (replace) in bits 27:24, all eight planes in bits 23:16 and colour 0 in bits 7:0 (inferred; [register list](registers.md#register-xstate)).
 4. `lightInitInfo`: read the board revision byte and monitor type, read the VC1 revision, run the pixel-memory probe described
    under `RWAUX1`, test the graphics-DMA interrupt with a short DMA to memory, then hand the result to the driver framework.
 5. `initClock`: write the 17 clock bytes.
@@ -384,7 +382,7 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | 0x7fc | (read at 0x7fc) | Established. `vc1LoadSRAM` (`light_init.o` 0x440) loads the word at offset 0x7fc after every byte it writes to the VC1 data port (0x490), discarding the result; the load is the only access to that offset in the kernel and its purpose, flushing or delaying the write, is inferred. |
 | 0x800 | COMMAND go | Established. The go alias of the command word: a store both loads the command and starts the primitive. `initRex` stores zero at 0x828, `lightPcxSwap` stores zero at 0xf88 after restoring the first bank, `light_sboxfi` stores 0x30000329 at 0x17c to start its fill and `light_drawbitmap` stores its glyph command at 0x238. |
 | 0x860 | ZPATTERN go | Established. The go alias of `ZPATTERN`: `light_drawbitmap` (`light_tp.o`) stores each row of the glyph bitmap there, 34 stores at 0x278 to 0x3b0, and each store draws one pattern row. |
-| 0x870 | RWAUX1 go | Established. The go alias of `RWAUX1`: `lightInitInfo` stores two probe words to it at 0x990 and 0x99c, loads it back at 0x9a4 and 0x9a8 and compares the second read with 0x01080909 (0x9ac to 0x9b4); the comparison is the board-revision probe, inferred from where its result goes. |
+| 0x870 | RWAUX1 go | Established. The go alias of `RWAUX1`: `lightInitInfo` stores two probe words to it at 0x990 and 0x99c, loads it back at 0x9a4 and 0x9a8 and compares the second read with 0x01080909 (0x9ac to 0x9b4); the comparison is the pixel-memory probe (see [the probe commands](#the-pixel-memory-probe-commands)), inferred from where its result goes. |
 | 0x888 | YENDI go | Established. The go alias of `YENDI`: `rexClear` stores 767 (the last of 768 rows) at 0x114 and 0x170, which starts each of its two 1024-by-768 clear passes. |
 | 0x4790 | SMASK2X | Established. The 2 x extent word of screen masks 2 to 4, one of six that sit apart from the main register block. `lightPcxSwap` (`light.o`) saves it at 0xf0c into context slot 136 and restores it at 0x10f4, after a wait on `CONFIGMODE` bit 0 (0x10d0 and its twins). |
 | 0x4794 | SMASK2Y | Established. The 2 y extent word of screen masks 2 to 4, one of six that sit apart from the main register block. `lightPcxSwap` (`light.o`) saves it at 0xf14 into context slot 140 and restores it at 0x10fc, after a wait on `CONFIGMODE` bit 0 (0x10d0 and its twins). |
