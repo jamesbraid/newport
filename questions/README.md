@@ -123,12 +123,11 @@ Owning file: [VC2](../devices/vc2/README.md#open). The specification does not sa
 sources, the kernel and X server (neither sets the 64 x 64 bit; the X server sets the crosshair bit). Next: the image-only parts of the
 specification at higher resolution; any published screenshot of the crosshair.
 
-### X server glyph buffer rows and the third cursor colour
+### X server third cursor colour
 
-Owning file: [VC2](../devices/vc2/README.md#glyph-format). `rex3DisplayCursor` fills at most 32 rows from the cursor bitmaps; whether the
-rest of its 256-byte buffer is cleared first, and what sets the flag byte in the extra colour record that selects the three-colour
-glyph, were not read. Routes tried: `rex3DisplayCursor`, `rex3InstallCursor`. Next: decode the cursor realize routine (`nfbRealizeCursor`)
-that allocates the buffer.
+Owning file: [VC2](../devices/vc2/README.md#glyph-format). The 6.5 cursor builder zeroes its buffer and builds one layout; the pointer to the
+extra colour record is zero after the cursor is realized, and nothing read sets it. Routes tried: `rex3DisplayCursor`, `rex3InstallCursor`,
+`nfbRealizeCursor`. Next: the 6.2 `ng1.so`, which is not held, or a caller that stores to the cursor record.
 
 ## REX3 host pixels
 

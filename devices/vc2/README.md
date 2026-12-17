@@ -7,7 +7,7 @@ It does this by reading three tables from a 64 KB external RAM that the host fil
 cursor and the registers a driver needs to show one: the RAM, the glyph format, the position and enable registers, the colours
 and the hot spot. The video-timing and display-ID tables are not written up here; the stock Indy PROM's register writes, table loads and RAM layout are in [the PROM bring-up](../../platforms/newport/prom-bringup.md).
 
-Grades follow [AGENTS.md](../../AGENTS.md). Review 2026-11-27. Nothing was run on a board or in an emulator.
+Grades follow [AGENTS.md](../../AGENTS.md). Nothing was run on a board or in an emulator.
 
 Sources (hashes and paths in [irix-files.md](../../references/irix-files.md)):
 
@@ -109,13 +109,7 @@ Glyph evidence beyond the figure, **established** as software expectation:
   fill and plane 1 the outline, so the fill is code 1 and the outline code 2.
 - Linux sets words 92 and 94 to 0xff00 and clears the rest of 128: plane 1, rows 14 and 15, columns 0 to 7. It is an eight-pixel
   underline in colour code 2 for an 8 x 16 character cell, positioned with Y + 31, which again fits column 0 = bit 15.
-- The X server (`rex3DisplayCursor`) builds the glyph in a 256-byte buffer from the X cursor's source and mask bitmaps, rows of 32
-  bits with the leftmost pixel in bit 31 and the right edge masked to the cursor width and a height of at most 32. In the common branch plane 0 is
-  `source AND mask` and plane 1 is `NOT source AND mask`, so a source-set pixel is code 1 and a mask-only pixel is code 2. When the
-  cursor carries a third colour record the branch builds plane 0 = `source` and plane 1 = `source XOR mask`, so a source pixel outside
-  the mask is code 3. **Established** as code reading (the branch condition, a flag in the third-colour record, was not decoded).
-  `rex3InstallCursor` then loads the 128 words (256 bytes) at 0x500 with the cursor switched off, restores the control word and
-  reports the hot spot.
+- The X server builds the glyph in a 256-byte buffer when a cursor is first realized (`nfbRealizeCursor`, 6.5 `ng1.so` 0x5e8c15f4; `rex3DisplayCursor` calls it through the screen's function table the first time a cursor is shown). The buffer is zeroed first (a fill with value 0 and length 256 at 0x5e8c1674), then `min(height, 32)` rows are written with the leftmost pixel in bit 31 and the right edge masked to the cursor width, so rows below a shorter cursor stay code 0. Plane 0 is `source AND mask` and plane 1 is `NOT source AND mask`, so a source-set pixel is code 1 and a mask-only pixel is code 2. **Established** [binary]. The builder has no second layout (no plane 0 = source, plane 1 = source XOR mask form), so the 6.5 server never builds a code 3 glyph (the 6.2 build is not held and was not compared). The cursor record's third-colour pointer (offset 4) is zero after realizing, and `rex3DisplayCursor` then sends zero for the third colour. What else sets that pointer was not found: **unknown**; the 6.2 `ng1.so` is not held. `rex3InstallCursor` then loads the 128 words (256 bytes) at 0x500 with the cursor switched off, restores the control word and reports the hot spot.
 
 ## Position
 
@@ -147,14 +141,14 @@ Glyph evidence beyond the figure, **established** as software expectation:
 
 The specification's origin is 31 pixels left of the visible area, but both IRIX and Linux add 29 to X on most boards. The offset is a
 property of the video-timing table, which sets where the internal cursor-position channel `HPOS_VC` starts. In the PROM library's
-the PROM library's timing tables the visible line of every mode asserts `HPOS_VC` before `VIS_LN_VC` by:
+timing tables the visible line of every mode asserts `HPOS_VC` before `VIS_LN_VC` by:
 
 - **18** state-run units (2 pixels each) in the unsuffixed tables, which the PROM uses for boards below revision 3, and in the `_r4`
   tables (board revision above 3 with a Bt445 revision above 0xa);
 - **14** units in the `_r3` tables, which the PROM uses for board revision 3 and for later boards with an older Bt445 revision. That is
   8 pixels less.
 
-the PROM library's Newport init routine picks the set from the board and Bt445 revisions in this way. Linux's switch from 29 to 21 on board revision 3 is the same 8
+The PROM library's Newport init routine picks the set from the board and Bt445 revisions in this way. Linux's switch from 29 to 21 on board revision 3 is the same 8
 pixels. **Established** for the table contents and the selection (decoded from the PROM library's timing tables for every table: 18 or 14, and 17 in one
 case, `n1024_70_r3`) and for Linux's constant.
 
@@ -288,7 +282,7 @@ register with a bit that holds blanking off during a load: **inferred** from com
 | 0x10 | Display Control | 16 | [Enable and mode](#enable-and-mode) |
 | 0x1f | Configuration | 16 | bit 0 soft reset (0 resets), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, bits 7:5 revision, bits 15:8 temporary high byte (read only: the high byte of the last CRS 1 access) |
 
-All registers except the index are 16 bits; the configuration and index registers answer after power-up, every other register and the RAM only after the soft reset is released. The Cursor X maximum is 4095 in the register table and 2047 in the text ([open](#open)). The three error flags are set by the chip and cleared by writing 0.
+All registers except the index are 16 bits; the configuration and index registers answer after power-up, every other register and the RAM only after the soft reset is released. The specification's register table gives 4095 as the Cursor X maximum but its text says the maximum allowable value is 2047; this page takes 2047 as the limit (see [Position](#position)). The three error flags are set by the chip and cleared by writing 0.
 
 ## Reset state and revisions
 
@@ -400,8 +394,7 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
   put the position channel 8 pixels later. Unknown: whether IRIX's cursor sits 8 pixels off on revision 3 (the kernel's tables are the `_r3` set there, [above](#where-the-constant-29-comes-from)),
   and the exact relation between the position-channel lead and the cursor origin. Would settle it: a revision 3 board running IRIX,
   or a published description of the VC2's internal pixel counter.
-- **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification gives a maximum of 2047 for X in
-  the text and 4095 in the register table (and 2047 for Y). What the chip does with a larger or negative (wrapped) value is unknown.
+- **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification allows a maximum of 2047 for X (its text, matching the 11-bit X field of the display-ID records; the register table's 4095 is read as the 16-bit register's range, **inferred**) and 2047 for Y. What the chip does with a larger or negative (wrapped) value is unknown.
   IRIX can produce such values: a pointer at x = 0 with a hot spot of 31 gives -2 before the 16-bit mask. Would settle it: a board test that
   writes X values above 2047 and values just below zero (0xfffe) and watches where the glyph appears, or the VC2 state tables, which are not held.
 - **64 x 64 x 1 colour.** Which two-bit code a set bit in the one plane drives, and which of `CURA` and `CURB` bit it uses. The
@@ -411,8 +404,7 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
   "full screen crosshair". The X server's selection of the mode is inferred. The one hardware fact is the specification's block diagram, which feeds
   the crosshair into the same two-bit output as code 01, so code 1 is **inferred**; the ide command that selects the mode loads no colours, and the
   X server loads the three cursor colours whenever it changes the cursor. A board running either would settle it.
-- **X server glyph rows below the cursor height.** `rex3DisplayCursor` copies at most 32 rows of the cursor; whether the buffer's
-  other rows are cleared before it is loaded was not read.
+- **Third cursor colour in the X server.** What sets the third-colour pointer in the cursor record (zero after realizing). Would settle it: the 6.2 `ng1.so` or any caller that stores to that record.
 - **Configuration revision.** The VC2 revision comes from index 0x1f bits 7 to 5 (000 for the first revision per the specification);
   Linux prints the field, but its header defines the register as 0x20 where the specification and NetBSD use 0x1f; a 5-bit index would
   read the Video Entry Pointer instead, so the revision Linux prints is **inferred** to be unreliable. Differences between revisions are
