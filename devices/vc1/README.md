@@ -88,7 +88,7 @@ consecutive bytes as one 16-bit big-endian value is inferred from the order they
 | 0x20 (2 bytes) | `initLg1Cursor` | 0x30, 0x00 | cursor glyph pointer: 0x3000 is the SRAM address `initLg1Cursor` clears, **inferred**; the X server sets 0x07, 0x00 (SRAM 0x0700), see [cursor](cursor.md) |
 | 0x22 (2 bytes) | `lightPositionCursor` | x + 0x8c - x hotspot, high byte then low | cursor x position (high, low); **established** as the location and the added constant 0x8c |
 | 0x24 (2 bytes) | `lightPositionCursor` | y + 0x27 - y hotspot, high then low | cursor y position; added constant 0x27 |
-| 0x26 | `initLg1Cursor` | 0x00 (after 0x02, 0x40, 0x02, 0x40 written to 0x22 to 0x25) | cursor mode - inferred |
+| 0x26 | `initLg1Cursor` | 0x00 (after 0x02, 0x40, 0x02, 0x40 written to 0x22 to 0x25) | cursor mode - inferred; field split (bank, submap, mode) on the [cursor page](cursor.md) |
 | 0x40 (2 bytes) | `initVC1` | 0x40, 0x00 | display-id frame table pointer: matches `frametable` at SRAM 0x4000 - **inferred** |
 | 0x42 (2 bytes) | `initVC1` | 0x46, 0x00 | end of that table: SRAM 0x4600 is the end of the 0x600-byte `frametable` - **inferred** |
 | 0x44, 0x45 | `initVC1` | 0xcc, 0x04 | horizontal divide and modulus for the display-id generator - unknown role |
