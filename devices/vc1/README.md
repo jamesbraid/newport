@@ -69,9 +69,10 @@ its unblank routine (called with an argument) then clears bit 2 for 1 and sets i
 | Bit | Value | Role | Grade |
 |---|---|---|---|
 | 2 | 0x04 | video output on (clear: blank) | established for the sense: the PROM's blank clears it and NetBSD turns video off by clearing it |
+| 3 | 0x08 | display-ID generator enable (the per-pixel lookup into the [display-mode table](did-xmap.md)) | inferred: both shipped values, 0xfc and 0xb9, set it and 0x03 clears it, and no code changes it alone. The sgi-origami engine gates display-ID output on it, which is an approximation; the VC1 data sheet would settle it |
 | 4 | 0x10 | cursor generator (NetBSD name `CURSOR`) | inferred |
 | 5 | 0x20 | cursor displayed (NetBSD name `CURSOR_ON`) | inferred |
-| others | | 0xfc sets bits 7:2; 0x03 sets bits 1:0. Roles: **unknown** | unknown |
+| others | | 0xfc sets bits 7:2; 0x03 sets bits 1:0. Roles of bits 7:6 and 1:0: **unknown** | unknown |
 
 ## Internal register file (`CONFIGSEL` 0)
 
@@ -148,12 +149,14 @@ area, all zero so no cursor shape), then sets registers 0x20 to 0x27 as shown.
 
 Cursor placement, **established** from `lightPositionCursor`: it waits until `CONFIGMODE` bits 28:24 and bit 0 clear, writes
 x (high then low byte) to register 0x22 and y to 0x24. When SYS_CTL (as read back) shows bit 0 set and the saved `CONFIGSEL`
-is 1 or 2 it first drops its own `CONFIGSEL` use, writes registers around the update and restores them; the exact
-meaning of that guarded sequence (a workaround for a hazard while the display-mode window is in use) is **unknown**.
+is 1 or 2 (a data window selected and so possibly mid-transfer) it saves the address counter and the selector, does the
+cursor update and writes the counter and selector back, the same save and restore the retrace handler does. That it is a guard
+against the cursor update disturbing a window access is **inferred**; why the hazard exists is **unknown** and the data sheet
+would settle it.
 
 ## SRAM layout
 
-Established from `initVC1`, `vc1LoadSRAM` and `initLg1Cursor`. The SRAM size is **inferred** only as at least 32K bytes for the kernel (highest address 0x4800 + 0x8a); the X server also uses 0x0700, 0x0900 to 0x0eff and a line table at 0x2000 or 0x5000, so a model should allow 64 KiB. No shipped code states the part size.
+Established from `initVC1`, `vc1LoadSRAM` and `initLg1Cursor`. The kernel's highest address is 0x4800 + 0x8a, so the part holds at least 0x4900 bytes; the X server also uses 0x0700, 0x0900 to 0x0eff and a line table at 0x2000 or 0x5000, and the [cursor page](cursor.md) puts the kernel's readback bound at 0x10000, so a model should allow 64 KiB. The part size is **unknown**: no shipped code states it, and the part data sheet or the board schematic would settle it.
 
 | SRAM address | Contents | Loaded from |
 |---|---|---|
@@ -177,8 +180,7 @@ exposure for the Express family only).
 Window 1 holds the per-pixel display-mode lookup: entries of two bytes, entry n at address 2 * n. **Established**:
 `lightSetDisplayMode` writes address 0 (high) / 2n (low) through selectors 5 and 4, then two bytes (high, low of a 16-bit
 mode value) through selector 1; `light_read_displaymodes` reads 0x40 entries (0x80 bytes); `initVC1` writes 0x40 zero bytes after setting
-the address to 0 (32 entries), and the retrace handler walks 32 swap slots. How many entries the chip has: the ide read-back test ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)) expects 64, all 16 bits wide (software expectation); more than 64: **unknown**. The first 32 start out zero, and the mode value's meaning (which buffer, which colour-map bank) is
-**unknown**, except one bit: the kernel's retrace handler (`lightRetraceHandler`, `light_retrace.o`) sets or clears bit 1 of the
+the address to 0 (32 entries), and the retrace handler walks 32 swap slots. How many entries the chip has: the ide read-back test ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)) expects 64, all 16 bits wide (software expectation); more than 64: **unknown**. The first 32 start out zero, and the mode value's meaning is **unknown** except where [the mode-word layout](did-xmap.md) records it (bits 3:2 bank, 7:4 offset, 9:8 always set; bit 0 and bits 14:12 unknown), and one bit: the kernel's retrace handler (`lightRetraceHandler`, `light_retrace.o`) sets or clears bit 1 of the
 second byte of the entry that a pending swap-buffer request names, once the request counts down to zero at vertical retrace.
 Bit 1 of that byte selects between the two image buffers of a double-buffered window, **inferred** from its use only for
 `lightSchedSwapBuf` requests.
@@ -190,7 +192,7 @@ Added from the kernel retrace and cursor code and the X server (IRIX 5.3 and 6.5
 - **Every window is read, not only written (established).** `light_read_displaymodes` reads 0x40 two-byte entries from window 1, `light_read_scan` reads the frame and line tables from window 2 after loading their pointers from register 0x40 and 0x41 of window 0, `light_read_auxmapindex` reads register 0x62, and `lightReadDisplay` copies all of them to user space (request 20006). A model must return what was stored.
 - **Read cycle (established for the sequences, inferred for the cause).** A single byte is read with `CONFIGSEL`, a GO read of `RWVC1` whose value is ignored, a delay and a read of `RWVC1`. A run of bytes is read with one ignored GO read and then only GO reads, one per byte. Both are consistent with a GO read that returns the byte fetched by the previous GO read and starts the next fetch (advancing the address counter), and a plain read that returns the byte of the last fetch. A model where a GO read returns and advances at once would make every bulk reader lose its first byte.
 - **The address counter is readable (established).** The retrace handler and `lightPositionCursor` select `CONFIGSEL` 4, read, and select 5, read, to learn the low and high bytes of the counter, then write the same bytes back (the low byte is stored again unchanged right after the read). `CONFIGSEL` itself is read first and restored last. A flat counter that reads back what the last write or auto-increment left satisfies this.
-- **The odd-address workaround (established as a sequence, inferred as a mechanism).** If the saved low byte is odd and the saved selector is 1 or 2, the handler first sets the address to 0x0080 and reads window 0 once, and when it has finished steps the counter back by one and writes that byte through the saved window. The byte it writes was read from register 0x80, so for the restore to be harmless register 0x80 must read as the last byte transferred through any data window (a data latch). **Unknown:** whether register 0x80 exists in the file otherwise; no shipped code writes it.
+- **The odd-address workaround (established as a sequence, inferred as a mechanism).** If the saved low byte is odd and the saved selector is 1 or 2, the handler first sets the address to 0x0080 and reads window 0 once, and when it has finished steps the counter back by one and writes that byte through the saved window. The byte it writes was read from register 0x80, so for the restore to be harmless register 0x80 must read as the last byte transferred through any data window (a data latch). The handler reads register 0x80 only after a window transfer has already run, so the latch has normally been loaded; its value before any transfer is **unknown** and does not matter to shipped code, which reaches that path only after early initialisation. Whether register 0x80 exists in the file otherwise is **unknown**; no shipped code writes it, and the data sheet would settle it.
 - **The X server initialises the VC1 itself.** After the kernel it rewrites registers 0x40 to 0x45 and 0x60 to 0x63 and loads the SRAM at other addresses; the values are on the board page. The register meanings are unchanged ("unknown"); a model that stores and returns them is enough for software, and the display-id mechanism that turns the tables into a colour-map bank and buffer per pixel remains the open question below.
 
 ## What the PROM does with it
