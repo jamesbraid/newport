@@ -57,7 +57,7 @@ GO starts a read cycle (see below). A qtest can discriminate: a drawing register
 register written at GO draws; reading GO draws too.
 
 **Byte lanes.** Every access is a 32-bit load or store; the kernel and the X server driver issue only 32-bit loads and stores at the configuration
-offsets 0x4790 to 0x4ff0, and the PROM and kernel use only 32-bit accesses everywhere. Values are big-endian words as the CPU sees them.
+offsets 0x4790 to 0x47ff and their GO aliases (0x4f90 to 0x4fff), and the PROM and kernel use only 32-bit accesses everywhere. Values are big-endian words as the CPU sees them.
 
 ## Busy handling
 
@@ -100,6 +100,8 @@ All established from what the shipped code issues; the chip's behaviour for comm
 
 The X server issues more command words (0x329 and 0x80329 with the operation and colour in `XSTATE`, 0x1, 0x121, 0x921, 0x200121, 0x2000a9, 0x2000ab, 0x5a1 to 0x5b9 and others) and reads back more state; they are tabulated with their callers on the [board page](../../platforms/lg1/README.md#x-server-the-drawing-commands-it-issues) and the words are CMD_ constants in the [register list](registers.md).
 
+**Approximation: dither matrix.** REX1's own ordered-dither matrix is unknown ([shaded drawing](shaded-drawing.md#2-colour-to-pixel-truncation-or-dither)). The sgi-origami engine dithers with REX3's 4 by 4 Bayer matrix, which is also the table the generic software path of the IRIX library holds, so no shipped software tells it from the chip's. A REX1 data sheet or a captured frame of a dithered fill from a board would replace it.
+
 The IRIX 6.2 OpenGL library's shaded draws (colour modes, dither, the slope registers), its buffer, mask and clip state and its lines are on [shaded drawing](shaded-drawing.md), [GL context state](gl-context-state.md) and [true lines](true-lines.md).
 
 Pixel result, where the code makes it clear: the rectangle commands set every pixel in the closed range [XSTARTI, XENDI] x
@@ -107,8 +109,7 @@ Pixel result, where the code makes it clear: the rectangle commands set every pi
 YENDI = 767 through the stored 767 - y form). A pattern draw with ENZPATTERN and XYCONTINUE writes one row per `ZPATTERN` GO
 write: pattern bit 31 maps to the start x, bit 30 to x+1, and so on up to the span end; one-bits are painted with the
 foreground colour; zero-bits leave the pixel unchanged (no ZOPAQUE) in the shipped kernel and PROM, and take `COLORBACK` with
-ZOPAQUE (NetBSD only). After each `ZPATTERN` write y moves one row toward `YENDI` (see [Y origin](#y-origin)) and x returns to the start (the `XYCONTINUE` state). Established for the shipped use; the exact y-step rule
-at the screen edge is unknown.
+ZOPAQUE (NetBSD only). After each `ZPATTERN` write y moves one row toward `YENDI` (see [Y origin](#y-origin)) and x returns to the start (the `XYCONTINUE` state). Established for the shipped use. The PROM and kernel glyph writers set `YENDI` to 0, so rows toward the edge stop there; what the engine does with a `ZPATTERN` write after the last row the range allows, including past stored row 0 or 767, is unknown, and no shipped caller was found that sends one (not checked for every caller). A board test of one extra `ZPATTERN` write past `YENDI` would settle it.
 
 The copy: source x and y are the destination's plus the `XYMOVE` halves (source minus destination, settled by the X server's copy routine, which also runs the engine from `YSTARTI` to a smaller `YENDI` when the source is above the destination); the copy direction is chosen by software so
 overlapping copies work (the PROM and NetBSD arrange start and end y so that the engine runs the right way; the X server's window move sends start above end on either axis and orders its boxes as well, see [window moves](../../platforms/lg1/window-move.md)), so the model must walk each axis from start toward end, not in ascending order, and read source pixels as they stand.
@@ -121,7 +122,7 @@ overlapping copies work (the PROM and NetBSD arrange start and end y so that the
 
 Settled 2026-11-23 after the Indigo emulator session found the PROM console upside down with display row = 767 - stored y.
 Stored y is the display row counted from the top of the screen (origin top-left, display row = stored y). Grade: **inferred**
-(every software fact below is established; the hardware origin follows from them, and no manual or measurement states it).
+(every software fact below is established; the hardware origin follows from them, and no manual or measurement states it). The REX1 data sheet, or a frame captured from a real Entry board showing which way its first glyph row lands, would confirm it; neither is held.
 
 1. **The PROM's console y counts up.** The repaint loop (0xbfc30154, 4.0.5D) starts a pass at the window's base y plus rows times
    line pitch plus 2 and subtracts the pitch before each row, so the first (top) text row has the largest y. Established.
@@ -178,7 +179,7 @@ Purpose: inferred to tell which of two pixel-memory arrangements, or none, the b
 reports itself through `CONFIGMODE` bits 7:4 on boards that can. No object read afterwards uses the byte (the kernel copies it out
 through the board-info call), and which arrangement each outcome means is unknown. A model needs RWAUX1 as a data port for these
 three words, one 4-pixel quad at stored row 0 and the pair-select behaviour of the second write; outcome 0 or 1 both satisfy every
-shipped reader, so choosing one is an approximation to state.
+shipped reader, so choosing one is an approximation to state. The sgi-origami engine takes outcome 0: the pair write replaces only the last two pixels of the quad. Its limitation is that command bit 16 and `AUX1` bit 8 are not modelled as a compare. A REX1 data sheet naming the compare, or a board-info consumer that reads the stored byte (none is known), would settle which arrangement each outcome means.
 
 ### What each shipped routine does per call
 
@@ -235,7 +236,7 @@ boot in the model shows no graphics diagnostic failure). The dispatch is at `0xb
 "VC1 power on test failed", "Bt479 power on test failed") are not printed during this call (see the call order below).
 
 The REX part (`0xbfc05f88` to `0xbfc06264`) runs twice, with the pattern 0x55555555 and then 0xaaaaaaaa. For each register it stores the whole pattern at the write offset, stores 0 at the GO alias
-(`+0x800`, or `+0x814` for XSTATE) three times to flush the write, reads the read offset and compares with `(pattern & mask) << shift`:
+(`+0x800`, the `COMMAND` GO alias, for every row but XSTATE) three times to flush the write, reads the read offset and compares with `(pattern & mask) << shift`:
 
 | Name the PROM prints | Write | Read | Mask | Shift |
 |---|---|---|---|---|
@@ -254,9 +255,11 @@ The REX part (`0xbfc05f88` to `0xbfc06264`) runs twice, with the pattern 0x55555
 | COLORREDI | 0x038 | 0x03c | 0xff | 11 |
 | ZPATTERN | 0x060 | 0x060 | 0xffffffff | 0 |
 
-**What the model does wrong, and the one gap (observed).** A model run of 4.0.5G with the Entry board fitted read back every row correctly except AUX1, which the model stores as a full 32-bit word (read
-0x55555555 and 0xaaaaaaaa, expected 0x155 and 0x2aa), so the REX part fails and the PROM prints "Graphics diagnostic *FAILED*". The cure is a ten-bit AUX1. **The failure is not expected hardware behaviour (inferred):** the PROM shipped on working boards,
-which must pass this test; the model is missing the register width. Which rows matched, and that AUX1 alone differed, come from a trace of our own model's accesses, not from a board. The run stopped there, so the routine's second and third parts did not run. They are read, not observed. The VC1 read-back test (helper `0xbfc07400`, width table `0xbfc072b0`, 14 internal registers and entry 0 of window 1, each written
+The XSTATE row (`0xbfc05f04`) flushes differently: it stores 0 three times at `+0x814`, the GO alias of `XSTART` (0x014), not of `XSTATE` (whose own alias is 0x808). A GO-alias store also runs the latched command, so the flush is the same (read in the 4.0.5G image, **established** [binary]).
+
+**What an earlier model got wrong (observed).** A model run of 4.0.5G with the Entry board fitted read back every row correctly except AUX1, which that model stored as a full 32-bit word (read
+0x55555555 and 0xaaaaaaaa, expected 0x155 and 0x2aa), so the REX part failed and the PROM printed "Graphics diagnostic *FAILED*". The sgi-origami engine now keeps AUX1 to ten bits (its register table masks it with 0x3ff); the run was not repeated here, so the pass is unobserved. **The failure was not expected hardware behaviour (inferred):** the PROM shipped on working boards,
+which must pass this test; that model was missing the register width. Which rows matched, and that AUX1 alone differed, come from a trace of our own model's accesses, not from a board. The run stopped there, so the routine's second and third parts did not run. They are read, not observed. The VC1 read-back test (helper `0xbfc07400`, width table `0xbfc072b0`, 14 internal registers and entry 0 of window 1, each written
 with 0x5555 and 0xaaaa) was read in full against the 4.0.5G image and the ide source and its widths are listed and graded on the
 [VC1 page](../vc1/README.md#read-back-widths-the-prom-and-ide-power-on-tests): a model that keeps the VC1 registers as plain bytes fails
 the 11, 12 and 3-bit rows.
@@ -295,7 +298,7 @@ One FIFO interrupt on GIO line 0 (INT2 local 0 bit 0) and, as an input to the CP
 
 ## DMA and descriptor formats
 
-REX1 has no descriptor format. Pixel DMA is the memory controller's virtual-DMA engine moving user pixels to the board's host-data port, with `CONFIGMODE` held at 0x807fe000 for the transfer ([What IRIX does after init](#what-irix-does-after-init)); the MC's self-test DMA is in the board page's [probe and initialisation](../../platforms/lg1/README.md#kernel-probe-and-initialisation). **Established** for what the kernel programs; which board register the MC writes into is not read, see the open questions. Would be settled by the MC virtual-DMA specification and a trace of the transfer.
+REX1 has no descriptor format. Pixel DMA is the memory controller's virtual-DMA engine moving user pixels to the board's host-data port, with `CONFIGMODE` held at 0x807fe000 for the transfer ([What IRIX does after init](#what-irix-does-after-init)); the MC's self-test DMA is in the board page's [probe and initialisation](../../platforms/lg1/README.md#kernel-probe-and-initialisation). **Established** for what the kernel programs. The memory controller writes into `RWAUX1` GO (0x870): the descriptor's board word is the physical address of that register (0x1f3f0870 for the first head, 0x1f3f8870 for the second), and the X server supplies the 0x870 ([pixel DMA on the board page](../../platforms/lg1/README.md#review-2026-11-23-of-this-section)). The DMA engine's own register behaviour is the memory controller's.
 
 ## Errors, timing and ordering
 
@@ -309,7 +312,7 @@ The REX1 is the LSI Logic gate array on the GIO32 half of the board; the frame b
 
 ## Errata and driver workarounds
 
-Driver workarounds seen in IRIX: the X server loads `XENDI` four higher and shifts `XYWIN` for a leftward copy that starts below x 4 ([LG1 window moves](../../platforms/lg1/window-move.md)); the PROM and kernel wait for `CONFIGMODE` bit 0 before every group of stores; no workaround is known for `INITFRAC`, whose effect is unknown ([span and pattern rules](span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000)). Whether the copy workaround hides a chip fault is **inferred** only. No chip errata are held. Unknown: REX1 errata; would be settled by the data sheet or an LSI Logic note.
+Driver workarounds seen in IRIX: the X server loads `XENDI` four higher and shifts `XYWIN` for a leftward copy that starts below x 4 ([LG1 window moves](../../platforms/lg1/window-move.md)); the PROM and kernel wait for `CONFIGMODE` bit 0 before every group of stores; no workaround is known for `INITFRAC`: no shipped software or published source depends on what it does, and the board test that would settle it is on [span and pattern rules](span-and-pattern-rules.md#2-initfrac-command-bit-18-0x40000). Whether the copy workaround hides a chip fault is **inferred** only. No chip errata are held. Unknown: REX1 errata; would be settled by the data sheet or an LSI Logic note.
 
 ## Open
 
@@ -357,10 +360,10 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | 0x8 | XSTATE | Established. The state word that `rexClear` loads with 0x03ff0000 at 0x104 and 0x160, the same value before each of its two clear passes. `lightPcxSwap` neither saves nor restores it. |
 | 0xc | XSTARTI | Established. The integer x start. `rexClear` zeroes it at 0x108 and 0x164, `light_sboxfi` stores the left edge at 0x170, `light_pnt2i` stores the point's x at 0x1ac and `light_drawbitmap` stores the glyph's left edge at 0x220; the plain register is not part of a saved context. |
 | 0x14 | XSTART | Established. The x start, held in two banks. `lightPcxSwap` (`light.o`) saves it twice, at 0xdb4 into context slot 0 before and at 0xe2c into slot 40 after the `TOGGLECTXT` (0x47f4) store at 0xe04, and restores both copies (at 0xfb0 and 0x1024). |
-| 0x18 | XENDF | Established. The fractional x end. `lightPcxSwap` (`light.o`) saves it at 0xe6c into context slot 72 and restores it at 0xf7c The kernel's own draws program the integer end 0x84, so only the context switch touches this one. |
+| 0x18 | XENDF | Established. The x end as the engine holds it (integer in bits 22:11, as the register list says); the header's name says fraction, but the ide test shows a write to `XENDI` reading back here shifted left 11, so it is not a separate fraction field. `lightPcxSwap` (`light.o`) saves it at 0xe6c into context slot 72 and restores it at 0xf7c The kernel's own draws program the integer end 0x84, so only the context switch touches this one. |
 | 0x1c | YSTARTI | Established. The integer y start. `rexClear` zeroes it at 0x10c and 0x168, `light_sboxfi` stores the flipped top edge `767 - y2` at 0x16c, `light_pnt2i` stores `767 - y` at 0x1b0 and `light_drawbitmap` stores the glyph's edge at 0x224. The text port counts rows from the top of a 768-row screen, REX1 from the bottom. |
 | 0x24 | YSTART | Established. The y start, held in two banks. `lightPcxSwap` (`light.o`) saves it twice, at 0xdbc into context slot 4 before and at 0xe34 into slot 44 after the `TOGGLECTXT` (0x47f4) store at 0xe04, and restores both copies (at 0xfb8 and 0x102c). |
-| 0x28 | YENDF | Established. The fractional y end. `lightPcxSwap` (`light.o`) saves it at 0xe74 into context slot 76 and restores it at 0xf84. The text port programs the integer end 0x88 instead, so only the context switch touches this one. |
+| 0x28 | YENDF | Established. The y end as the engine holds it (integer in bits 22:11; not a separate fraction, see XENDF). `lightPcxSwap` (`light.o`) saves it at 0xe74 into context slot 76 and restores it at 0xf84. The text port programs the integer end 0x88 instead, so only the context switch touches this one. |
 | 0x2c | XSAVE | Established. The x save word, held in two banks. `lightPcxSwap` (`light.o`) saves it twice, at 0xdf4 into context slot 32 before and at 0xe9c into slot 96 after the `TOGGLECTXT` (0x47f4) store at 0xe04, and restores both copies (at 0x1084 and 0xff0). |
 | 0x30 | MINORSLOPE | Established. The minor slope of a line. `lightPcxSwap` (`light.o`) saves it at 0xea4 into context slot 100 and restores it at 0x108c It is read at 0xea4, right after XSAVE's second copy (0x2c) and ahead of 0x34. |
 | 0x34 | XYMOVE | Established. The copy-displacement word. `lightPcxSwap` (`light.o`) saves it at 0xeac into context slot 104 and restores it at 0x1094. It is read at 0xeac, right after MINORSLOPE (0x30) and ahead of COLORBACK (0x5c). |
