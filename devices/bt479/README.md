@@ -14,7 +14,8 @@ IP20 PROM 4.0.5D function at 0xbfc100e0 (and the helper it calls near 0xbfc0fb84
 driver). A photograph of an LG1 board shows a Brooktree-marked package ("Bt", observed) and, separately, a package marked
 `L1A6651 LUT1 REV A` (observed): both appear on the board that the photo shows; which of the two a revision-below-2 board
 actually populates is not settled by the photograph, so the board-revision rule above is the software's, not a hardware
-fact (**inferred**). The Bt479 data sheet is the part's entry (document L479001 Rev. E, marked preliminary, pages 4-481 to 4-499) in the 1991 Brooktree Product Databook, held in the Library;
+fact (**inferred**). A legible photograph of a revision 0 or 1 board's colour-map package, or the Entry board's parts list, would settle it; none is held. The
+model's revision switch follows the software rule, which is all shipped code can tell apart. The Bt479 data sheet is the part's entry (document L479001 Rev. E, marked preliminary, pages 4-481 to 4-499) in the 1991 Brooktree Product Databook, held in the Library;
 cited below as the data sheet. It describes the part, so what it says is established for the part and inferred for this board.
 
 ## Port protocol
@@ -31,6 +32,8 @@ read the GO alias. The indices the shipped code uses:
 | 6 | command: written after an index of 0x82 on selector 0 | below |
 
 Index 4 and 5 are never used with the colour map by shipped code. Index 7 is not used at all.
+
+**Reads.** The data sheet (Table 1 and the control-register text, pages 4-482, 4-483 and 4-485) lets the processor read the address register at any time without changing it (selects 0 and 3 are the part's write-mode and read-mode views of the one register), the pixel read mask directly (select 2), and a control register (select 6) at the address the address register holds, which then steps by one. Established for the part. Shipped code never reads selects 0, 2 or 6: the kernel, PROM and the colour-map test read only select 1, and only the ide command that prints one chosen element (`rbt`) can read any index, printing the byte with no expected value. So these three read results are the part's behaviour, not a software expectation (inferred for the board). A model that returns 0 for a select 6 read on this variant departs from the data sheet; no shipped reader sees it.
 
 ## Bank select (Bt479 variant)
 
@@ -134,8 +137,8 @@ Seen in the code and the data sheet, **inferred** unless noted: `CONFIGSEL` carr
 ## qtest hooks
 
 A register-contract test for a model can check: after `CONFIGSEL` 0 <- n, three writes to selector 1 and `CONFIGSEL` 3 <- n
-with three reads from selector 1, the same bytes come back (inferred: this is what `light_read_bt_colormaps` assumes); the
-GO alias must not change a read value that was latched by the previous GO read (unknown, not tested by software).
+with three reads from selector 1, the same bytes come back (inferred: this is what `light_read_bt_colormaps` assumes); a
+GO read starts a read cycle and returns the byte the previous cycle fetched, while a SET read starts none and returns the last fetched byte (inferred from the dropped first GO read before every readback and the SET-then-GO pairs the PROM and ide test issue; see [the off-chip ports](../rex1/README.md#the-off-chip-ports)). So a GO read does replace the value the previous GO read latched; no shipped code reads the same component twice to test it.
 
 ## What NetBSD does
 
