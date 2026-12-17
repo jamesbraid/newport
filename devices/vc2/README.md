@@ -32,7 +32,7 @@ The colour-map (CMAP) specification is not held, so what the colour map does wit
 | Question | Answer | Grade |
 |---|---|---|
 | What does a real Indy return for the VC2 configuration read (revision bits 7:5, temperature high byte, soft reset) and the CMAP revision register? | Published `gfxinfo` transcripts of real Indys print the decoded revisions: VC2 revision A in every transcript found, with REX3 revision B, XMAP9 revision A, and CMAP revision C or D and Bt445 revision A or D (board revision 3 or 6), for example the R5000 Indy at [hardware.majix.org](https://hardware.majix.org/computers/sgi.indy/indy5k.shtml): "NG1 revision 6, REX3 revision B, VC2 revision A, MC revision C, xmap9 revision A, cmap revision D, bt445 revision D". Taking the printed letter as the code plus 'A', VC2 reads revision code 0 (matching the specification's 000 for the first revision). No transcript shows the raw configuration word, so its temperature field and the reset-state bits are unknown, as is which bit range the software keeps: the PROM and the standalone Newport library both keep `(config >> 2) & 0xf`, while the specification and a diagnostic header put the revision at bits 7:5. Unknown: the raw configuration word an Indy returns (revision field position, temperature byte, reset-state bits); would be settled by a published transcript that prints the raw VC2 register 0x1f (a hardware diagnostic dump), or by a read of index 0x1f on an Indy. The CMAP revision register is bits 2:0 chip revision and bits 7:4 board-revision straps on the first chip and the monitor type on the second ([colour map page](../cmap/README.md)). | revision letters observed (published transcripts); raw read value unknown |
-| What are the configuration register's low bits? | Bit 0 normal operation (0 holds soft reset), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, per the diagnostic header; the PROM writes 0x0001 to release reset. The diagnostic's printed decode of bits 3 to 6 disagrees with its own header, so treat those low. | software expectation; low confidence on 3 to 6 |
+| What are the configuration register's low bits? | Bit 0 normal operation (0 holds soft reset), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, per the diagnostic header; the PROM writes 0x0001 to release reset. The specification gives the same bits 0 to 4 and puts the revision code in bits 7:5, so bits 5 and 6 are revision bits, not flags. A diagnostic's printed decode of bits 3 to 6 labels them as two display-ID underflow flags, a video-timing underflow flag and one revision bit; it contradicts both the specification and that diagnostic's own header, and no shipped software reads those bits except that diagnostic, so the specification governs. | established (specification, with the header and the kernel's use of bits 0 and 1); the diagnostic's decode is a mistake |
 | How does the cursor y term enter the position? | The kernel writes `y - hoty - (b164 - b168) + 31` to the Cursor Y register (index 3) and `x - hotx + 29` to index 2; the two bookkeeping words start equal and `b164` is rewritten as 1024 minus a timing field, so the term is 0 for a 1024-line mode and shifts the cursor with the visible-line offset otherwise. [Position](#position) | established for the code; purpose inferred |
 
 ## Answer
@@ -99,7 +99,7 @@ Word addresses, **established** for the values written. The bounds of each table
 
 64 x 64 x 1: four words per row (columns 0 to 15, 16 to 31, 32 to 47, 48 to 63; column 0 in bit 15 of the first), 64 rows, 256 words
 (specification figure). Only the ide diagnostic `ng1vc2cursormode` writes the mode; it loads 256 words at 0x500 and sets
-control bit 9. Which pixel code a set bit gives is **unknown** (see [open](#open)).
+control bit 9. Which pixel code a set bit gives is **unknown** (see [open](#open)). The specification's block diagram shows the same two-bit output for both sizes and gives no 64 x 64 path; the diagnostic loads a glyph and sets the mode bit, loads no colours and prints nothing about the result, so no shipped code settles it.
 
 Glyph evidence beyond the figure, **established** as software expectation:
 
@@ -164,8 +164,9 @@ revision is above 0xa, else `_r3`). **Established** (table bytes compared and th
 tables and still writes `x - hotx + 29`: `newportPositionCursor` has no revision term, and the hot spot words are set only by the
 21001 request (and restored by a context swap). IRIX therefore uses one offset for both leads, where Linux switches by 8 pixels. That the 8 pixels are the
 difference in the cursor origin is **inferred** from Linux alone and is not supported by IRIX; either IRIX is 8 pixels off on revision 3
-or the lead does not set the origin by itself. Which is **unknown**. The specification's own figure for the lead is 20 units (31 pixels
-plus 4 half-rate cycles of pipe delay), which neither set matches.
+or the lead does not set the origin by itself. The specification's own relation (below) predicts the Linux shift, which makes IRIX 8 pixels off on a revision 3 board the simpler reading, but it is only **inferred** and no source reports how IRIX looks there. Which is **unknown**: Linux's comment on the revision-3 case says only that the author does not know which revisions are affected, so it reads as an observation on a revision 3 board; a revision 3 board running IRIX, or the VC2 state tables, would settle it. The specification's own figure for the lead is 20 units (31 pixels
+plus 4 half-rate cycles of pipe delay), which neither set matches. Decoding every shipped table (19) gives a lead of 18 units in the unsuffixed
+and `_r4` tables, 14 in the `_r3` ones and 17 in `n1024_70_r3`, so one unit is two pixels and a four-unit step is the 8 pixels of Linux's change.
 
 ## Hot spot
 
@@ -251,8 +252,7 @@ no acknowledge, chip-select width 4) and a byte store of **7** at `DCBDATA0`+3; 
 and send the three colours back to back before the 3. The X server (`rex3DisplayCursor`) repeats the whole 7, address, colour, 3 sequence
 for each of its three entries. **Established** (kernel `initNg1Cursor`, X server, and the PROM routine at 0xbfc1d9ac to 0xbfc1dac0). The PROM source comments say writing the table needs the
 composite blanking disabled and calls 7 that state, and 3 the normal one ("trip on half full"), so CRS 3 is the colour-map command
-register with a bit that holds blanking off during a load: **inferred** from comments, no colour-map specification held. That the
-address auto-increments after each RGB triple (the PROM and kernel rely on it for entries 0x1CE0 to 0x1CE2) is likewise **inferred**.
+register with a bit that holds blanking off during a load: **inferred** from comments for what the board wires to the forced input, and **established** for the register itself by the colour-map part's data sheet ([command values 7 and 3](../cmap/README.md#host-access)). The address increments after each blue byte, **established** by the same data sheet (the PROM and kernel rely on it for entries 0x1CE0 to 0x1CE2).
 
 ## What a model has to do
 
@@ -321,7 +321,7 @@ To change monitor: clear the cursor, DID, video-timing, vertical-interrupt, gens
 
 The VC2 is not a bus master; it reads three tables in its own RAM, which the host fills ([RAM map](#ram-map-the-irix-software-uses)). The cursor glyph is in [Glyph format](#glyph-format). **Established** for both tables below (specification p. 17 to 22, read as text and as the printed figures); the PROM's frame and line tables ([where the tables live](../../platforms/newport/prom-bringup.md#where-the-tables-live)) were not decoded against this grammar.
 
-**Video timing** (entry pointer, index 0). Terms: a *state* is the value of 21 timing channels in three groups of seven (A = channels 20 to 14, B = 13 to 7, C = 6 to 0; the channel table lists channel 7 under C, which disagrees with its own group range); a *state run* is a state and a duration; a *line* is a list of state runs; a *line sequence* is a circular chain of lines. Each duration counts 2-pixel clocks, at most 127.
+**Video timing** (entry pointer, index 0). Terms: a *state* is the value of 21 timing channels in three groups of seven (A = channels 20 to 14, B = 13 to 7, C = 6 to 0; the specification's channel table lists channel 7 under C, which cannot be right: its own definition is state B = channels 13 to 7 and state C = channels 6 to 0, the table names six channels for B's seven slots and eight for C's seven, so the group range governs and channel 7 is in B, **inferred**); a *state run* is a state and a duration; a *line* is a list of state runs; a *line sequence* is a circular chain of lines. Each duration counts 2-pixel clocks, at most 127.
 
 - *Frame table:* a list of two-word entries, each a RAM pointer to a line sequence and a count of lines (individual lines, not cycles of the sequence); a count of 0 ends the frame and the generator restarts at the top.
 - *Line table:* per state run, one or two 16-bit words. First word: bit 15 end-of-line flag, bits 14:8 duration, bit 7 set when no second word follows (clear when state B and C follow), bits 6:0 state A. Second word, when present: bit 15 equal to the first word's end flag, bits 14:8 state B, bit 7 always 1, bits 6:0 state C. If B and C do not change, the second word is left out. After the last run of a line comes one word, the RAM pointer of the next line in the sequence; a line may point to itself, and the existing tables always do. A typical monitor takes about 150 words, NTSC or PAL about 300.
@@ -361,7 +361,7 @@ All **established** (specification p. 11 to 16, 24 and 25) unless marked.
 | 5 | spare | none |
 
 - Cursor bits (two per pixel, two pixels wide) and display IDs (five bits, two pixels wide) go to the XMAP9 pair ([XMAP9](../xmap9/README.md#wiring-on-the-newport-board)). Cursor-position lead and the 29-pixel offset by board revision are in [where the constant 29 comes from](#where-the-constant-29-comes-from).
-- Polarity and function of every channel are programmable per table; **inferred** that the shipped tables follow the listed assignment (the cursor-lead and display-ID decoding in this repository fits it; the channel bits of the shipped tables were not decoded).
+- Polarity and function of every channel are programmable per table. The channel bits of every shipped table were decoded: in all 19 tables the visible line asserts the visible-line and RO1 display-enable channels (14 and 16) on the same count, after the cursor-position channel (15) by the lead above; the XMAP9 blanking (6) follows one count later and the colour-map blanking (9) moves with it (in the two Mitsubishi high-resolution tables XMAP9 blanking moves with the visible-line channel and the colour map one count after); the RAMDAC blanking (20) follows, and the sync channels (19, 3, 2) pulse once per line. That is the behaviour the listed assignment gives each channel, so the assignment is **inferred** to hold for the shipped tables; only a schematic or the state tables would prove it. The spare channel 5 switches with the horizontal sync in some revision 3 tables (the 70 Hz 1024 and the 1280 ones), which the specification's table does not explain.
 
 ## Errata and driver workarounds
 
@@ -397,16 +397,20 @@ Checklist: complete
 Entered in [questions](../../questions/README.md#vc2-cursor).
 
 - **Origin of the X offset for each board.** Both IRIX and Linux use 29, Linux 21 on board revision 3, and the PROM tables for revision 3
-  put the position channel 8 pixels later. Unknown: what the IRIX kernel's tables do on revision 3, and the exact relation between the
-  position-channel lead and the cursor origin. Would settle it: decoding the kernel's timing tables in `newport_init.o` and the
-  `HPOS` position in them; a published description of the VC2's internal pixel counter.
+  put the position channel 8 pixels later. Unknown: whether IRIX's cursor sits 8 pixels off on revision 3 (the kernel's tables are the `_r3` set there, [above](#where-the-constant-29-comes-from)),
+  and the exact relation between the position-channel lead and the cursor origin. Would settle it: a revision 3 board running IRIX,
+  or a published description of the VC2's internal pixel counter.
 - **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification gives a maximum of 2047 for X in
   the text and 4095 in the register table (and 2047 for Y). What the chip does with a larger or negative (wrapped) value is unknown.
-  IRIX can produce such values: a pointer at x = 0 with a hot spot of 31 gives -2 before the 16-bit mask.
+  IRIX can produce such values: a pointer at x = 0 with a hot spot of 31 gives -2 before the 16-bit mask. Would settle it: a board test that
+  writes X values above 2047 and values just below zero (0xfffe) and watches where the glyph appears, or the VC2 state tables, which are not held.
 - **64 x 64 x 1 colour.** Which two-bit code a set bit in the one plane drives, and which of `CURA` and `CURB` bit it uses. The
-  specification does not say. Only the ide diagnostic uses the mode.
+  specification does not say. Only the ide diagnostic uses the mode. Would settle it: a board running that diagnostic and a look at which
+  of the cursor colour-map entries 0x1CE1 to 0x1CE3 the glyph shows, or the VC2 state tables (not held).
 - **Crosshair appearance.** Line width, whether the full screen is covered in both axes, and its colour code are specified only as
-  "full screen crosshair". The X server's selection of the mode is inferred.
+  "full screen crosshair". The X server's selection of the mode is inferred. The one hardware fact is the specification's block diagram, which feeds
+  the crosshair into the same two-bit output as code 01, so code 1 is **inferred**; the ide command that selects the mode loads no colours, and the
+  X server loads the three cursor colours whenever it changes the cursor. A board running either would settle it.
 - **X server glyph rows below the cursor height.** `rex3DisplayCursor` copies at most 32 rows of the cursor; whether the buffer's
   other rows are cleared before it is loaded was not read.
 - **Configuration revision.** The VC2 revision comes from index 0x1f bits 7 to 5 (000 for the first revision per the specification);
