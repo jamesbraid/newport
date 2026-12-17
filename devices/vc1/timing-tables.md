@@ -156,7 +156,7 @@ themselves mark.
   run in turn. **Inferred** from the addresses alone.
 - **The frame table is a header byte and three-byte records.** The header is 3 in both tables. Each record is a line count and a 16-bit big-endian address of a
   program. In the kernel table the records are 45 at 0x000, 1 at 0x013, 2 at 0x034, 38 at 0x046, 1 at 0x05a, six of 120 at 0x05a, 47 at 0x1f4, 1 at 0x022 and 2 at 0x222, and one
-  byte (0x01) follows. The PROM's are the same through the 47-line record, then 1 at 0x026, and the two bytes 0x03 0x00 follow. Every record address is a program start, in both.
+  byte (0x01) follows. The PROM's have the same line counts through the 47-line record but, because its programs are longer, other addresses: 45 at 0x000, 1 at 0x015, 2 at 0x03a, 38 at 0x04e, 1 at 0x064, six of 120 at 0x064 and 47 at 0x204; then 1 at 0x026 (it has no 2-line record after it), and the two bytes 0x03 0x00 follow. Every record address is a program start, in both.
   **Inferred**; the trailing bytes are **unknown**.
 - **The 120-line records fit the ring.** 120 is a multiple of 8, and the six records that use the ring all have it. Read as: a record runs its count of lines through the
   ring, so the line count is in whole turns of the ring. **Inferred.**

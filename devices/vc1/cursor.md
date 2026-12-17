@@ -80,7 +80,7 @@ makes it visible; no shipped code sets one without the other.
 - A pixel is `(plane 1 bit << 1) | plane 0 bit`: 0 is transparent, 1 to 3 select a colour. In the common builder branch plane 0 is
   `source AND mask` and plane 1 is `NOT source AND mask`, so an X cursor's foreground pixels are code 1 and background pixels code 2. In
   the other branch (taken when a field of the cursor record is non-zero, not decoded) plane 0 is the first bitmap and plane 1 the XOR of the two.
-- Widths below 32 are masked on the right. Rows beyond a shorter cursor's height: **unknown** (the buffer's clearing was not read).
+- Widths below 32 are masked on the right. Rows beyond a shorter cursor's height are zero, so transparent: the 6.5 `lg1mc.so` builder (`nfbRealizeCursor`, 0x5f108c70) allocates the 256-byte buffer and zeroes it (a fill call with value 0 and length 256 at 0x5f108cec) before it writes `min(height, 32)` rows of both planes; `rexInstallCursor` (0x5f1027cc) then copies the 256 bytes to the SRAM glyph. **Established** [binary].
 
 The kernel clears the glyph (256 zero bytes at 0x3000 for itself; the server clears 0x0700 to 0x07ff in `rexCursorInit`). A model that
 stores SRAM bytes and draws the glyph from where register 0x20 points needs no other rule. The row order (row 0 at the top) is **inferred**:

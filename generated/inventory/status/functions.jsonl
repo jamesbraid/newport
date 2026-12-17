@@ -223,7 +223,7 @@
 {"doc":"platforms/lg1/window-move.md#what-repaints-the-area-the-window-left","grade":"named-only","row":9256,"section":"What repaints the area the window left","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":9265,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
 {"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":9266,"section":"X server: the drawing commands it issues","state":"To do"}
-{"doc":"questions/README.md#x-server-glyph-buffer-rows-and-the-third-cursor-colour","grade":"named-only","row":9270,"section":"X server glyph buffer rows and the third cursor colour","state":"To do"}
+{"doc":"devices/vc1/cursor.md#glyph-format","grade":"named-only","row":9270,"section":"Glyph format","state":"To do"}
 {"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":9272,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
 {"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":9273,"section":"X server: the drawing commands it issues","state":"To do"}
 {"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":9275,"section":"X server: the drawing commands it issues","state":"To do"}
@@ -288,7 +288,7 @@
 {"doc":"devices/rex3/byte-lanes.md#what-the-drivers-do-on-a-big-endian-cpu","grade":"named-only","row":9796,"section":"What the drivers do on a big-endian CPU","state":"To do"}
 {"doc":"devices/vc2/README.md#vc2-video-controller-the-hardware-cursor-newport-graphics","grade":"named-only","row":9797,"section":"VC2 video controller: the hardware cursor (Newport graphics)","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":9804,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}
-{"doc":"questions/README.md#x-server-glyph-buffer-rows-and-the-third-cursor-colour","grade":"named-only","row":9806,"section":"X server glyph buffer rows and the third cursor colour","state":"To do"}
+{"doc":"devices/vc1/cursor.md#glyph-format","grade":"named-only","row":9806,"section":"Glyph format","state":"To do"}
 {"doc":"devices/rex3/README.md#dma-and-descriptor-formats","grade":"named-only","row":9839,"section":"DMA and descriptor formats","state":"To do"}
 {"doc":"devices/rex3/host-pixels.md#rex3-host-pixels-hostrw-packing-and-the-x-servers-image-paths","grade":"named-only","row":9842,"section":"REX3 host pixels: HOSTRW packing and the X server's image paths","state":"To do"}
 {"doc":"devices/vc1/did-xmap.md#when-a-window-moves-irix-62-x-server-read-2026-11-25","grade":"named-only","row":9845,"section":"When a window moves (IRIX 6.2 X server, read 2026-11-25)","state":"To do"}

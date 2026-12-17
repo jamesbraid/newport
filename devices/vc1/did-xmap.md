@@ -87,7 +87,7 @@ default records do, and the server's clip lists cover the screen). When a flag b
 zero the routine appends one more entry to each row's record, a copy of the last entry with x one higher (+32 in the packed form,
 0x5e319010 to 0x5e31901c), and counts it (the count store at 0x5e318f44); **established** for the sequence. The flag is the
 kernel's board-info byte 0x2a, which `rexGetRevs` copies into the board record (0x5e2d2034 to 0x5e2d2040) and which `lightInitInfo`
-(`light_init.o` +0x184 to +0x194) sets to the VC1's register 5 read-back masked with 7, minus one: so the extra entry is emitted when
+(`light_init.o`, +0x184 to +0x194 in the 5.3 listing and +0xb4 to +0xec in the 6.5 object) sets to the revision read of the [identity section](README.md#identity) (the `CONFIGSEL` 3 read of `RWVC1` after addressing VC1 register 5), masked with 7, minus one: so the extra entry is emitted when
 the VC1 reads back 1 in those bits (**inferred** that this is a chip revision; the data-sheet meaning is **unknown**). What the extra
 entry is for is **unknown**.
 
