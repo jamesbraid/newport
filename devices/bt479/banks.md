@@ -56,7 +56,7 @@ part and inferred for this board. The public OpenBSD `grtwo.c` and `grtworeg.h` 
   (0x5e3070a4) ORs `bank << 6` into the low nibble it read back, and the cursor colour routine ORs 0xc0.
 
 Model rule: keep `bank[4][256][3]`; remember the access bank from selector-6 writes made while the address register is 0x82 (bits 5:4),
-and select it for palette writes, reads and the read address until the next such write. Reset it to 0.
+and select it for palette writes, reads and the read address until the next such write. The data sheet gives command register 0 (which holds the bank bits) no power-on value (README, Reset state), so any reset bank is a choice, not a fact; 0 is the value the init writes first (approximation).
 
 ## Where each bank is used
 
@@ -64,17 +64,14 @@ All **established** from the X server functions named, except where marked.
 
 | Bank | Index range written | Written by | What it is |
 |---|---|---|---|
-| 0 | 0 to 255 (8-bit visual: the loop count is 1 shifted left by the visual's plane count, 256; **inferred**, the shift is at 0x5e307688 and was not followed to the loop bound) | `rexInstallNormalMap`, `rexStoreNormalColors`, `rexSetColor`, `bt479Init` | hardware map 0 (the third distinct 8-plane colour map installed, [install order](../../platforms/lg1/colormap-install.md#which-hardware-map-a-colour-map-gets-nfbinstallhwcolormap-binary-established)) |
+| 0 | 0 to 255 (8-bit visual: the loop bound is the colour map's cell count, 256 for the 8-bit visual; see the count note below) | `rexInstallNormalMap`, `rexStoreNormalColors`, `rexSetColor`, `bt479Init` | hardware map 0 (the third distinct 8-plane colour map installed, [install order](../../platforms/lg1/colormap-install.md#which-hardware-map-a-colour-map-gets-nfbinstallhwcolormap-binary-established)) |
 | 1 | 0 to 255 | `rexInstallNormalMap`, `rexStoreNormalColors` | hardware map 1 (the default colour map on a fresh server) |
 | 2 | 0 to 255 | `rexInstallNormalMap`, `rexStoreNormalColors` | hardware map 2 (the second distinct colour map) |
 | 3 | 0x10 up: 16 pop-up colours (pixel + 0x10) | `rexStorePupColors` (0x5e306588, address `pixel + 16`, bank 3) | the 2-plane pop-up visual's map, hardware map 3 |
 | 3 | 0x21, 0x22, 0x23 | cursor colour routine (0x5e308640) | hardware cursor colours, see [cursor](../vc1/cursor.md) |
 | 3 | pixel + 0x30 and pixel + 0x40 | `rexStoreNormalColors`, hardware maps 5 and 6 (table byte 0x33 and 0x43) | two further bank 3 maps; hardware map 4 (byte 0x03) is the same with offset 0, 4-plane visuals |
 
-The hardware-map byte table is on the [display ID page](../vc1/did-xmap.md#initial-entries). A count of 34 entries in bank 3 and of 255 in banks
-0 to 2, seen in an emulator trace, is not what the loops read here give: the 8-bit install loop runs 1 << nplanes = 256 times, and the bank-3
-writers address 0x10 to 0x1f, 0x21 to 0x23 and, for hardware maps 5 and 6, 0x30 or 0x40 plus the pixel. **Unknown** whether one entry is
-skipped or the trace drops the last write; logging the address register at the start of each run of selector-1 writes would show it.
+The hardware-map byte table is on the [display ID page](../vc1/did-xmap.md#initial-entries). **Count note.** The 6.5 `lg1mc.so` `rexInstallNormalMap` (`0x5f12de68`, whole 8-bit path read) loops over the colour map's cell count (a half-word of the visual record; 256 for the 8-bit visual), sets the address register to the cell index and writes one red, green, blue triple. For the dynamic classes (grey scale and pseudo-colour) it skips a cell whose in-use flag is clear; for the static classes it writes every cell. So the number of triples in banks 0 to 2 is 256 minus the cells not in use, and a count of 255 in an emulator trace is consistent with one unused cell (established as the loop structure; which cell the trace left out is unknown). Bank 3 gets 34 writes only from the pop-up and cursor writers, which address 0x10 to 0x1f, 0x21 to 0x23 and, for hardware maps 5 and 6, 0x30 or 0x40 plus the pixel; that count was not re-derived here.
 
 Index: the store routines write `pixel + offset`, with `offset` the high nibble of the hardware-map byte (0 for hardware maps 0 to 4,
 0x30 or 0x40 for maps 5 and 6), and the pop-up routine adds a fixed 0x10 (hardware map 3, which the tables give the display ID index 32, one past the 32-entry mode table, so
@@ -100,7 +97,7 @@ words.
   index 5 with three bytes 9, 9, 9. Read back bank 1 (0x82, 0x1f, selector 3 = 5, three reads) and bank 0: 1, 2, 3 and 9, 9, 9. The
   kernel's readback adds one discarded read before the data (see above), so a test of that exact sequence is a test of the model's choice, not of the part.
 - A selector-6 write with the address register at 0x84 must not change the access bank.
-- After reset the access bank is 0 and the pixel read mask (selector 2) is whatever the program writes; no shipped code reads it.
+- The access bank after reset is unspecified by the data sheet (see above); 0 is an approximation. The pixel read mask (selector 2) is whatever the program writes; no shipped code reads it.
 
 ## Open
 
