@@ -1,7 +1,7 @@
 // @generated from devices/rex1/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 7e3c1db30285198425ea4a44cfccef0011b3f5d8cdebc031cbc08cd9e861ed7a
+// input sha256 909cb85a532ec69fca9b8e99867c8e3bf1b2c2f48cbf70918c22c7962f933221
 // REX1 raster engine on the Indigo Entry graphics board (LG1)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -477,7 +477,7 @@ pub mod aux2 {
         }
     }
 }
-/// VRAM diagnostic access. No shipped kernel or PROM runtime path touches it; the ide VRAM test is the only candidate user and was not read. Offset and r (inferred)
+/// VRAM diagnostic access. Nothing shipped addresses this offset: the ide VRAM test reaches the board through CONFIGMODE and the pixel paths, and no inst (unknown)
 pub mod diagvram {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x47d8;

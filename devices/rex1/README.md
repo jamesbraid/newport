@@ -13,7 +13,7 @@ Grades follow [AGENTS.md](../../AGENTS.md). Sources, in the order used: the IRIX
 submodule and cross-read as MIPS assembly), the IP20 PROMs 070-8116-004 (4.0.5D) and 070-8116-005 (4.0.5G), the IRIX `ide`
 diagnostic for the IP20 (the REX register test and its register-name strings), and the NetBSD sgimips `light.c`/`lightreg.h` (a
 public driver; software expectation). MAME's `light.cpp` was read afterwards as a note from another project; its offsets and
-command values agree with what is written here and it supplied none of it. The chip's revision as read by software:
+command values agree with what is written here and it supplied none of the established facts. The one exception is the offset and name of `DIAGVRAM`, which rest on it alone and are graded unknown. The chip's revision as read by software:
 `WCLOCK` bits 2:0, see below. Nothing was measured on a board.
 
 ## Quick answers
@@ -120,7 +120,6 @@ overlapping copies work (the PROM and NetBSD arrange start and end y so that the
 
 ### Y origin
 
-Settled 2026-11-23 after the Indigo emulator session found the PROM console upside down with display row = 767 - stored y.
 Stored y is the display row counted from the top of the screen (origin top-left, display row = stored y). Grade: **inferred**
 (every software fact below is established; the hardware origin follows from them, and no manual or measurement states it). The REX1 data sheet, or a frame captured from a real Entry board showing which way its first glyph row lands, would confirm it; neither is held.
 
@@ -143,8 +142,7 @@ Stored y is the display row counted from the top of the screen (origin top-left,
    the IRIX graphics manager, whose y counts up from the bottom; that convention was not traced further.
 
 A model therefore needs: display row = stored y, rows of a glyph or pattern advance from `YSTARTI` toward `YENDI`, and rectangles
-span the closed range between the two whichever order they are in (`light_sboxfi` stores `YSTARTI` <= `YENDI`). What the
-model run showed, upright only with line = y, matches.
+span the closed range between the two whichever order they are in (`light_sboxfi` stores `YSTARTI` <= `YENDI`).
 
 ### The pixel-memory probe commands
 
@@ -257,9 +255,7 @@ The REX part (`0xbfc05f88` to `0xbfc06264`) runs twice, with the pattern 0x55555
 
 The XSTATE row (`0xbfc05f04`) flushes differently: it stores 0 three times at `+0x814`, the GO alias of `XSTART` (0x014), not of `XSTATE` (whose own alias is 0x808). A GO-alias store also runs the latched command, so the flush is the same (read in the 4.0.5G image, **established** [binary]).
 
-**What an earlier model got wrong (observed).** A model run of 4.0.5G with the Entry board fitted read back every row correctly except AUX1, which that model stored as a full 32-bit word (read
-0x55555555 and 0xaaaaaaaa, expected 0x155 and 0x2aa), so the REX part failed and the PROM printed "Graphics diagnostic *FAILED*". The sgi-origami engine now keeps AUX1 to ten bits (its register table masks it with 0x3ff); the run was not repeated here, so the pass is unobserved. **The failure was not expected hardware behaviour (inferred):** the PROM shipped on working boards,
-which must pass this test; that model was missing the register width. Which rows matched, and that AUX1 alone differed, come from a trace of our own model's accesses, not from a board. The run stopped there, so the routine's second and third parts did not run. They are read, not observed. The VC1 read-back test (helper `0xbfc07400`, width table `0xbfc072b0`, 14 internal registers and entry 0 of window 1, each written
+**AUX1 keeps ten bits (software expectation).** The power-on routine writes 0x55555555 and 0xaaaaaaaa to every row's register and expects 0x155 and 0x2aa back, so `AUX1` keeps only its low ten bits; the PROM shipped on working boards, which must pass this test. The VC1 read-back test (helper `0xbfc07400`, width table `0xbfc072b0`, 14 internal registers and entry 0 of window 1, each written
 with 0x5555 and 0xaaaa) was read in full against the 4.0.5G image and the ide source and its widths are listed and graded on the
 [VC1 page](../vc1/README.md#read-back-widths-the-prom-and-ide-power-on-tests): a model that keeps the VC1 registers as plain bytes fails
 the 11, 12 and 3-bit rows.
@@ -290,7 +286,7 @@ glyphs. It never programs the colour map. All differences with this page are not
 ## Reset state and revisions
 
 - **Reset values.** Unknown: no shipped software reads a register before writing it (the register list's reset column is "unknown" for that reason). The standalone init is what software relies on: it writes `XYWIN`, `CONFIGMODE`, `AUX2`, a no-op `COMMAND` and `AUX1`, and rejects the board unless `XYWIN` reads back 0x08000800 ([Board initialisation](#board-initialisation-and-probe-in-order)). Would be settled by a REX1 data sheet, which is not held (searched the Library by part name), or by reading the registers straight after power-on, which the project does not plan.
-- **Revision.** The board revision is read from `WCLOCK` bits 2:0 ([Identity](#identity-and-what-software-can-learn)); below 2 the colour map is a Bt479 and the pixel-memory probe runs, 2 and up a LUT1. The REX1's own silicon revision is not readable by any shipped code; the photographed part number is not legible ([open question](../../questions/README.md#rex1-chip-part-number-and-colour-map-part-on-a-revision-below-2-board)).
+- **Revision.** The board revision is read from `WCLOCK` bits 2:0 ([Identity](#identity-and-what-software-can-learn)); below 2 the colour map is a Bt479, 2 and up a LUT1. The pixel-memory probe does not depend on it ([probe commands](#the-pixel-memory-probe-commands)). The REX1's own silicon revision is not readable by any shipped code; the photographed part number is not legible ([open question](../../questions/README.md#rex1-chip-part-number-and-colour-map-part-on-a-revision-below-2-board)).
 
 ## Interrupts
 
@@ -361,7 +357,7 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | 0xc | XSTARTI | Established. The integer x start. `rexClear` zeroes it at 0x108 and 0x164, `light_sboxfi` stores the left edge at 0x170, `light_pnt2i` stores the point's x at 0x1ac and `light_drawbitmap` stores the glyph's left edge at 0x220; the plain register is not part of a saved context. |
 | 0x14 | XSTART | Established. The x start, held in two banks. `lightPcxSwap` (`light.o`) saves it twice, at 0xdb4 into context slot 0 before and at 0xe2c into slot 40 after the `TOGGLECTXT` (0x47f4) store at 0xe04, and restores both copies (at 0xfb0 and 0x1024). |
 | 0x18 | XENDF | Established. The x end as the engine holds it (integer in bits 22:11, as the register list says); the header's name says fraction, but the ide test shows a write to `XENDI` reading back here shifted left 11, so it is not a separate fraction field. `lightPcxSwap` (`light.o`) saves it at 0xe6c into context slot 72 and restores it at 0xf7c The kernel's own draws program the integer end 0x84, so only the context switch touches this one. |
-| 0x1c | YSTARTI | Established. The integer y start. `rexClear` zeroes it at 0x10c and 0x168, `light_sboxfi` stores the flipped top edge `767 - y2` at 0x16c, `light_pnt2i` stores `767 - y` at 0x1b0 and `light_drawbitmap` stores the glyph's edge at 0x224. The text port counts rows from the top of a 768-row screen, REX1 from the bottom. |
+| 0x1c | YSTARTI | Established. The integer y start. `rexClear` zeroes it at 0x10c and 0x168, `light_sboxfi` stores `767 - y1` (its `y1` argument, the larger y) at 0x16c, `light_pnt2i` stores `767 - y` at 0x1b0 and `light_drawbitmap` stores the glyph's edge at 0x224. The software's y counts up from the bottom of a 768-row screen; the stored value is the display row from the top ([Y origin](#y-origin)). |
 | 0x24 | YSTART | Established. The y start, held in two banks. `lightPcxSwap` (`light.o`) saves it twice, at 0xdbc into context slot 4 before and at 0xe34 into slot 44 after the `TOGGLECTXT` (0x47f4) store at 0xe04, and restores both copies (at 0xfb8 and 0x102c). |
 | 0x28 | YENDF | Established. The y end as the engine holds it (integer in bits 22:11; not a separate fraction, see XENDF). `lightPcxSwap` (`light.o`) saves it at 0xe74 into context slot 76 and restores it at 0xf84. The text port programs the integer end 0x88 instead, so only the context switch touches this one. |
 | 0x2c | XSAVE | Established. The x save word, held in two banks. `lightPcxSwap` (`light.o`) saves it twice, at 0xdf4 into context slot 32 before and at 0xe9c into slot 96 after the `TOGGLECTXT` (0x47f4) store at 0xe04, and restores both copies (at 0x1084 and 0xff0). |
@@ -384,7 +380,7 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | 0x7c | SMASK1X | Established. The x extent of screen mask 1. `lightPcxSwap` (`light.o`) saves it at 0xedc into context slot 128 and restores it at 0x10c4; `lightComputeSmask1` (`light.o` 0x68c) stores the context's copy at 0x884. |
 | 0x80 | SMASK1Y | Established. The y extent of screen mask 1. `lightPcxSwap` (`light.o`) saves it at 0xee4 into context slot 132 and restores it at 0x10cc; `lightComputeSmask1` builds the context's copy at 0x888. |
 | 0x84 | XENDI | Established. The integer x end. `rexClear` stores 1023 at 0x110 and 0x16c, `lightInitInfo` stores 3 at 0x988, `light_sboxfi` stores the right edge at 0x174 and `light_drawbitmap` stores the glyph's edge at 0x22c, 0x24c, 0x3c4 and 0x3ec. |
-| 0x88 | YENDI | Established. The integer y end; the draws that use it start through the command go alias 0x800 or through 0x888. `light_sboxfi` stores `767 - y1` at 0x168, `light_drawbitmap` stores the glyph's end at 0x230 and `lightInitInfo` zeroes it at 0x98c. |
+| 0x88 | YENDI | Established. The integer y end; the draws that use it start through the command go alias 0x800 or through 0x888. `light_sboxfi` stores `767 - y0` at 0x168, `light_drawbitmap` stores the glyph's end at 0x230 and `lightInitInfo` zeroes it at 0x98c. |
 | 0x7fc | (read at 0x7fc) | Established. `vc1LoadSRAM` (`light_init.o` 0x440) loads the word at offset 0x7fc after every byte it writes to the VC1 data port (0x490), discarding the result; the load is the only access to that offset in the kernel and its purpose, flushing or delaying the write, is inferred. |
 | 0x800 | COMMAND go | Established. The go alias of the command word: a store both loads the command and starts the primitive. `initRex` stores zero at 0x828, `lightPcxSwap` stores zero at 0xf88 after restoring the first bank, `light_sboxfi` stores 0x30000329 at 0x17c to start its fill and `light_drawbitmap` stores its glyph command at 0x238. |
 | 0x860 | ZPATTERN go | Established. The go alias of `ZPATTERN`: `light_drawbitmap` (`light_tp.o`) stores each row of the glyph bitmap there, 34 stores at 0x278 to 0x3b0, and each store draws one pattern row. |
@@ -404,7 +400,7 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | 0x47f4 | TOGGLECTXT | Established. The context toggle. `lightPcxSwap` stores zero to it at 0xe04, between the first and second save of ten registers, and at 0xffc, between the two restores, polling `CONFIGMODE` bit 0 each time. Inferred: the register selects a second copy of those ten registers, since each is saved to two slots on either side of the store. |
 | 0x47f8 | CONFIGMODE | Established. The configuration and status word. Bit 0 is polled until clear before a group of REX1 stores in `lightPcxSwap`, `rexClear`, `light_sboxfi`, `light_pnt2i`, `light_color`, `light_drawbitmap` and `initRex`. `initRex` stores 0x807fe000 at 0x820 and `Lg1PixelDma` stores the same word at 0xae0; `lightPcxSwap` saves it with bit 31 flipped into slot 168 at 0xf3c to 0xf48 and restores it at 0x1194. |
 | 0x47fc | XYWIN | Established. The window origin word. `initRex` stores 0x08000800 at 0x81c, `lightValidateClip` stores the window's own origin at 0xb00, and `lightPcxSwap` saves it at 0xf4c into slot 160 and restores it at 0x1144. |
-| 0x4fe4 | WCLOCK go | Established. The go alias of `WCLOCK`: `initClock` writes each of its 16 clock bytes here straight after the plain-address store (0x7b4 and 0x7e0). The loop reaches it twice, once for each of its two tables, at the first store of each pair (0x7b4 and 0x7e0). |
+| 0x4fe4 | WCLOCK go | Established. The go alias of `WCLOCK`: `initClock` writes each of its 17 clock bytes here straight after the plain-address store (0x7b4 and 0x7e0). The loop reaches it twice, once for each of its two tables, at the first store of each pair (0x7b4 and 0x7e0). |
 | 0x4fe8 | RWDAC go | Established. The go alias of the DAC port: `initBt479`, `initLUT1`, `lg1_mapcolor`, `lg2_mapcolor` and the `light_read_*` routines write or read each palette and control byte through it after the plain-address store: `lg1_mapcolor` stores 0x82 at 0x44 and 0xf at 0x50 through it. |
 | 0x4fec | CONFIGSEL go | Established. The go alias of `CONFIGSEL`: `vc1LoadSRAM` writes 5, 4 and 2 here (the high and low address selectors, then 2) at 0x458, 0x468 and 0x478, `initVC1` writes 6, 5 and 4 and `initLg1Cursor` 5 and 4, and `initClock` writes 2 at 0x78c. |
 | 0x4ff0 | RWVC1 go | Established. The go alias of `RWVC1`: each byte `vc1LoadSRAM`, `initVC1` and `initLg1Cursor` send to the VC1 data port goes to the plain address and then here (0x464 and 0x470 in `vc1LoadSRAM`), and `lightSetDisplayMode` writes its four words through it at 0x1240 to 0x1254. |

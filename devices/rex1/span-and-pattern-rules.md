@@ -152,27 +152,23 @@ and none shows it relies on either result.
 
 | Software | What it does with a row whose end is one before the start | Grade |
 |---|---|---|
-| X server `rexFillTriangle` (`lg1mc.so` 0x5f100020, 0xb1c bytes; the row loops at 0x5f100460 to 0x5f100a10 read, not the whole function) | Computes the end as the right edge minus one (0x5f100460) and skips the three stores when the right edge equals the start (0x5f100464, 0x5f100894, 0x5f1008ec, 0x5f100984). When the right edge is left of the start it compares first (`slt` at 0x5f10093c and 0x5f1009c8) and takes another branch that stores the right edge as the start (**inferred**: which register holds the other end was not traced). It never sends an end before the start. | established [binary] for the skip |
+| X server `rexFillTriangle` (`lg1mc.so` 0x5f100020, 0xb1c bytes; the row loops at 0x5f100460 to 0x5f100a10 read, not the whole function) | Computes the end as the right edge minus one (0x5f100460) and skips the three stores when the right edge equals the start (0x5f100464, 0x5f100894, 0x5f1008ec, 0x5f100984). When the right edge is left of the left edge (the edges have crossed) it compares first (`slt` at 0x5f1005ec, 0x5f10068c, 0x5f1007e0 and 0x5f1009c8) and takes the other branch, which stores the right edge as `XSTARTI` and the left edge minus one as `XENDI` (0x5f10063c to 0x5f100650, 0x5f10098c to 0x5f10099c), so the two exchange roles. It never sends an end before the start. | established [binary] for the skip and the exchange |
 | X server `rexSolidSpans` (0x5f0e3094) | Stores `XENDI` = x + width - 1 with no width test. X span widths are at least one, so it never meets the case. | established [binary] |
 | OpenGL `__glRexFillRGBSubTriangle` (`libGLcore.so` 0x0db04258 to 0x0db04324, read in full) | Stores `XENDI` = right edge - 1 and runs the command on every row of the triangle, with no comparison of the two edges. A row with equal edges goes out with the end one before the start. | established [binary] |
 | OpenGL `__glRexFlatRGBSpan` (0x0da4b59c) | `XENDI` = x + width - 1 with no width test. The stippled variants (0x0da4b664, 0x0da4b8a8) skip only the `ZPATTERN` writes when the width is zero or less. | established [binary] |
 | IRIS GL `__subtri_rgb`, `__subtri`, `__subtri_sh` | Per row: the start from an integer edge walker, the end from a float edge walker, no comparison between them. | established [binary] |
 | IRIS GL `__sboxf`, the rectangle and `clear` routine (0x0f122130 to 0x0f12233c, read in full) | Compares the two x values and swaps them when the second is smaller, so a rectangle or clear never sends an x end before the start. The library also puts the two y values in order first (0x0f1221a4 to 0x0f1221c8), so in practice its patterned row loop steps upward. | established [binary] |
-| IRIS GL `bongo` in the model trace | Of 248,834 patterned rows, 34,695 have the end's integer part one before the start and 4,830 two before (together 15.9 per cent). | established as what the guest sends (model trace, not a board); the integer part only |
+| IRIS GL `bongo` in the model trace | Of 248,834 patterned rows, 34,695 have the end's integer part one before the start and 4,830 two before (together 39,525 rows: 15.9 per cent of all patterned rows, 18.2 per cent of the 217,134 that are not clear rows, which have start 0 and end 99). | established as what the guest sends (model trace, not a board); the integer part only |
 
 **Reading.** The OpenGL triangle loop turns a half-open edge pair into an inclusive start and end, so an empty row is an end one before the
 start, and the library does not filter it. The X server filters exactly that case. A filter is also what a programmer writes to save
 three register stores, so it does not show the chip's behaviour. If the chip drew one pixel for such rows, every OpenGL triangle row
-with equal edges would carry a stray pixel, and the IRIS GL, which sends such rows for 15.9 per cent of the `bongo` rows, would carry many more. Both libraries shipped
+with equal edges would carry a stray pixel, and the IRIS GL, which sends such rows for 16 to 18 per cent of the `bongo` rows, would carry many more. Both libraries shipped
 as the Entry board's main drawing path. That leans towards "no pixels" for an end exactly one before the start, weakly: **inferred**.
-
-**Denominator (2026-12-04).** The 248,834 patterned rows are the model trace's `ZPATTERN` writes. Section 5 shows that the 317 patterned clears of that trace
-write 100 rows each, 31,700 rows with start 0 and end 99, so they are in the count and cannot be among the 39,525 short rows. The log is not held, so whether
-the earlier tally included them is unverified; if it did, the share of the polygon rows (217,134) is 18.2 per cent, not 15.9. The reading below does not depend on it.
 
 **The end has a fraction.** The IRIS GL writes the end through `XENDF`, with 11 fraction bits (0x835 plus a fraction in the case above), and the
 start through `XSTARTI`. Nothing shows whether the chip compares the pixel position with the whole end value, with its integer part or with a rounded
-value. The 15.9 per cent figure counts the integer part, so a row with an end of 0x835.c (rounds to 0x836) may be a one-pixel row to the
+value. The 15.9 and 18.2 per cent figures count the integer part, so a row with an end of 0x835.c (rounds to 0x836) may be a one-pixel row to the
 chip. The statistics kept only the integer part and the log itself is not held. A tally of the end's low 11 bits for the rows whose integer part is one before the
 start would show whether the library's rounding keeps those fractions below one half.
 

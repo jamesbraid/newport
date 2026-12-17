@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 7e3c1db30285198425ea4a44cfccef0011b3f5d8cdebc031cbc08cd9e861ed7a */
+/* input sha256 909cb85a532ec69fca9b8e99867c8e3bf1b2c2f48cbf70918c22c7962f933221 */
 /* REX1 raster engine on the Indigo Entry graphics board (LG1) */
 #ifndef REX1_GEN_H
 #define REX1_GEN_H
@@ -28,7 +28,7 @@
  * last carries opcode 3, a read of pixels to the host (CMD_OP_LDPIXEL), and bit
  * 16 is unknown. The direction a pattern or block draw steps y is toward YENDI
  * (inferred from the PROM glyphs, which end at YENDI 0, and NetBSD glyphs,
- * which end below YSTARTI), not a fixed down.
+ * which end at a higher stored y than YSTARTI), not a fixed down.
  */
 /* command: rw32, reset unknown */
 #define REX1_COMMAND_OFFSET                          0x0u /* established */
@@ -635,12 +635,15 @@
 #define REX1_AUX2_SMASK_ENABLE_INPLACE (REX1_AUX2_SMASK_ENABLE_MASK << REX1_AUX2_SMASK_ENABLE_SHIFT)
 
 /*
- * VRAM diagnostic access. No shipped kernel or PROM runtime path touches it;
- * the ide VRAM test is the only candidate user and was not read. Offset and
- * role: unknown.
+ * VRAM diagnostic access. Nothing shipped addresses this offset: the ide VRAM
+ * test reaches the board through CONFIGMODE and the pixel paths, and no
+ * instruction in it, the rest of the board's ide image or the kernel's REX
+ * library members addresses this register (the same search finds CONFIGMODE).
+ * Whether the register exists and its role: unknown. To settle: the REX1 data
+ * sheet, or a read on a board.
  */
 /* diagvram: rw32, reset unknown */
-#define REX1_DIAGVRAM_OFFSET                         0x47d8u /* inferred */
+#define REX1_DIAGVRAM_OFFSET                         0x47d8u /* unknown */
 
 /*
  * Port to the pixel clock generator and the board configuration byte; the byte

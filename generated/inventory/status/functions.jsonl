@@ -45,7 +45,7 @@
 {"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":111,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
 {"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":112,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
 {"doc":"devices/vc1/README.md#display-mode-xmap-table","grade":"named-only","row":113,"section":"Display-mode (XMAP) table","state":"To do"}
-{"doc":"generated/c/rex1.h:652","grade":"named-only","row":118,"section":"","state":"To do"}
+{"doc":"generated/c/rex1.h:655","grade":"named-only","row":118,"section":"","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":119,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":120,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/rex1/README.md#what-each-shipped-routine-does-per-call","grade":"named-only","row":121,"section":"What each shipped routine does per call","state":"To do"}
@@ -63,7 +63,7 @@
 {"doc":"devices/rex3/README.md#dma-and-descriptor-formats","grade":"named-only","row":170,"section":"DMA and descriptor formats","state":"To do"}
 {"doc":"devices/rex3/README.md#what-the-irix-65-ip22-kernel-does-with-each-rex3-register","grade":"named-only","row":172,"section":"What the IRIX 6.5 IP22 kernel does with each REX3 register","state":"To do"}
 {"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":173,"section":"Register by register","state":"To do"}
-{"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":174,"section":"Register by register","state":"To do"}
+{"doc":"devices/cmap/README.md#reset-state-and-revisions","grade":"named-only","row":174,"section":"Reset state and revisions","state":"To do"}
 {"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":175,"section":"Register by register","state":"To do"}
 {"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":176,"section":"Register by register","state":"To do"}
 {"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":177,"section":"Register by register","state":"To do"}
