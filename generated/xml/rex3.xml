@@ -2,9 +2,9 @@
 <!-- generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf -->
+<!-- input sha256 d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275 -->
 <genxml unit="rex3" prefix="REX3" title="REX3 raster engine (Indy and Indigo2 graphics)" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header">
-  <doc>Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are given for the four registers whose initial value the published REX3 specification states (the other registers have none stated). No reset was measured on a board.</doc>
+  <doc>Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0xf0000 from the board base the public drivers map. Every register is 32 bits wide. The draw registers can be written at their own offset (the value is stored) or at the same offset plus GO_OFFSET (the value is stored and the primitive the latched draw mode describes is started); the configuration registers further up the map have the same pair, the same distance apart. Names and offsets are the ones the public Linux and NetBSD Newport headers declare, which agree where both define a register. Where only Linux declares a register the grade is inferred and the entry says so, unless a reading already in this repository confirms the offset. The drivers show what software writes and expects, not what the chip does with it: a role given from a name alone is marked inferred in the entry. Reset values are given for the registers whose initial value the published REX3 specification states (DRAWMODE0, DRAWMODE1, CLIPMODE, DCBMODE, CONFIG and STATUS; the other registers have none stated). No reset was measured on a board.</doc>
   <enum name="adrmode">
     <value name="span" value="0" grade="established"/>
     <value name="block" value="1" grade="established"/>
@@ -385,20 +385,20 @@
   <struct name="STALL1" size="4" grade="inferred" from="NetBSD sgimips Newport register header REX3_REG_STALL1; Linux Newport framebuffer header leaves the word undeclared" register="yes" offset="0x132c" access="rw" reset="unknown">
     <doc>NetBSD names this word a stall register, matching STALL0. Role inferred from the name; neither driver writes it.</doc>
   </struct>
-  <struct name="CONFIG" size="4" grade="inferred" from="NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)" register="yes" offset="0x1330" access="rw" reset="unknown">
-    <doc>Configuration register. NetBSD names the offset; the bit groups are Linux's alone, and no reading of any of them exists, so every field is inferred as a position only and its role is unknown. The register grade is inferred for the same reason.</doc>
-    <field name="fbtyp" start="20" size="1" type="uint" grade="inferred"/>
-    <field name="vr" start="17" size="3" type="uint" grade="inferred"/>
-    <field name="to" start="14" size="3" type="uint" grade="inferred"/>
-    <field name="gfaint" start="13" size="1" type="uint" grade="inferred"/>
-    <field name="gd" start="8" size="5" type="uint" grade="inferred"/>
-    <field name="bfaint" start="7" size="1" type="uint" grade="inferred"/>
-    <field name="bd" start="3" size="4" type="uint" grade="inferred"/>
+  <struct name="CONFIG" size="4" grade="established" register="yes" offset="0x1330" access="rw" reset="0x230c4">
+    <doc>Configuration: GIO bus width and mode, the two FIFO trigger depths and interrupt selects, the GIO timeout interval, the VRAM refresh count and the framebuffer type. The field names below are Linux's; each doc gives the specification's name.</doc>
+    <field name="fbtyp" start="20" size="1" type="uint" grade="established"/>
+    <field name="vr" start="17" size="3" type="uint" grade="established"/>
+    <field name="to" start="14" size="3" type="uint" grade="established"/>
+    <field name="gfaint" start="13" size="1" type="uint" grade="established"/>
+    <field name="gd" start="8" size="5" type="uint" grade="established"/>
+    <field name="bfaint" start="7" size="1" type="uint" grade="established"/>
+    <field name="bd" start="3" size="4" type="uint" grade="established"/>
     <field name="ercvr" start="2" size="1" type="uint" grade="inferred"/>
-    <field name="bwidth" start="1" size="1" type="uint" grade="inferred"/>
-    <field name="g32md" start="0" size="1" type="uint" grade="inferred"/>
+    <field name="bwidth" start="1" size="1" type="uint" grade="established"/>
+    <field name="g32md" start="0" size="1" type="uint" grade="established"/>
   </struct>
-  <struct name="STATUS" size="4" grade="established" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*" register="yes" offset="0x1338" access="r" reset="unknown">
+  <struct name="STATUS" size="4" grade="established" register="yes" offset="0x1338" access="r" reset="0x0">
     <doc>Status. Drivers only read it, polling the busy bits and the FIFO levels before sending more work. NetBSD and Linux agree on the busy bits and on the graphics FIFO level mask; they differ by one bit on the back-end FIFO level.</doc>
     <field name="gfirq" start="19" size="1" type="uint" grade="established"/>
     <field name="bfirq" start="18" size="1" type="uint" grade="established"/>
@@ -410,8 +410,8 @@
     <field name="gbusy" start="3" size="1" type="uint" grade="established"/>
     <field name="vers" start="0" size="3" type="uint" grade="established"/>
   </struct>
-  <struct name="USTATUS" size="4" grade="inferred" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member ustatus" register="yes" offset="0x133c" access="r" reset="unknown">
-    <doc>Linux declares a second status word here. Single source; no reading of its bits. MAME's model returns the status word for it, which is a model, not evidence.</doc>
+  <struct name="USTATUS" size="4" grade="established" register="yes" offset="0x133c" access="r" reset="unknown">
+    <doc>USER_STATUS: the STATUS word read without side effects. It has the STATUS layout; a read does not clear the vertical retrace latch or the two FIFO interrupt flags that a STATUS read clears. Revision 1 silicon added it.</doc>
   </struct>
   <struct name="DCBRESET" size="4" grade="inferred" from="Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member dcbreset" register="yes" offset="0x1340" access="rw" reset="unknown">
     <doc>Linux declares a display-bus reset word here. Single source; no driver writes it. Role inferred from the name only.</doc>

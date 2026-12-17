@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf",
+ "input_sha256": "d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275",
  "schema": "defs-flat/1",
  "source": "devices/rex3/registers.toml",
  "profile": "public",
@@ -2146,9 +2146,8 @@
    "count": 1,
    "stride": 4,
    "space": null,
-   "reset": "unknown",
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "reset": 143556,
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2156,8 +2155,7 @@
    "name": "config.fbtyp",
    "hi": 20,
    "lo": 20,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2165,8 +2163,7 @@
    "name": "config.vr",
    "hi": 19,
    "lo": 17,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2174,8 +2171,7 @@
    "name": "config.to",
    "hi": 16,
    "lo": 14,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2183,8 +2179,7 @@
    "name": "config.gfaint",
    "hi": 13,
    "lo": 13,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2192,8 +2187,7 @@
    "name": "config.gd",
    "hi": 12,
    "lo": 8,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2201,8 +2195,7 @@
    "name": "config.bfaint",
    "hi": 7,
    "lo": 7,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2210,8 +2203,7 @@
    "name": "config.bd",
    "hi": 6,
    "lo": 3,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2219,8 +2211,7 @@
    "name": "config.ercvr",
    "hi": 2,
    "lo": 2,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "inferred"
   },
   {
    "unit": "rex3",
@@ -2228,8 +2219,7 @@
    "name": "config.bwidth",
    "hi": 1,
    "lo": 1,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2237,8 +2227,7 @@
    "name": "config.g32md",
    "hi": 0,
    "lo": 0,
-   "grade": "inferred",
-   "from": "NetBSD sgimips Newport register header REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct newport_cregs and NPORT_CFG_* (bit layout)"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2250,9 +2239,8 @@
    "count": 1,
    "stride": 4,
    "space": null,
-   "reset": "unknown",
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "reset": 0,
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2260,8 +2248,7 @@
    "name": "status.gfirq",
    "hi": 19,
    "lo": 19,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2269,8 +2256,7 @@
    "name": "status.bfirq",
    "hi": 18,
    "lo": 18,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2278,8 +2264,7 @@
    "name": "status.blevel",
    "hi": 17,
    "lo": 13,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2287,8 +2272,7 @@
    "name": "status.glevel",
    "hi": 12,
    "lo": 7,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2296,8 +2280,7 @@
    "name": "status.vidint",
    "hi": 6,
    "lo": 6,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2305,8 +2288,7 @@
    "name": "status.vrint",
    "hi": 5,
    "lo": 5,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2314,8 +2296,7 @@
    "name": "status.bbusy",
    "hi": 4,
    "lo": 4,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2323,8 +2304,7 @@
    "name": "status.gbusy",
    "hi": 3,
    "lo": 3,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2332,8 +2312,7 @@
    "name": "status.vers",
    "hi": 2,
    "lo": 0,
-   "grade": "established",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_*"
+   "grade": "established"
   },
   {
    "unit": "rex3",
@@ -2346,8 +2325,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "inferred",
-   "from": "Linux Newport framebuffer header (struct newport_rexregs or newport_cregs; offset from the declared layout, checked with offsetof), member ustatus"
+   "grade": "established"
   },
   {
    "unit": "rex3",

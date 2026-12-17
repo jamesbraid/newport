@@ -1,7 +1,7 @@
 // @generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf
+// input sha256 d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275
 // REX3 raster engine (Indy and Indigo2 graphics)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -1530,11 +1530,11 @@ pub mod stall1 {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x132c;
 }
-/// Configuration register. NetBSD names the offset; the bit groups are Linux's alone, and no reading of any of them exists, so every field is inferred as (inferred)
+/// Configuration: GIO bus width and mode, the two FIFO trigger depths and interrupt selects, the GIO timeout interval, the VRAM refresh count and the fra (established)
 pub mod config {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x1330;
-    pub mod fbtyp { // bits 20:20, inferred
+    pub mod fbtyp { // bits 20:20, established
         pub const SHIFT: u32 = 20;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1544,7 +1544,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod vr { // bits 19:17, inferred
+    pub mod vr { // bits 19:17, established
         pub const SHIFT: u32 = 17;
         pub const MASK: u32 = 0x7;
         pub const fn get(v: u32) -> u32 {
@@ -1554,7 +1554,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod to { // bits 16:14, inferred
+    pub mod to { // bits 16:14, established
         pub const SHIFT: u32 = 14;
         pub const MASK: u32 = 0x7;
         pub const fn get(v: u32) -> u32 {
@@ -1564,7 +1564,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod gfaint { // bits 13:13, inferred
+    pub mod gfaint { // bits 13:13, established
         pub const SHIFT: u32 = 13;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1574,7 +1574,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod gd { // bits 12:8, inferred
+    pub mod gd { // bits 12:8, established
         pub const SHIFT: u32 = 8;
         pub const MASK: u32 = 0x1f;
         pub const fn get(v: u32) -> u32 {
@@ -1584,7 +1584,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod bfaint { // bits 7:7, inferred
+    pub mod bfaint { // bits 7:7, established
         pub const SHIFT: u32 = 7;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1594,7 +1594,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod bd { // bits 6:3, inferred
+    pub mod bd { // bits 6:3, established
         pub const SHIFT: u32 = 3;
         pub const MASK: u32 = 0xf;
         pub const fn get(v: u32) -> u32 {
@@ -1614,7 +1614,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod bwidth { // bits 1:1, inferred
+    pub mod bwidth { // bits 1:1, established
         pub const SHIFT: u32 = 1;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1624,7 +1624,7 @@ pub mod config {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod g32md { // bits 0:0, inferred
+    pub mod g32md { // bits 0:0, established
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1730,7 +1730,7 @@ pub mod status {
         }
     }
 }
-/// Linux declares a second status word here. Single source; no reading of its bits. MAME's model returns the status word for it, which is a model, not ev (inferred)
+/// USER_STATUS: the STATUS word read without side effects. It has the STATUS layout; a read does not clear the vertical retrace latch or the two FIFO int (established)
 pub mod ustatus {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x133c;

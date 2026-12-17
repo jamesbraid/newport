@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 54d05d15f9e4f4000aa92942d89fedcdd67723ad2a154557cf7449d36f79f4bf */
+/* input sha256 d1de211fe57018bee7945f3d4752ec4cd862429e4bc89d5444fb46384c34b275 */
 /* REX3 raster engine (Indy and Indigo2 graphics) */
 #ifndef REX3_GEN_H
 #define REX3_GEN_H
@@ -977,43 +977,41 @@
 #define REX3_STALL1_OFFSET                           0x132cu /* inferred */
 
 /*
- * Configuration register. NetBSD names the offset; the bit groups are Linux's
- * alone, and no reading of any of them exists, so every field is inferred as a
- * position only and its role is unknown. The register grade is inferred for the
- * same reason.
+ * Configuration: GIO bus width and mode, the two FIFO trigger depths and
+ * interrupt selects, the GIO timeout interval, the VRAM refresh count and the
+ * framebuffer type. The field names below are Linux's; each doc gives the
+ * specification's name.
  */
-/* config: rw32, reset unknown; NetBSD sgimips Newport register header
- * REX3_REG_CONFIG (name and offset); Linux Newport framebuffer header struct
- * newport_cregs and NPORT_CFG_* (bit layout) */
-#define REX3_CONFIG_OFFSET                           0x1330u /* inferred */
-#define REX3_CONFIG_FBTYP_SHIFT                      20 /* inferred */
+/* config: rw32, reset 0x230c4 */
+#define REX3_CONFIG_OFFSET                           0x1330u /* established */
+#define REX3_CONFIG_FBTYP_SHIFT                      20 /* established */
 #define REX3_CONFIG_FBTYP_MASK                       0x1u
 #define REX3_CONFIG_FBTYP_INPLACE (REX3_CONFIG_FBTYP_MASK << REX3_CONFIG_FBTYP_SHIFT)
-#define REX3_CONFIG_VR_SHIFT                         17 /* inferred */
+#define REX3_CONFIG_VR_SHIFT                         17 /* established */
 #define REX3_CONFIG_VR_MASK                          0x7u
 #define REX3_CONFIG_VR_INPLACE (REX3_CONFIG_VR_MASK << REX3_CONFIG_VR_SHIFT)
-#define REX3_CONFIG_TO_SHIFT                         14 /* inferred */
+#define REX3_CONFIG_TO_SHIFT                         14 /* established */
 #define REX3_CONFIG_TO_MASK                          0x7u
 #define REX3_CONFIG_TO_INPLACE (REX3_CONFIG_TO_MASK << REX3_CONFIG_TO_SHIFT)
-#define REX3_CONFIG_GFAINT_SHIFT                     13 /* inferred */
+#define REX3_CONFIG_GFAINT_SHIFT                     13 /* established */
 #define REX3_CONFIG_GFAINT_MASK                      0x1u
 #define REX3_CONFIG_GFAINT_INPLACE (REX3_CONFIG_GFAINT_MASK << REX3_CONFIG_GFAINT_SHIFT)
-#define REX3_CONFIG_GD_SHIFT                         8 /* inferred */
+#define REX3_CONFIG_GD_SHIFT                         8 /* established */
 #define REX3_CONFIG_GD_MASK                          0x1fu
 #define REX3_CONFIG_GD_INPLACE (REX3_CONFIG_GD_MASK << REX3_CONFIG_GD_SHIFT)
-#define REX3_CONFIG_BFAINT_SHIFT                     7 /* inferred */
+#define REX3_CONFIG_BFAINT_SHIFT                     7 /* established */
 #define REX3_CONFIG_BFAINT_MASK                      0x1u
 #define REX3_CONFIG_BFAINT_INPLACE (REX3_CONFIG_BFAINT_MASK << REX3_CONFIG_BFAINT_SHIFT)
-#define REX3_CONFIG_BD_SHIFT                         3 /* inferred */
+#define REX3_CONFIG_BD_SHIFT                         3 /* established */
 #define REX3_CONFIG_BD_MASK                          0xfu
 #define REX3_CONFIG_BD_INPLACE (REX3_CONFIG_BD_MASK << REX3_CONFIG_BD_SHIFT)
 #define REX3_CONFIG_ERCVR_SHIFT                      2 /* inferred */
 #define REX3_CONFIG_ERCVR_MASK                       0x1u
 #define REX3_CONFIG_ERCVR_INPLACE (REX3_CONFIG_ERCVR_MASK << REX3_CONFIG_ERCVR_SHIFT)
-#define REX3_CONFIG_BWIDTH_SHIFT                     1 /* inferred */
+#define REX3_CONFIG_BWIDTH_SHIFT                     1 /* established */
 #define REX3_CONFIG_BWIDTH_MASK                      0x1u
 #define REX3_CONFIG_BWIDTH_INPLACE (REX3_CONFIG_BWIDTH_MASK << REX3_CONFIG_BWIDTH_SHIFT)
-#define REX3_CONFIG_G32MD_SHIFT                      0 /* inferred */
+#define REX3_CONFIG_G32MD_SHIFT                      0 /* established */
 #define REX3_CONFIG_G32MD_MASK                       0x1u
 #define REX3_CONFIG_G32MD_INPLACE (REX3_CONFIG_G32MD_MASK << REX3_CONFIG_G32MD_SHIFT)
 
@@ -1022,9 +1020,7 @@
  * before sending more work. NetBSD and Linux agree on the busy bits and on the
  * graphics FIFO level mask; they differ by one bit on the back-end FIFO level.
  */
-/* status: r32, reset unknown; Linux Newport framebuffer header (struct
- * newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header
- * REX3_REG_STATUS, REX3_STATUS_*; Linux NPORT_STAT_* */
+/* status: r32, reset 0x0 */
 #define REX3_STATUS_OFFSET                           0x1338u /* established */
 #define REX3_STATUS_GFIRQ_SHIFT                      19 /* established */
 #define REX3_STATUS_GFIRQ_MASK                       0x1u
@@ -1055,14 +1051,12 @@
 #define REX3_STATUS_VERS_INPLACE (REX3_STATUS_VERS_MASK << REX3_STATUS_VERS_SHIFT)
 
 /*
- * Linux declares a second status word here. Single source; no reading of its
- * bits. MAME's model returns the status word for it, which is a model, not
- * evidence.
+ * USER_STATUS: the STATUS word read without side effects. It has the STATUS
+ * layout; a read does not clear the vertical retrace latch or the two FIFO
+ * interrupt flags that a STATUS read clears. Revision 1 silicon added it.
  */
-/* ustatus: r32, reset unknown; Linux Newport framebuffer header (struct
- * newport_rexregs or newport_cregs; offset from the declared layout, checked
- * with offsetof), member ustatus */
-#define REX3_USTATUS_OFFSET                          0x133cu /* inferred */
+/* ustatus: r32, reset unknown */
+#define REX3_USTATUS_OFFSET                          0x133cu /* established */
 
 /*
  * Linux declares a display-bus reset word here. Single source; no driver writes
