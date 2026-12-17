@@ -214,7 +214,7 @@ one), so **inferred** for the parts not compared byte by byte.
 
 ## Interrupts
 
-The VC1 has no interrupt register that software reads or acknowledges. Vertical retrace reaches the CPU on GIO line 2 (INT2 local 1 bit 7) and is acknowledged at the INT2, not at the board; what on the board raises the pulse is unknown, and a model raises it once per frame ([kernel interrupts](../../platforms/lg1/README.md#kernel-interrupts)). The REX1 FIFO interrupt, on GIO line 0, is the raster engine's. **Established** from the kernel; the source of the pulse is **unknown**, would be settled by the data sheet or the board schematic.
+The VC1 has no interrupt register that software reads or acknowledges. Vertical retrace reaches the CPU on GIO line 2 (INT2 local 1 bit 7) and is acknowledged at the INT2, not at the board; what on the board raises the pulse is unknown (the Indigo board schematic or the VC1 data sheet, neither held, would settle it), and a model raises it once per frame ([kernel interrupts](../../platforms/lg1/README.md#kernel-interrupts)). The REX1 FIFO interrupt, on GIO line 0, is the raster engine's. **Established** from the kernel; the source of the pulse is **unknown**, would be settled by the data sheet or the board schematic.
 
 ## Errors, timing and ordering
 
