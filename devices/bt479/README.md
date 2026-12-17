@@ -33,7 +33,7 @@ read the GO alias. The indices the shipped code uses:
 
 Index 4 and 5 are never used with the colour map by shipped code. Index 7 is not used at all.
 
-**Reads.** The data sheet (Table 1 and the control-register text, pages 4-482, 4-483 and 4-485) lets the processor read the address register at any time without changing it (selects 0 and 3 are the part's write-mode and read-mode views of the one register), the pixel read mask directly (select 2), and a control register (select 6) at the address the address register holds, which then steps by one. Established for the part. Shipped code never reads selects 0, 2 or 6: the kernel, PROM and the colour-map test read only select 1, and only the ide command that prints one chosen element (`rbt`) can read any index, printing the byte with no expected value. So these three read results are the part's behaviour, not a software expectation (inferred for the board). A model that returns 0 for a select 6 read on this variant departs from the data sheet; no shipped reader sees it.
+**Reads.** The data sheet (Table 1 and the control-register text, pages 4-482, 4-483 and 4-485) lets the processor read the address register at any time without changing it (selects 0 and 3 are the part's write-mode and read-mode views of the one register), the pixel read mask directly (select 2), and a control register (select 6) at the address the address register holds, which then steps by one. Established for the part. On the Bt479 path shipped code never reads selects 0, 2 or 6: the kernel, PROM and the colour-map test read only select 1, and only the ide command that prints one chosen element (`rbt`) can read any index, printing the byte with no expected value. So these three read results are the part's behaviour, not a software expectation (inferred for the board). A model that returns 0 for a select 6 read on this variant departs from the data sheet; no shipped reader sees it. The LUT1 path does read select 6 (see [LUT1 variant](#lut1-variant-revision-2-and-up)). The X server blanks the Bt479 path by writing the pixel mask (select 2) as 0 or 0xff; it never reads it.
 
 ## Bank select (Bt479 variant)
 
@@ -43,8 +43,7 @@ selector 0 with the value 0x82, then selector 6 with a bank value, then returns 
 mapcolor routine writes 0x0f; the readback routine writes (bank << 4) | 0x0f for banks 0 to 3. The low nibble is the overlay read mask of command register 0 (0x0f enables
 all four overlay inputs, 0x00 masks them off), see [command bits](command-bits.md#2-the-command-byte). The PROM's colour-set routine (0xbfc2d4e8) writes 0x0f on the Bt479 path, as `lg1_mapcolor` does; 0x3f is the mask `lg2_mapcolor` applies on the LUT1 path. On the LUT1 path the PROM writes (monitor flag | 2) to selector 6.
 
-At the start of `initBt479` (before the palette) the first loop writes selector 0 = i then selector 6 = 0 for i in 0 to 0x7f (clears 128 registers
-at those addresses; role **unknown**), then four writes in a row to selector 6 after selecting address
+At the start of `initBt479` (before the palette) the first loop writes selector 0 = i then selector 6 = 0 for i in 0 to 0x7f (clears the 128 window-register addresses, **inferred** from the data sheet's address map in [command bits](command-bits.md); the data sheet is the only source for their role because shipped code never reads them back), then four writes in a row to selector 6 after selecting address
 0x82: 0x00, then (monitor argument << 3) | 2, where the argument is 1 unless the monitor type (bits 5:3 of the `WCLOCK`
 read) is 6 (then 0), then 0x00 twice. The four bytes are command registers 0 and 1 and the two flood registers; the data sheet's decode is on [command bits](command-bits.md).
 
@@ -59,8 +58,7 @@ through the GO alias only (this variant accepts the byte there without a prior S
 256 x 3 bytes. `lg2_mapcolor` reads index 6, masks it with 0x3f (clearing the top two bits, the bank), writes it back, sets the
 index through selector 0, writes red, green, blue through selector 1 and 0xff to selector 2. `light_read_lut_colormaps` selects
 bank n by writing (n << 6) | monitor flag | 2 to selector 6, then selector 3 = 0, then reads 0x300 bytes from selector 1.
-So in this variant selector 6 bits 7:6 pick the bank and bit 1 is always set when reading; the roles of bit 0 and bit 1
-beyond that: **unknown**.
+So in this variant selector 6 bits 7:6 pick the bank and bit 1 is always set when reading. Selector 6 reads back what was written (software expectation: `lg2_mapcolor` and the X server's `rexSetColor` and `rexBlankScreen` read it and write it back modified). Bit 1 is **inferred** to be the blank (video enable) bit: the kernel always sets it and the X server's `rexBlankScreen` clears or sets it. Bit 0 is set unless the monitor type is 6 (as both set-up paths write it); its role is **unknown**. The remaining bits (5:2) are **unknown**; the LSI LUT1 data sheet would settle them (no copy is held in this repository).
 
 The four banks, which program loads which, and the bank-select rule the model needs are on [Colour-map banks](banks.md).
 
@@ -109,7 +107,7 @@ The data bus is one byte wide with no byte-order choice: colour is always red, g
 - Read and write strobes must not be asserted together. Writes to reserved addresses are ignored.
 - The board's read-then-discard sequence is the REX1 port's ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); the part itself returns the first entry's red on the first read after the address is loaded, so a model of the part should not skip a byte.
 
-**Unknown:** whether the discarded read is the REX1 port's own latency or something the colour map does on the board; would be settled by a bus trace of the port.
+**Inferred:** the discarded read is the REX1 port's one-deep read pipeline, not a colour-map behaviour: the same discarded GO read precedes the VC1 bulk reads, where no colour map is involved ([RWVC1](../rex1/registers.md)). A bus trace of the port, or the REX1 data sheet, would settle it.
 
 ## Pixel path and windows
 
