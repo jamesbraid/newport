@@ -24,6 +24,8 @@ are independent of each other:
   [Newport board page](../../platforms/newport/README.md)).
 - The data sheet says two of the parts side by side serve a 1280 by 1024 display, and Newport has two (CMAP0 and CMAP1 in the REX3 DCBADDR table).
 
+A legible photograph of a CMAP package or the board's parts list, or an SGI document that names the part, would confirm the identity; none is held. The IRIX diagnostic's chip labels are the board's reference designators U5 (CMAP0) and U8 (CMAP1), which a parts list would match.
+
 ## How the map is addressed (established for the part; inferred that it is the board's)
 
 MS622424 data sheet, Rev. 1.0 January 1995, pp. 8-1 to 8-7:
@@ -70,10 +72,12 @@ section 3.13, Table 25). The register select on the bus is the data sheet's `CON
   `PIPE.OUT2` high whatever `PIPE.IN2` carries. So a load that stores 7 first and 3 afterwards masks one timing signal during the load and
   restores the reset state after. **Established** for the part's register. Which video timing signal Newport wires to `PIPE.IN2` is not stated
   (the data sheet names `CBLANKB` and `CSYNCB` as examples of the signals the pipe carries); the earlier note that 7 disables composite blanking
-  fits that reading and is **inferred**.
-- Revision: bits 2:0 the mask-programmed chip revision, bit 3 reserved, bits 7:4 the board-revision pins. The PROM reads "board revision" in
-  bits 6:4 and treats bit 7 as an 8-bit-board flag when the board revision field is above 1: bit 7 is then the fourth strap pin, wired by the board
-  (inferred; the data sheet calls the four pins board revision).
+  fits that reading and is **inferred**. The VC2's channel list has no output for the other candidate: it names `CBLANK_CMAP_N` (channel 9) for the colour maps' blanking input and `CBLANK_DAC_N` and `CSYNC_DAC_N` (channels 20 and 19) for the RAMDAC, so the pipe inputs are either the RAMDAC pair or board logic. A Newport board schematic (not held) would settle it.
+- Revision: bits 2:0 the mask-programmed chip revision, bit 3 reserved, bits 7:4 the four board strap pins as the data sheet names them. Software
+  splits the strap pins by chip. On CMAP0 it reads "board revision" from bits 6:4 and, when that field is above 1, takes bit 7 as the 8-bit-board flag
+  (set means 8 bits, clear 24; the PROM and the standalone library agree). On CMAP1 it takes all four of bits 7:4 as the monitor ID. So the strap pins
+  are one four-bit field on the part and a board-wiring choice per chip; a model returns the four strapped bits as wired and software does the split
+  (software expectation; that bit 7 is the fourth strap pin and not another signal is inferred).
 
 ## What the stock Indy PROM does
 
@@ -84,7 +88,7 @@ section 3.13, Table 25). The register select on the bus is the data sheet's `CON
 - **Reset.** **Established** for the part (MS622424 data sheet, Rev. 1.0 January 1995, pin `RSB` and the register tables, pp. 8-3, 8-4 and 8-7): an asynchronous reset clears the address register, the status register and the colour buffer, empties the write FIFO, sets command bits 1:0 and clears bits 7:2 (command value 3), and tri-states the data pins while it is held. The palette RAM contents are not stated to change. Unknown: what the 8K by 24 RAM holds at power-on; would be settled by a cold read of the palette (none exists) or a full vendor data sheet. Software does not depend on it: the PROM writes entry 0 and `0x1D00` to `0x1FFF` itself ([PROM bring-up, steps 61 to 65](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)) and the colour-index entries are loaded by the X server.
 - **Reset line on the board.** The graphics-slot reset (memory controller `CPUCTRL0` bit 10 on an Indy, `PORT_CONFIG` on an Indigo2) is described on the [chips repository's graphics reset page](https://github.com/jamesbraid/chips/blob/main/platforms/ip22/graphics-reset-and-retrace-latch.md). Whether it reaches `RSB` is **inferred** (the PROM pulses it before the first CMAP access).
 - **Revision register.** Bits 2:0 are mask-programmed by the vendor, bits 7:4 are the four `BD.REV` pins (data sheet p. 8-4). Published `gfxinfo` transcripts print the CMAP revision as the letter C or D, that is codes 2 and 3 if the letter is the code plus 'A' (**inferred**; see the transcript summary in [VC2 quick answers](../vc2/README.md#quick-answers)).
-- **What differs by revision.** The standalone library and the PROM run the palette-read start and end register (`CONFIGSEL` 7) only when the CMAP revision is 2 or more; the library's own comment says it clears a "special diag mode" of a part it labels "rev d3". So revision 0 and 1 parts are **inferred** not to have, or not to need, the read bracket the data sheet describes. The macro that names the register is in a header not held, so that it is `CONFIGSEL` 7 is **inferred** from the PROM doing the same two reads (one per chip) at the same point. With two chips of different revision, both the PROM (step 22) and the library keep the lower revision.
+- **What differs by revision.** The standalone library and the PROM run the palette-read start and end register (`CONFIGSEL` 7) only when the CMAP revision is 2 or more; the library's own comment says it clears a "special diag mode" of a part it labels "rev d3". The IRIX 6.5 IP22 kernel's colour-map initialiser makes the same test (it skips the two reads when the recorded CMAP revision is below 2; read in disassembly), so every shipped initialiser agrees. So revision 0 and 1 parts are **inferred** not to have, or not to need, the read bracket the data sheet describes; whether such a part would tolerate the reads is unknown, and no shipped software or published source depends on it (routes tried: PROM, standalone library, kernel, ide diagnostic). The macro that names the register is in a header not held, so that it is `CONFIGSEL` 7 is **inferred** from the PROM doing the same two reads (one per chip) at the same point. With two chips of different revision, both the PROM (step 22) and the library keep the lower revision.
 - **Board revision straps.** Bits 7:4 of the first chip carry the board revision and, on the second chip, the monitor ID ([Newport board](../../platforms/newport/README.md#how-software-finds-the-depth), [PROM timing choice](../../platforms/newport/prom-bringup.md#the-timing-selection-rule)).
 
 ## Byte order on the display bus
@@ -95,7 +99,7 @@ The part sees one byte per transfer, and REX3 splits a word into those bytes ([R
 
 All **established** for the part (data sheet pp. 8-2 to 8-4 and 8-6), except where marked.
 
-- **Invalid selects.** Writes to `CONFIGSEL` 4, 5 and 6 and a blue read from the colour buffer register are marked "invalid operation" with no stated effect. Unknown: whether the part ignores them, returns the bus unchanged or stores something; would be settled by the vendor's full data sheet. No shipped code issues one (the PROM and kernel use selects 0, 1, 2, 3, 4, 6 and 7 as in the table above).
+- **Invalid selects.** Writes to `CONFIGSEL` 4, 5 and 6 and a blue read from the colour buffer register are marked "invalid operation" with no stated effect. Unknown: whether the part ignores them, returns the bus unchanged or stores something; would be settled by the vendor's full data sheet. No shipped code issues one: the PROM, kernel and standalone library write only selects 0, 1, 2, 3 and read only 0, 1, 2, 4, 6 and 7 (4 and 6 are the valid reads in the table above, 7 ends a palette read), and no shipped reader reads the colour buffer register at all.
 - **Order.** An address write resets the red/green/blue counter. A colour needs red, green, blue in that order; only the blue write commits to the FIFO and advances the address. A half-written triple is recoverable through the colour buffer register until the address is rewritten. The address is a 13-bit value; the high register uses bits 4:0 only.
 - **Palette reads.** Bracket with `CONFIGSEL` 7 and wait for FIFO empty first. A red read may disturb the pixel stream; the output holds the last valid pixel's value meanwhile. Reads of `CONFIGSEL` 0 and 1 return the address; select 1 reads zero in its upper three bits.
 - **Write FIFO.** 64 entries of a 13-bit address and a 24-bit colour; emptied only while `CBLANKB` says blanking. A write into a full FIFO moves four entries into the map at once whatever blanking says, which can disturb the picture. When the pixel clock is much below 70 MHz the host should slow its accesses accordingly (data sheet p. 8-2).
@@ -112,7 +116,7 @@ All **established** for the part (data sheet pp. 8-2 to 8-4 and 8-6), except whe
 
 ## Wiring on the Newport board
 
-- **Chips and select.** Two chips: CMAP0 (display-bus address 2), CMAP1 (3), both at address 1 for writes (REX3 specification Table 25, p. 82; [REX3 DCBADDR table](../rex3/registers.md#enum-dcbaddr)). Two parts run in parallel at half the pixel rate (the data sheet's 1280 by 1024 arrangement; XMAP9 splits even and odd pixels the same way). Which XMAP9 feeds which CMAP is **inferred** (chip 0 to chip 0); the specifications do not say.
+- **Chips and select.** Two chips: CMAP0 (display-bus address 2), CMAP1 (3), both at address 1 for writes (REX3 specification Table 25, p. 82; [REX3 DCBADDR table](../rex3/registers.md#enum-dcbaddr)). Two parts run in parallel at half the pixel rate (the data sheet's 1280 by 1024 arrangement; XMAP9 splits even and odd pixels the same way). Which XMAP9 feeds which CMAP is **inferred** (chip 0 to chip 0); the specifications do not say, and software cannot tell: the PROM loads the two CMAPs through the write-both address with identical data, and the only per-chip difference it programs on the XMAP9 pair is the even-or-odd-pixel bit of the configuration register (step 58 of its bring-up). A board schematic (not held) would settle it.
 - **Pixel path.** XMAP9 chips drive `PIXIN` and the two-bit tag `PIX.RGB`; `POUT` goes to the Bt445 RAMDAC at address 7 ([XMAP9](../xmap9/README.md#colour-map-addresses-the-chip-produces)).
 - **Blanking.** The VC2's `CBLANK_CMAP_N` timing channel ("composite blanking, loads FIFO into the colour-map look-up tables", channel 9, state B) is the blanking the part needs for `CBLANKB` (VC2 specification p. 19). **Established** for the VC2 side; that it is wired to this pin is **inferred** from the name and the description. Which timing signal feeds `PIPE.IN2` is unknown (above).
 - **Straps.** `BD.REV` pins: board revision on chip 0, monitor ID on chip 1 (see above and the Newport board page).
@@ -120,8 +124,10 @@ All **established** for the part (data sheet pp. 8-2 to 8-4 and 8-6), except whe
 
 ## Not covered
 
-The RAMDAC behind the CMAP (display bus address 7) is a Brooktree Bt445 (a scanned 78-page data sheet is in the Library; it was only skimmed for
-this page and is not transcribed). Its gamma-bypass and clocking modes are not described here.
+The RAMDAC behind the CMAP (display bus address 7) is a Brooktree Bt445 (a scanned 78-page data sheet is in the Library; it is an image-only scan and is not transcribed). Its register map is not described here. What matters to a model of the CMAP path:
+
+- **Gamma bypass** (data sheet p. 5-4, **established** for the part). The Bt445 has its own colour palette, and a field of each source pixel chooses, pixel by pixel, whether the palette (a gamma lookup) or the raw field value drives the DAC; which polarity of the bypass bit means bypass is not stated in the pages read (**unknown**). On Newport the standalone library programs a 32-bit pixel with the bypass field at bit 24, red, green and blue as 8-bit fields at bits 7:0, 15:8 and 23:16, a 4-bit overlay field with its MSB at bit 28 and a 3-bit cursor field with its MSB at bit 31 (software expectation). Both the PROM and the library then load the Bt445 palette with an identity ramp (entry n = n, n, n), so the RAMDAC's own palette does not change colours whichever way the bypass bit is read; the gamma tables of the system are the CMAP's three RGB ramps.
+- **Clocking** (p. 5-4, **established** for the part). Two on-chip phase-locked loops make a pixel clock and a second clock from one crystal, each as (M/N)/L; the part also provides a video-RAM shift clock and a second output clock for the board's timing. The PROM and library write PLL control (a VCO gain of 5), the two PLL rate registers from the monitor timing record, a video-clock control of 1 and a multiplex rate of 1, wait for the PLL to lock, then write command register 1 twice (0, then 0xc1) and the pixel-load control (4). Software expectation; the bit meanings of those registers are **unknown** here: a transcription of the data sheet's register pages would settle them.
 
 ## Behaviour checklist
 
