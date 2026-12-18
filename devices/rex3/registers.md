@@ -1,7 +1,7 @@
 <!-- generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 4c32be7ad0b4c6bd91b2de397290ae087bd92f3fa8d87ffdf55949a9dd30d722 -->
+<!-- input sha256 59b44ef50027818516f4672ca8b0d431adc031a38338594440d8dbd6a53e49f3 -->
 
 # REX3 raster engine (Indy and Indigo2 graphics)
 
@@ -310,7 +310,7 @@ Start and end x as integers in one word (name only). Single source.
 
 ### Register `colorred`
 
-Red or colour-index shade, full state. Printed write and read format o12.11 (overflow bit, 12 integer bits, 11 fraction bits: bit 23, bits 22:11, bits 10:0, inferred), with the note 'CI modes = o8.11, o4.11; RGB red = o8.15'. A second write view o12.9 sets the 12-bit colour-index shade and needs DRAWMODE1 RGBMODE and DRAWDEPTH set first; it is not for context restore. The o8.15 note disagrees with the o8.11 printed for green, blue and alpha and is not reconciled: where red's 8-bit integer sits in RGB mode is unknown. the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word. The X server module and the static server were searched for stores to the four shade registers and found only zero stores, made at initialisation; no shaded fill sets them (observed).
+Red or colour-index shade, full state. Printed write and read format o12.11 (overflow bit, 12 integer bits, 11 fraction bits: bit 23, bits 22:11, bits 10:0, inferred), with the note 'CI modes = o8.11, o4.11; RGB red = o8.15'. A second write view o12.9 sets the 12-bit colour-index shade and needs DRAWMODE1 RGBMODE and DRAWDEPTH set first; it is not for context restore. The o8.15 note disagrees with the o8.11 printed for green, blue and alpha; the IRIX stand-alone diagnostics load red's 8-bit integer in RGB mode shifted left by 11, as for green and blue (software expectation), so the integer is taken to be bits 18:11, and what the o8.15 note describes and where red's overflow bit sits in RGB mode are unknown. the table shows 24-bit-mode binary points (PDF page 20). One overflow bit sits above the integer part, so the iterator spans [-0.5, +1.5) and is clamped each step before the pixel path (section 3.8, PDF page 70). Reading the printed format as a bit layout is inferred. The kernel archive only zeroes, saves and restores it as one word. The X server module and the static server were searched for stores to the four shade registers and found only zero stores, made at initialisation; no shaded fill sets them (observed).
 
 ### Register `coloralpha`
 
