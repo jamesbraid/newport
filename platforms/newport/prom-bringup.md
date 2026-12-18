@@ -68,7 +68,7 @@ PROM RAM variable "record" below is the 0x44-byte per-board record the PROM keep
 | 2 | MC GIO64_ARB (0xbfa00084) | 0x00000401 (from the word at 0xbfc6dd18) | same | 0xbfc004b8 | established |
 | 3 | MC CPUCTRL0 | read, clear bit 10, read back, delay 5, set bit 10, read back | every cold boot, after the memory set-up and before the monitor starts | routine 0xbfc041d4 called from 0xbfc006e0 (also from 0xbfc04238 on the graphics diagnostic path) | established |
 
-The delay routine (0xbfc10ab8) is a calibrated spin loop whose argument is nominally microseconds; the unit is **inferred**. It is used with 5, 10000 and 100000.
+The delay routine (0xbfc10ab8) is a calibrated spin loop whose argument is microseconds: the IRIX stand-alone Newport library makes the same calls with 100000 and calls it a 100 ms wait (software expectation). It is used with 5, 10000 and 100000.
 
 ### Phase B: probe each REX3 base
 
@@ -94,13 +94,13 @@ The per-board entry (0xbfc19808) runs once per present board. It is entered from
 | # | Device and register | Value | Condition | PROM address | Rating |
 |---|---|---|---|---|---|
 | 14 | record | name "NG1", size word 0x44 | start | 0xbfc17840 to 0xbfc17864 | established |
-| 15 | Bt445 (7) CRS 0 then CRS 2 | write 1, read one byte; record +0x40 = byte >> 4 (Bt445 revision) | always | 0xbfc17874 to 0xbfc17890 | established; the field meaning is **inferred** (the Bt445 data sheet is an image-only scan, not read) |
+| 15 | Bt445 (7) CRS 0 then CRS 2 | write 1, read one byte; record +0x40 = byte >> 4 (Bt445 revision) | always | 0xbfc17874 to 0xbfc17890 | established; the Bt445 revision register resets to 0xa0 (Bt445 data sheet, printed p. 5-6, **established** for the reset value) and the library's reading of the high nibble as the revision is a software expectation |
 | 16 | REX3 USER_STATUS | wait bit 4 clear | before each CMAP read | 0xbfc17894 | established |
 | 17 | CMAP0 (2) CRS 6 | read one byte; record +0x30 = bits 2:0 (CMAP revision); the full byte is kept | always | 0xbfc178bc to 0xbfc178cc | established; CMAP revision register from the CMAP page |
 | 18 | record +0x28 (board revision) | Indy: (byte >> 4) & 7, plus 8 for board index 1. Indigo2: from the display-bus-10 byte, raw 7 becomes 1 and raw 0 becomes 2 | always | 0xbfc178f0 to 0xbfc17958 | established |
 | 19 | record +0x2e (depth) | Indy with board revision >= 2: 8 if byte bit 7 is set, else 24. Otherwise left zero for the depth probe (step 57) | always | 0xbfc17958 to 0xbfc17988 | established |
 | 20 | timing-list choice, RAM 0xa87419f8 + 4 x index | list A at 0xbfc77abc if board revision < 3; list C at 0xbfc77af4 if board revision >= 4 and Bt445 revision >= 11; otherwise list B at 0xbfc77ad8 | always | 0xbfc1798c to 0xbfc179f0 | established |
-| 21 | panel probes (display-bus I2C-style transfers; REX3 DCBRESET 0x1340 is written 0 if the bus stays busy for five polls) | panel type 3 sets record +0x2b = 0x82, type 4 sets 0x83 | always on the IP24 image | calls at 0xbfc179f8, 0xbfc17a14, 0xbfc17a30 (routines 0xbfc34fc0, 0xbfc3504c, 0xbfc3554c) | established that they are called; their transfers were not decoded, so **unknown** beyond the result |
+| 21 | panel probes (display-bus I2C-style transfers; REX3 DCBRESET 0x1340 is written 0 if the bus stays busy for five polls) | panel type 3 sets record +0x2b = 0x82, type 4 sets 0x83 | always on the IP24 image | calls at 0xbfc179f8, 0xbfc17a14, 0xbfc17a30 (routines 0xbfc34fc0, 0xbfc3504c, 0xbfc3554c) | established that they are called; the transfers are an I2C master on the display bus (see "Bt445 and the display-bus devices" below; **inferred**, the IP24 routines were not re-read against it) |
 | 22 | CMAP1 (3) CRS 6 | read one byte; record +0x2b = (byte >> 4) & 0xf (monitor ID) unless a panel was found; record +0x30 = min(CMAP0 revision, byte & 7) | always | 0xbfc17a8c to 0xbfc17ac0 | established |
 | 23 | PROM RAM Bt445 clock word, 0xa8741a08 + 4 x index | 5; OR 0x80 if Indy board revision is 0 or >= 6 (Indigo2: if the display-bus-10 byte is 7) | always | 0xbfc17ac4 to 0xbfc17af4 | established |
 | 24 | delay | 100000 | | 0xbfc17b00 | established |
@@ -119,12 +119,12 @@ The per-board entry (0xbfc19808) runs once per present board. It is entered from
 | 32 | record +0x20 and +0x22 | width and height of the chosen record | | 0xbfc17e8c, 0xbfc17ea0 | established |
 | 33 | PROM RAM 0xa8741a00 + 4 x index | (record flags & 0xe0) >> 4, call it k (2, 8 or 0 for lists A, B, C; 2 for the 70 Hz list-B record) | | 0xbfc17e74 to 0xbfc17e80 | established |
 | 34 | VC2 index 0x1f | 0x0000: soft reset asserted while the pixel clock changes | Bt445 clock set-up begins | 0xbfc17ed0 to 0xbfc17ed8 | established; "hold in reset while the pixel clock changes" (VC2 specification PDF p.15) |
-| 35 | Bt445 (7) regs 6, 0x0d, 0x09, 0x0e, 0x0a | reg 6 = 0x40 (CRS 2); reg 0x0d = 0x20, reg 9 = 0x00, reg 0x0e = 0x18, reg 0x0a = 0x82 (CRS 6); USER_STATUS wait between groups | | 0xbfc17eec to 0xbfc17f6c | established; register meanings **unknown** |
-| 36 | Bt445 regs 0 to 3, 8 to 0x0b, 0x10 to 0x13, 0x18 to 0x1b, 0x20 to 0x23 (CRS 5, four registers per group, wait between groups) | reg 0 = 0x07, 1 = 0x08, 2 = 0xff, 3 = 0x00; 8 = 0x0f, 9 = 0x08, 0x0a = 0xff, 0x0b = 0x00; 0x10 = 0x17, 0x11 = 0x08, 0x12 = 0xff, 0x13 = 0x00; 0x18 = 0x1c, 0x19 = 0x04, 0x1a = 0x00, 0x1b = 0x00; 0x20 = 0x1f, 0x21 = 0x03, 0x22 = 0x00, 0x23 = 0x00 | | 0xbfc17f98 to 0xbfc181c0 | established; register meanings **unknown** |
+| 35 | Bt445 (7) regs 6, 0x0d, 0x09, 0x0e, 0x0a | reg 6 = 0x40 (CRS 2); reg 0x0d = 0x20, reg 9 = 0x00, reg 0x0e = 0x18, reg 0x0a = 0x82 (CRS 6); USER_STATUS wait between groups | | 0xbfc17eec to 0xbfc17f6c | established; meanings in "Bt445 and the display-bus devices" below |
+| 36 | Bt445 regs 0 to 3, 8 to 0x0b, 0x10 to 0x13, 0x18 to 0x1b, 0x20 to 0x23 (CRS 5, four registers per group, wait between groups) | reg 0 = 0x07, 1 = 0x08, 2 = 0xff, 3 = 0x00; 8 = 0x0f, 9 = 0x08, 0x0a = 0xff, 0x0b = 0x00; 0x10 = 0x17, 0x11 = 0x08, 0x12 = 0xff, 0x13 = 0x00; 0x18 = 0x1c, 0x19 = 0x04, 0x1a = 0x00, 0x1b = 0x00; 0x20 = 0x1f, 0x21 = 0x03, 0x22 = 0x00, 0x23 = 0x00 | | 0xbfc17f98 to 0xbfc181c0 | established; meanings below |
 | 37 | Bt445 reg 5 (CRS 6) | first halfword of the record's three-halfword clock block, written, then delay 100000, then index and value written a second time | | 0xbfc181ec to 0xbfc1821c, 0xbfc18234 to 0xbfc18260 | established |
 | 38 | Bt445 reg 6 (CRS 6) | second halfword OR (third halfword << 6), then delay 100000 | | 0xbfc18264 to 0xbfc18294 | established |
 | 39 | Bt445 clock-range word, RAM 0xa8741a08 + 4 x index | v = pixel MHz of the record shifted left by the third halfword of its clock block: v < 90 gives 7, < 120 gives 6, < 140 gives 4, else 1; then OR 0x80 if Indy board revision is 0 or >= 6 (Indigo2: byte 7) | | 0xbfc182ac to 0xbfc183bc | established |
-| 40 | clock chip at display-bus address 11 (CRS 0, one byte per store) | 56 stores: the record's seven clock bytes, byte 0 first, bit 0 first; each store is the bit value, except the last (bit 7 of byte 6), which is the bit value OR 2 | only if the clock word of step 39 has bit 7 clear (board revisions 1 to 5) | 0xbfc183c0 to 0xbfc1843c | established that the bits are sent; the chip is **inferred** to be a serial-loaded clock generator (the public Linux header calls address 11 ICS1562) |
+| 40 | clock chip at display-bus address 11 (CRS 0, one byte per store) | 56 stores: the record's seven clock bytes, byte 0 first, bit 0 first; each store is the bit value, except the last (bit 7 of byte 6), which is the bit value OR 2 | only if the clock word of step 39 has bit 7 clear (board revisions 1 to 5) | 0xbfc183c0 to 0xbfc1843c | established that the bits are sent; the chip is an ICS1562 serial-loaded clock generator (the public Linux header and the IRIX stand-alone library both name it; software expectation, no ICS1562 data sheet is held) |
 | 41 | delay | 100000 | | 0xbfc18448 | established |
 | 42 | Bt445 reg 7 (CRS 6) | the clock word of step 39; delay 100000 | | 0xbfc18460 to 0xbfc18484 | established |
 | 43 | Bt445 reg 3, reg 0x0b (CRS 6) | 1 and 1, wait between, delay 100000 | | 0xbfc18498 to 0xbfc184e8 | established |
@@ -302,16 +302,44 @@ All **inferred**; none was run.
 - The CMAP FIFO drains only during blanking (CMAP page), and the PROM polls its half-full flag every 32 entries (step 65). The PROM enables video timing (step 55) before the palette load for that reason, so a palette load made before the VC2 is running does not complete.
 - The VC2 needs, in this order: reset released, tables and entry pointers loaded, timing enabled (display control 0x0004), then DID pointers, then display control 0x009f. That is the specification's start-up order (VC2 specification PDF p.15).
 
+## Bt445 and the display-bus devices
+
+What the Bt445 writes of phase D mean. Sources: the Brooktree Bt445 data sheet (image-only scan in the Library; register map, printed pp. 5-6 and 5-7, and the register pages 5-23 to 5-43, read from the page images) for what each register is, and the IRIX stand-alone Newport library (IRIX source; which write is which) for the names the PROM's stores match one for one. The data sheet's statements are **established** for the part; that this board's PROM uses them so is a **software expectation**, since the PROM's values match the library's value for value (the library comments name the same roles). The display-bus CRS value is the Bt445's C(2:0) pin: CRS 2 selects the identification and command registers, CRS 5 the pixel-field registers and CRS 6 the set-up registers, with the register number in the address register (CRS 0).
+
+| CRS, register | Data sheet name | PROM writes | Meaning |
+|---|---|---|---|
+| 2, 1 | Revision (resets to 0xa0) | read | high nibble is the revision the PROM keeps and compares against 10 (step 15) |
+| 2, 6 | Command register 0 (resets to 0x43) | 0x40 | bit 6: overlay colour 0 is disabled, so it comes from the palette RAM; blink rate field 00; both overlay planes' display enables clear |
+| 6, 1 | Command register 1 | 0, then 0xc1 | bit 7 sync on the green output, bit 6 7.5 IRE pedestal, bit 0 resets the pixel pipeline depth on a 0 to 1 transition (so the 0 then 0xc1) |
+| 6, 3 | VIDCLK cycle control | 1 | video-clock cycle is the pixel clock divided by 2 |
+| 6, 5 | Pixel PLL rate 0 | record halfword 0, written twice with 100 ms between | M, the 6-bit multiplier |
+| 6, 6 | Pixel PLL rate 1 | halfword 1 or (halfword 2 shifted left by 6) | N in bits 3:0 (divide by 4 to 15) and L in bits 7:6 (divide by 1, 2, 4, 8); pixel clock = crystal x M / N / L |
+| 6, 7 | PLL control | 5 or 0x85 at first, then the word of step 39 | bit 7 enables the on-chip pixel PLL (clear: the pixel clock comes in on the CLOCK pins from the external clock chip), bit 6 enables the MCLK PLL, bits 5:4 pick the CPU clock output, bits 3:0 the VCO gain range. The PROM keeps range 5 until the clock is known, then 7, 6, 4 or 1 for a VCO frequency below 90, 120, 140 MHz or above |
+| 6, 8 | Pixel load control | 4 | bit 2 enables the VIDCLK* output; SCLK* stays disabled |
+| 6, 9 | Pixel port start position | 0 | LSB unpacking starts at pixel-port bit 0 |
+| 6, 0xa | Pixel format control | 0x82 | bit 7 LSB unpacking; bits 1:0 = 10, palette bypass taken from the pixel's bypass field; overlay and cursor fields not enabled |
+| 6, 0xb | MPX rate | 1 | 2:1: two pixels per pixel-port load, the "2 pixels at a time" of the 64-bit port |
+| 6, 0xd | Pixel depth | 0x20 | 32 bits per pixel (25 used) |
+| 6, 0xe, 0xf | Palette bypass position and width | 24 (width left at its reset value 1) | the bypass field is pixel bit 24 |
+| 5, 0 to 3 / 8 to 0xb / 0x10 to 0x13 | Red, green, blue MSB position, width, display enable, blink enable | 7, 8, 0xff, 0 / 15, 8, 0xff, 0 / 23, 8, 0xff, 0 | 8-bit fields at bits 7:0, 15:8 and 23:16, all planes displayed, no blink |
+| 5, 0x18 to 0x1b | Overlay | 28, 4, 0, 0 | 4-bit overlay field with its MSB at bit 28, planes not enabled, no blink |
+| 5, 0x20 to 0x23 | Cursor | 31, 3, 0, 0 | 3-bit cursor field with its MSB at bit 31 |
+
+Still **unknown**: which polarity of the bypass field means bypass (the data sheet pages read do not say; the identity palette the PROM loads hides it), and what the palette-bypass bit does on the CMAP side.
+
+**The address-11 clock chip.** The PROM loads it only when the PLL control word has bit 7 clear (Indy board revisions 1 to 5), which is the case where the Bt445's own PLL is off and the pixel clock is external. The stand-alone library names it the ICS1562 and sends each of the record's seven clock bytes least significant bit first, 56 serial stores in all, with bit 1 also set on the last store of the last byte (a latch strobe: **inferred**, the chip's data sheet is not held). What the 56 bits encode (the ICS1562's divider fields) is **unknown** and is not needed to replay the record from the PROM image.
+
+**The panel transfers.** Steps 21 and 56 belong to a Philips PCD8584 I2C bus master on the display bus. The library's probe writes its data register and waits for the display bus to go idle, resetting the display bus with DCBRESET if it stays busy (the five polls and the DCBRESET write of step 21); its set-up writes the master's own address, its clock register (12 MHz clock, 90 kHz bus) and enables the bus; and the panel identity is the byte read from a PCD8574 eight-bit I/O expander on the bus, shifted and masked to the panel type. The library knows two panels (a Mitsubishi 1024 x 768 panel and a Mitsubishi 1280 x 1024 panel) and gives each its own timing record, the two panel entries of the timing lists below; on a found panel it also powers the panel up, sets an audio volume chip and the backlight over the same bus. Software expectation for the PROM's routines, inferred from the sequence; the expander's address and the shift and mask are not stated in the PROM page and the IP24 routines were not re-read.
+
 ## Unknowns
 
-- The Bt445 register meanings behind steps 15, 25, 35 to 45 (the data sheet is an image-only scan, unread).
+- The Bt445 palette-bypass polarity and the exact reading of the revision nibble (the register map and the other registers are in the section above).
 - What the PROM stores at record +0x2a from the VC2 configuration word (bits 5:2).
-- The pixel-clock bits sent to the address-11 chip and which board revisions have it (the PROM's rule is step 23 and 40; the chip identity is inferred from a public header).
-- The panel transfers (steps 21 and 56).
+- What the 56 bits sent to the address-11 clock chip encode (the ICS1562 data sheet is not held).
+- The panel set-up's own transfers (step 56) and the expander's address, shift and mask for the panel type (step 21).
 - The `monitor` variable's accepted values and what each monitor ID strap means.
 - The flag bits of a timing record other than bits 7:5.
 - Whether the configuration-tree install or the first console open runs first on a cold boot, and whether the second full bring-up (step 87) changes anything visible.
-- The delay unit.
 - Why the PROM reads CMAP CRS 7 (step 61).
 - The first-power-on state of the MC GIO64_ARB bits other than the ones the probe changes.
 
