@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 59b44ef50027818516f4672ca8b0d431adc031a38338594440d8dbd6a53e49f3 */
+/* input sha256 934a14f3cf5cae80265835050a2e38811051c72f32ed0026cebf89ba942b2ef4 */
 /* REX3 raster engine (Indy and Indigo2 graphics) */
 #ifndef REX3_GEN_H
 #define REX3_GEN_H
@@ -1074,9 +1074,10 @@
  * Display-bus reset. A write resets the display-bus state machine and flushes
  * the back-end FIFO, and the revision 1 errata name it as the recovery from a
  * stuck burst read (established, specification). Shipped software stores zero
- * here once, right after loading CONFIG (software expectation). The value
- * written has no known meaning beyond that; whether a read returns anything is
- * unknown.
+ * here: the kernel right after loading CONFIG and again in its panel probe when
+ * the back end is still busy after five polls, and the PROM in its panel probe
+ * (software expectation). The value written has no known meaning beyond that;
+ * whether a read returns anything is unknown.
  */
 /* dcbreset: rw32, reset unknown */
 #define REX3_DCBRESET_OFFSET                         0x1340u /* established */

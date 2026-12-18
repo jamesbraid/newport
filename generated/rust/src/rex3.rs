@@ -1,7 +1,7 @@
 // @generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 59b44ef50027818516f4672ca8b0d431adc031a38338594440d8dbd6a53e49f3
+// input sha256 934a14f3cf5cae80265835050a2e38811051c72f32ed0026cebf89ba942b2ef4
 // REX3 raster engine (Indy and Indigo2 graphics)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]

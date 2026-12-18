@@ -1,7 +1,7 @@
 <!-- generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 59b44ef50027818516f4672ca8b0d431adc031a38338594440d8dbd6a53e49f3 -->
+<!-- input sha256 934a14f3cf5cae80265835050a2e38811051c72f32ed0026cebf89ba942b2ef4 -->
 
 # REX3 raster engine (Indy and Indigo2 graphics)
 
@@ -468,7 +468,7 @@ Configuration: GIO bus width and mode, the two FIFO trigger depths and interrupt
 | 12:8 | `gd` | established |  |  | Specification GFIFODEPTH, init 0x10: graphics FIFO trigger depth. Linux names bits 8 to 12 GD0 to GD4 but its group mask also covers bit 7; the five named bits are taken here, as in the specification. |
 | 7 | `bfaint` | established |  |  | Specification BFIFOABOVEINT, init 1: display-bus FIFO interrupt select; set stalls the GIO bus at or above the depth, clear raises a host FIFO interrupt when the level falls below it. |
 | 6:3 | `bd` | established |  |  | Specification BFIFODEPTH, init 8: display-bus FIFO trigger depth. |
-| 2 | `ercvr` | inferred |  |  | Specification EXTREGXCVR, init 1: presence of the external registered transceivers between the pipelined and non-pipelined GIO64 bus. The table and the reset section say 1 = present and the chip assumes present after reset; one paragraph of the specification says the opposite polarity, so the polarity is read as 1 = present (inferred). |
+| 2 | `ercvr` | inferred |  |  | Specification EXTREGXCVR, init 1: presence of the external registered transceivers between the pipelined and non-pipelined GIO64 bus. The table and the reset section say 1 = present and the chip assumes present after reset; the first sentence of the page 84 paragraph agrees, and only its last sentence says the opposite, so the polarity is read as 1 = present (inferred). |
 | 1 | `bwidth` | established |  |  | Specification BUSWIDTH, init 0: physical GIO64 bus width, 1 = 64 bits, 0 = 32 bits. |
 | 0 | `g32md` | established |  |  | Specification GIO32MODE, init 0: the host's byte-count cycle is in GIO32 format when set (EXTREGXCVR should then be set and BUSWIDTH clear). |
 
@@ -494,7 +494,7 @@ USER_STATUS: the STATUS word read without side effects. It has the STATUS layout
 
 ### Register `dcbreset`
 
-Display-bus reset. A write resets the display-bus state machine and flushes the back-end FIFO, and the revision 1 errata name it as the recovery from a stuck burst read (established, specification). Shipped software stores zero here once, right after loading CONFIG (software expectation). The value written has no known meaning beyond that; whether a read returns anything is unknown.
+Display-bus reset. A write resets the display-bus state machine and flushes the back-end FIFO, and the revision 1 errata name it as the recovery from a stuck burst read (established, specification). Shipped software stores zero here: the kernel right after loading CONFIG and again in its panel probe when the back end is still busy after five polls, and the PROM in its panel probe (software expectation). The value written has no known meaning beyond that; whether a read returns anything is unknown.
 
 ## Enums
 
