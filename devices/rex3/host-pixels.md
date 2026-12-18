@@ -52,8 +52,7 @@ bits: eight 4-bit pixels (one per byte, low nibble), eight 8-bit pixels, four 12
 (`HOSTRW0` first, then `HOSTRW1`).
 
 So four pixels fit in a word at 4 and 8 bits, two at 12 bits and one at 32 bits. A packed 4-bit pixel does not share a byte with its
-neighbour: the 4-bit case uses 8-bit fields. An earlier version of the byte-lane page said a packed 4-bit word held eight pixels in
-nibbles; the figure and the field rule above contradict that, and the page is corrected.
+neighbour: the 4-bit case uses 8-bit fields. A packed 4-bit word does not hold eight pixels in nibbles; the figure and the field rule above show that.
 
 Evidence the drivers agree, **established** as expectations: the ide diagnostics and the PROM's depth probe use the unpacked
 positions (8-bit in 31:24, 12-bit in 27:16), and the probe writes two 12-bit pixels as one word `0xabc << 16 | 0xdef` and reads back

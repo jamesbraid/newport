@@ -37,8 +37,7 @@ server addresses are `lg1mc.so` virtual addresses. No VC1 data sheet is held (se
 | 0x60, 0x61 | `BLKOUT_EVEN`, `BLKOUT_ODD` | 0x01, 0x01 | 0x01, 0x01 |
 | 0x62, 0x63 | `AUXVIDEO_MAP` and the byte after it | not written | 0x31, 0x00 |
 
-**Established** (every store of `vc1Init` between its two table loads and the cursor registers was traced; the kernel row is the
-earlier reading on the [VC1 page](README.md)). Reading of the divider pair, **inferred** from arithmetic only: 5 x 204 + 4 = 1024 and
+**Established** (every store of `vc1Init` between its two table loads and the cursor registers was traced; the kernel row is also recorded on the [VC1 page](README.md)). Reading of the divider pair, **inferred** from arithmetic only: 5 x 204 + 4 = 1024 and
 5 x 205 = 1025, so both programs describe a 1024-pixel line cut into five parts, the server rounding up. What the VC1 does with it:
 unknown. `AUXVIDEO_MAP` is named for the optional video-input board; 0x31 has the same shape as a mode-word low byte (see below) but
 nothing reads it back except `light_read_auxmapindex` (+0x1814), which returns it to user space.
@@ -145,7 +144,7 @@ and is not tied to bank 0 as this page first said ([how DIDs and mode words are 
 
 ## When a window moves (IRIX 6.2 X server, read 2026-11-25)
 
-Question: after a rendering (GL) window is dragged, does the guest rewrite the display-ID tables for the area it left, and when? Answer: yes, once, at the end of the move request: after the pixels are copied and the vacated area is painted, from the post-validation hook. (An earlier version of this section said before the copy; that came from taking validation kind 3 for the move kind, and kind 3 is unmap, see below.) Tags as above; addresses are 6.2 `lg1mc.so` (hash in [irix-files.md](../../references/irix-files.md)). The slot numbers are byte offsets in the screen record `rexScreenRec` (data 0x5e5724d0); each slot's function was read from the data.
+Question: after a rendering (GL) window is dragged, does the guest rewrite the display-ID tables for the area it left, and when? Answer: yes, once, at the end of the move request: after the pixels are copied and the vacated area is painted, from the post-validation hook. Tags as above; addresses are 6.2 `lg1mc.so` (hash in [irix-files.md](../../references/irix-files.md)). The slot numbers are byte offsets in the screen record `rexScreenRec` (data 0x5e5724d0); each slot's function was read from the data.
 
 The pixel copy and the exposure fills that come before the table rewrite are on [how the X server moves a window](../../platforms/lg1/window-move.md).
 

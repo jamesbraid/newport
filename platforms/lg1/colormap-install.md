@@ -66,7 +66,7 @@ ID, group, plane-group code. The 8-plane PseudoColor visual is {0, group 0, 1}, 
 TrueColor {0, 0, 1}, the 4-plane TrueColor and 4-plane PseudoColor {6, group 2, 1} and the 2-plane PseudoColor {0x20, group 1, 2}.
 The group is read at `nfbInstallHWColormap` 0x5e2fddb0 to 0x5e2fdddc; the per-visual table reaches the code through the screen
 record's pointer at 0x5e3c03e8. Pairing record i with visual i is **inferred** (the visual IDs are assigned at run time).
-This corrects the earlier reading on the [bank page](../../devices/bt479/banks.md): the pop-up map is hardware map 3, and hardware
+The pop-up map is hardware map 3 (see the [bank page](../../devices/bt479/banks.md)), and hardware
 maps 4, 5 and 6 are ordinary maps of the 4-plane visuals that happen to live in bank 3.
 
 ### Which hardware map a colour map gets: `nfbInstallHWColormap` [binary, established]

@@ -58,8 +58,7 @@ and the bank its mode word names at the time the icon is drawn.
 
 ## Plane groups
 
-`AUX2` bits 31:29 are one three-bit code (**[hdr]**): 0 none, 1 pixel planes, 2 overlay planes, 3 CID planes (an earlier version of
-the board page read them as independent bits; corrected with this page). **Established** as names; **[binary]** for the uses:
+`AUX2` bits 31:29 are one three-bit code (**[hdr]**): 0 none, 1 pixel planes, 2 overlay planes, 3 CID planes. **Established** as names; **[binary]** for the uses:
 
 | Code | Who writes it | What it does |
 |---|---|---|

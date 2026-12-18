@@ -292,7 +292,7 @@ One FIFO interrupt on GIO line 0 (INT2 local 0 bit 0) and, as an input to the CP
 
 ## DMA and descriptor formats
 
-REX1 has no descriptor format. Pixel DMA is the memory controller's virtual-DMA engine moving user pixels to the board's host-data port, with `CONFIGMODE` held at 0x807fe000 for the transfer ([What IRIX does after init](#what-irix-does-after-init)); the MC's self-test DMA is in the board page's [probe and initialisation](../../platforms/lg1/README.md#kernel-probe-and-initialisation). **Established** for what the kernel programs. The memory controller writes into `RWAUX1` GO (0x870): the descriptor's board word is the physical address of that register (0x1f3f0870 for the first head, 0x1f3f8870 for the second), and the X server supplies the 0x870 ([pixel DMA on the board page](../../platforms/lg1/README.md#review-2026-11-23-of-this-section)). The DMA engine's own register behaviour is the memory controller's.
+REX1 has no descriptor format. Pixel DMA is the memory controller's virtual-DMA engine moving user pixels to the board's host-data port, with `CONFIGMODE` held at 0x807fe000 for the transfer ([What IRIX does after init](#what-irix-does-after-init)); the MC's self-test DMA is in the board page's [probe and initialisation](../../platforms/lg1/README.md#kernel-probe-and-initialisation). **Established** for what the kernel programs. The memory controller writes into `RWAUX1` GO (0x870): the descriptor's board word is the physical address of that register (0x1f3f0870 for the first head, 0x1f3f8870 for the second), and the X server supplies the 0x870 ([pixel DMA on the board page](../../platforms/lg1/README.md#independent-check-of-this-section)). The DMA engine's own register behaviour is the memory controller's.
 
 ## Errors, timing and ordering
 
@@ -314,7 +314,7 @@ How patterned rows, `INITFRAC`, rows whose end is before their start and unnamed
 Filed in [questions/README.md](../../questions/README.md): which compare sense the pixel-memory probe's two outcomes are (command bit 16 and `AUX1` bit 8 are the header's COLORCOMP and COLORCOMPGT); what `CONFIGMODE` bits 31 and 22:13 are; the digits of the REX chip's part number; the
 format of `RWAUX1`'s memory-probe outcome.
 
-## Review (2026-11-23)
+## Independent check
 
 Independent review of the register map and drawing model against `lg1.a` (`light.o`, `light_init.o`, `light_tp.o`), the 4.0.5D PROM
 and the IP20 `ide` image, re-disassembled from the shipped objects. Verdicts per claim:

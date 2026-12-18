@@ -52,7 +52,7 @@ Decoded with the field layout of the REX3 specification (DCBMODE, PDF p.29): wid
 | 0x01040250, 0x02940250, 0x06300250 | both XMAPs, CRS 5, 4 bytes | 0/1/2, 0/5/5, 0/12/12 | mode-table write; the word is picked by pixel clock (step 60) |
 | 0x00844501 | address 10, CRS 0, 1 byte | 2/1/1 | Indigo2 board register only |
 
-Established (stores in the routines listed above). DCBADDR names are the REX3 specification's address table (PDF p.82) and the public headers; address 11 is the public Linux header's name, and the Bt445 as address 7 is the repository's earlier reading.
+Established (stores in the routines listed above). DCBADDR names are the REX3 specification's address table (PDF p.82) and the public headers; address 11 is the public Linux header's name, and the Bt445 as address 7 is this repository's reading.
 
 Status polling: a wait on the display bus is a read of REX3 offset 0x133c (USER_STATUS) until bit 4 (back-end busy) is clear. A wait on the draw engine is the same read until bit 3 (graphics busy) is clear. The PROM reads STATUS at 0x1338 only in the presence probe, the board-information probe and the panel probe; the specification says STATUS clears its interrupt latches when read and USER_STATUS does not (REX3 specification PDF p.84). **Established** for the PROM; the reason is **inferred** from the specification text.
 

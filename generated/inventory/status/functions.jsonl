@@ -49,7 +49,7 @@
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":119,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":120,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/rex1/README.md#what-each-shipped-routine-does-per-call","grade":"named-only","row":121,"section":"What each shipped routine does per call","state":"To do"}
-{"doc":"platforms/lg1/README.md#review-2026-11-23-of-this-section","grade":"named-only","row":122,"section":"Review (2026-11-23) of this section","state":"To do"}
+{"doc":"platforms/lg1/README.md#independent-check-of-this-section","grade":"named-only","row":122,"section":"Independent check of this section","state":"To do"}
 {"doc":"devices/rex1/README.md#commands-the-software-issues-kernel-prom-and-netbsd","grade":"named-only","row":123,"section":"Commands the software issues (kernel, PROM and NetBSD)","state":"To do"}
 {"doc":"devices/rex1/README.md#quick-answers","grade":"named-only","row":124,"section":"Quick answers","state":"To do"}
 {"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":132,"section":"Register by register","state":"To do"}

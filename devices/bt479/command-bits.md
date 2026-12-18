@@ -67,8 +67,7 @@ the 256 palette entries and the bank clears, and it ends with address 0x82 and o
 configuration, bit 5 is a test enable, bits 4, 3 and 2 are the sync enables for blue, green and red, bit 1 selects 8-bit rather than 6-bit
 colour data and bit 0 is the 1024-colour palette (0) or windows (1) select. In that layout 0x0a (bits 3 and 1) is sync on green with 8-bit
 colour in the normal palette mode, and 0x02 is 8-bit colour with no sync. That fits the board: the driver writes 8-bit palette bytes, SGI
-monitors take sync on green, and type 6 is the one monitor type with no sync on green. An earlier reading of this byte, from the
-Bt475/Bt477 command register, is superseded: that part's register has a different layout.
+monitors take sync on green, and type 6 is the one monitor type with no sync on green. This byte is not the Bt475/Bt477 command register, whose layout differs.
 
 **Why the four writes are four bytes [data sheet].** The address register steps by one after each control-register write, and addresses
 0x82 to 0x85 are command register 0, command register 1 and the two flood registers. So 0x00 is command register 0, the command byte is
