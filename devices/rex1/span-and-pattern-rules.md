@@ -269,8 +269,7 @@ The import slots were matched to names through the stubs of the dynamic table (s
 is `usr/sbin/bongo`; no `/usr/demos/bin/bongo` is held, and the IRIX 6.2 demo of the same name (the model trace's guest) was not compared.
 
 **Counts against the model trace.** The trace holds 1024 solid clears (`0x3004c329`) and 317 stores of `0x3004c5a9`. The first number is the counter reaching 1024, whose
-clear is still solid; the second is 317 sparse-phase clears, frames 1025 to 1341, of 100 rows each (31,700 `ZPATTERN` writes). The earlier note that these 317 words are
-"glyph-style pattern rows" was wrong and is corrected on the window page. **Inferred** for the frame numbers (the trace is not held;
+clear is still solid; the second is 317 sparse-phase clears, frames 1025 to 1341, of 100 rows each (31,700 `ZPATTERN` writes). These 317 words are not "glyph-style pattern rows". **Inferred** for the frame numbers (the trace is not held;
 the match of 1024 is the evidence).
 
 **What this means for the emulator.** A model that draws the 100 patterned rows with only the set pixels of each word (repeating every 32 pixels from the start x, the inferred reading of section 1) shows what the library asks for.

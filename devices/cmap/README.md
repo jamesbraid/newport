@@ -71,8 +71,7 @@ section 3.13, Table 25). The register select on the bus is the data sheet's `CON
   reset state: both pipeline inputs pass, nothing is forced, and bit 4 clear selects the half-full flag. Value 7 adds bit 2, which forces
   `PIPE.OUT2` high whatever `PIPE.IN2` carries. So a load that stores 7 first and 3 afterwards masks one timing signal during the load and
   restores the reset state after. **Established** for the part's register. Which video timing signal Newport wires to `PIPE.IN2` is not stated
-  (the data sheet names `CBLANKB` and `CSYNCB` as examples of the signals the pipe carries); the earlier note that 7 disables composite blanking
-  fits that reading and is **inferred**. The VC2's channel list has no output for the other candidate: it names `CBLANK_CMAP_N` (channel 9) for the colour maps' blanking input and `CBLANK_DAC_N` and `CSYNC_DAC_N` (channels 20 and 19) for the RAMDAC, so the pipe inputs are either the RAMDAC pair or board logic. A Newport board schematic (not held) would settle it.
+  (the data sheet names `CBLANKB` and `CSYNCB` as examples of the signals the pipe carries); a reading that 7 disables composite blanking fits it and is **inferred**. The VC2's channel list has no output for the other candidate: it names `CBLANK_CMAP_N` (channel 9) for the colour maps' blanking input and `CBLANK_DAC_N` and `CSYNC_DAC_N` (channels 20 and 19) for the RAMDAC, so the pipe inputs are either the RAMDAC pair or board logic. A Newport board schematic (not held) would settle it.
 - Revision: bits 2:0 the mask-programmed chip revision, bit 3 reserved, bits 7:4 the four board strap pins as the data sheet names them. Software
   splits the strap pins by chip. On CMAP0 it reads "board revision" from bits 6:4 and, when that field is above 1, takes bit 7 as the 8-bit-board flag
   (set means 8 bits, clear 24; the PROM and the standalone library agree). On CMAP1 it takes all four of bits 7:4 as the monitor ID. So the strap pins

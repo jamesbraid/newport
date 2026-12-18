@@ -45,8 +45,7 @@ Searched in the 5.3, 6.2 and 6.5 `lg1.a` members, the 5.3 kernel, the 4.0.5D and
 
 The tile-fill and PutImage routines (`rexTileRects`, `rexDrawImage`, `rexRevADrawImage`) do **not** read this word. Their test of
 a value of 1 or -1 loads a field of the window's multibuffer private record (the one indexed by the module's
-`nmbxWindowPrivateIndex`), reached through the window's private-data array, not the board record; earlier notes on
-[tile fill](../../devices/rex1/tile-fill.md) said otherwise and are corrected there.
+`nmbxWindowPrivateIndex`), reached through the window's private-data array, not the board record.
 
 ## What a stock Entry board reads: not stated by any software
 
