@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 4a4903a180ab4348d7a509c399a8b098528658389bd02eeaed9db255b1916482 */
+/* input sha256 7151ee657289e6f8bdc1fb8c0d959fcad31a1fddc3a3b523a7bf166d932d014d */
 /* REX1 raster engine on the Indigo Entry graphics board (LG1) */
 #ifndef REX1_GEN_H
 #define REX1_GEN_H
@@ -759,12 +759,21 @@
  * when an inventory value in the CPU-board range is read at start (0x400 to
  * 0x43f: 9, or 11 with the board-info flags bit 6 set; 0x440 to 0x1fff: 7, or 9
  * with bit 6 set). lightPcxSwap saves the word xor 0x80000000 and restores it
- * unchanged, so bit 31 is read inverted of what was written. Role of bit 31 and
- * of bits 22:21: unknown. A qtest can discriminate: bit 0 reads 1 while a
- * command is executing and 0 after; the PROM 300000 microsecond polling loop in
- * lightProbe (done when bit 0 clears) must not time out; a model with
- * synchronous drawing may return 0 in bits 28:24 and 12:8 and satisfy every
- * shipped reader.
+ * unchanged, so bit 31 is read inverted of what was written. The standalone
+ * board initialiser stores the same word under a comment that says it sets the
+ * FIFO levels to disable interrupts and sets the video controller clock for the
+ * 1024-pixel mode (IRIX source, established as the comment). The word's only
+ * bit outside the two five-bit fields 17:13 and 22:18 is bit 31, and 0x1f is
+ * the top of both fields, so bits 22:18 are a second FIFO level (the kernel and
+ * the initialiser store 31 there, the X server 6 in bits 20:19) and bit 31 is
+ * read as the video clock selection for the 1024 mode (inferred: the comment
+ * covers the whole store and names no bit). Which of the two levels raises the
+ * interrupt on GIO line 0 and which count it crosses: unknown; would be settled
+ * by the REX1 data sheet or the hardware header the init source includes (not
+ * held). A qtest can discriminate: bit 0 reads 1 while a command is executing
+ * and 0 after; the PROM 300000 microsecond polling loop in lightProbe (done
+ * when bit 0 clears) must not time out; a model with synchronous drawing may
+ * return 0 in bits 28:24 and 12:8 and satisfy every shipped reader.
  */
 /* configmode: rw32, reset unknown */
 #define REX1_CONFIGMODE_OFFSET                       0x47f8u /* established */

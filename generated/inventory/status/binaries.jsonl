@@ -10,7 +10,7 @@
 {"doc":"platforms/newport/README.md#newport-the-indy-and-indigo2-graphics-board-8-bit-against-24-bit","grade":"named-only","row":12,"section":"Newport: the Indy and Indigo2 graphics board, 8-bit against 24-bit","state":"To do"}
 {"doc":"devices/rex3/README.md#display-bus-mode-words-in-the-kernel","grade":"named-only","row":13,"section":"Display-bus mode words in the kernel","state":"To do"}
 {"doc":"devices/rex3/README.md#what-the-irix-65-ip22-kernel-does-with-each-rex3-register","grade":"named-only","row":14,"section":"What the IRIX 6.5 IP22 kernel does with each REX3 register","state":"To do"}
-{"doc":"devices/rex3/byte-lanes.md#sources","grade":"named-only","row":15,"section":"Sources","state":"To do"}
+{"doc":"devices/rex3/README.md#register-by-register","grade":"named-only","row":15,"section":"Register by register","state":"To do"}
 {"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"understood","row":16,"section":"Who reads the +0x2c word","state":"Done"}
 {"doc":"platforms/lg1/board-config-byte.md#who-reads-the-0x2c-word","grade":"named-only","row":17,"section":"Who reads the +0x2c word","state":"To do"}
 {"doc":"devices/rex1/span-and-pattern-rules.md#5-the-iris-gl-clear-what-it-does-with-the-current-pattern-and-what-bongo-sets-before-it","grade":"understood","row":18,"section":"5. The IRIS GL `clear`: what it does with the current pattern, and what `bongo` sets before it","state":"Done"}

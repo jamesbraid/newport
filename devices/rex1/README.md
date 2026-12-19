@@ -13,7 +13,7 @@ Grades follow [AGENTS.md](../../AGENTS.md). Sources, in the order used: the IRIX
 submodule and cross-read as MIPS assembly), the IP20 PROMs 070-8116-004 (4.0.5D) and 070-8116-005 (4.0.5G), the IRIX `ide`
 diagnostic for the IP20 (the REX register test and its register-name strings), and the NetBSD sgimips `light.c`/`lightreg.h` (a
 public driver; software expectation). MAME's `light.cpp` was read afterwards as a note from another project; its offsets and
-command values agree with what is written here and it supplied none of the established facts. The one exception is the offset and name of `DIAGVRAM`, which rest on it alone and are graded unknown. The chip's revision as read by software:
+command values agree with what is written here and it supplied none of the established facts. The one exception is the offset and name of `DIAGVRAM`, which rest on it alone and are graded unknown; a REX1 data sheet or a register read on a real board would settle them. The chip's revision as read by software:
 `WCLOCK` bits 2:0, see below. Nothing was measured on a board.
 
 ## Quick answers
@@ -28,7 +28,7 @@ command values agree with what is written here and it supplied none of the estab
 
 - **Chip marking, observed** in a photograph of an LG1 board (Library
   `photos/sgistuff-indigo/indigo-lg1a-1001.jpg`): the large LSI Logic gate-array package on the right-hand half of the board
-  (beside eight small memory parts) is marked "LSI LOGIC", "REX1.5", "REV. A" (**observed**, read at high magnification, text upside down on the board as photographed). The part number line above it reads L1A6761 or a near misprint of it: treat the digits as **unknown**. The software name "REX" (lightProbe's board info, the ide test's "REX register r/w test") is **established**.
+  (beside eight small memory parts) is marked "LSI LOGIC", "REX1.5", "REV. A" (**observed**, read at high magnification, text upside down on the board as photographed). The part number line above it reads L1A6761 or a near misprint of it: treat the digits as **unknown**; a sharper photograph of that package, a parts list for the board or an LSI Logic data sheet for the part would settle them. The software name "REX" (lightProbe's board info, the ide test's "REX register r/w test") is **established**.
 - **Revision as software sees it.** `WCLOCK` read with `CONFIGSEL` = 4: bits 2:0 are a board revision. The kernel takes
   `rev < 2` to be an LG1 (Bt479 colour map, first clock table, `htp` function table `lg1_htp_fncs`) and `rev >= 2` an LG2
   (LUT1 colour map, second clock table, `lg2_htp_fncs`). Bits 5:3 are a monitor type (6 selects a variant of the colour map
@@ -36,7 +36,7 @@ command values agree with what is written here and it supplied none of the estab
   ([board configuration byte](../../platforms/lg1/board-config-byte.md): readers and what a model returns). NetBSD agrees about the
   `rev < 2` rule. **Established** for the three fields as software uses them; that the bit is a strap for the optional video board
   is **inferred**.
-  Values a real board returns: **unknown**.
+  Values a real board returns: **unknown**; a `WCLOCK` read on a real LG1 or LG2 board, or a `gfxinfo` transcript, would settle them.
 - A second "head": a second board at the next 0x8000 (`0x1f3f8000`). Established that both addresses are probed; whether a
   real second board works with IRIX: the kernel keeps a per-board table of two entries, so the code path exists.
 
@@ -75,7 +75,7 @@ in this object reads) is **inferred**. A model may never assert it.
 
 ## Drawing model
 
-All established from what the shipped code issues; the chip's behaviour for commands the code never issues is unknown.
+All established from what the shipped code issues; the chip's behaviour for commands the code never issues is unknown, and only a REX1 data sheet or a board test would settle it.
 
 - **Coordinates.** XSTARTI, YSTARTI, XENDI, YENDI are 12-bit integers; software stores 767 minus its own y, and its own y counts up
   from the bottom, so the stored value is the row counted from the top: display row = stored y, origin top-left (**inferred**;
@@ -175,7 +175,7 @@ The sequence, identical in all three programs (established; the effects are infe
 
 Purpose: inferred to tell which of two pixel-memory arrangements, or none, the board has, in the same info byte that the board
 reports itself through `CONFIGMODE` bits 7:4 on boards that can. No object read afterwards uses the byte (the kernel copies it out
-through the board-info call), and which arrangement each outcome means is unknown. The PROM software names outcome 0x01080909 REX revision A and 0x09091020 revision B (see `CMD_PIXMEM_BIT16` in the [register list](registers.md)); what the revisions differ in is unknown. A model needs RWAUX1 as a data port for these
+through the board-info call), and which arrangement each outcome means is unknown (a `gfxinfo` transcript from boards with each outcome, or the data sheet, would settle it). The PROM software names outcome 0x01080909 REX revision A and 0x09091020 revision B (see `CMD_PIXMEM_BIT16` in the [register list](registers.md)); what the revisions differ in is unknown (a REX1 data sheet or a photograph of a revision B board beside the revision A one would settle it). A model needs RWAUX1 as a data port for these
 three words, one 4-pixel quad at stored row 0 and the pair-select behaviour of the second write; outcome 0 or 1 both satisfy every
 shipped reader, so choosing one is an approximation to state. The sgi-origami engine takes outcome 0: the pair write replaces only the last two pixels of the quad. Its limitation is that command bit 16 and `AUX1` bit 8 are not modelled as a compare. A REX1 data sheet naming the compare, or a board-info consumer that reads the stored byte (none is known), would settle which arrangement each outcome means.
 
@@ -288,7 +288,7 @@ glyphs. It never programs the colour map. All differences with this page are not
 
 ## Interrupts
 
-One FIFO interrupt on GIO line 0 (INT2 local 0 bit 0) and, as an input to the CPU from the video side, the retrace on GIO line 2 (local 1 bit 7). The handlers, what the FIFO handler waits for and what a model may omit are in [busy handling](#busy-handling) and the board page's [kernel interrupts](../../platforms/lg1/README.md#kernel-interrupts). **Established** for the handlers; what raises the FIFO interrupt (a threshold on the command FIFO) is **inferred**, and the `CONFIGMODE` field that sets it is open ([question](../../questions/README.md#configmode-bit-31-bits-2221-and-the-fifo-interrupt-condition)). The kernel's DMA self-test uses a memory-controller interrupt, not a REX1 one.
+One FIFO interrupt on GIO line 0 (INT2 local 0 bit 0) and, as an input to the CPU from the video side, the retrace on GIO line 2 (local 1 bit 7). The handlers, what the FIFO handler waits for and what a model may omit are in [busy handling](#busy-handling) and the board page's [kernel interrupts](../../platforms/lg1/README.md#kernel-interrupts). **Established** for the handlers; what raises the FIFO interrupt (a threshold on the command FIFO) is **inferred**. `CONFIGMODE` bits 17:13 and 22:18 are two five-bit FIFO levels: the standalone init's own comment says its store of 31 in both disables the interrupts (IRIX source, **established** as the comment; that the bits are these fields is **inferred**). Which field raises the interrupt and which count it crosses is **unknown** and the REX1 data sheet would settle it ([question](../../questions/README.md#configmode-bit-31-and-which-fifo-level-raises-the-interrupt)). The kernel's DMA self-test uses a memory-controller interrupt, not a REX1 one.
 
 ## DMA and descriptor formats
 
@@ -311,7 +311,7 @@ Driver workarounds seen in IRIX: the X server loads `XENDI` four higher and shif
 ## Open
 
 How patterned rows, `INITFRAC`, rows whose end is before their start and unnamed command values behave is on [span and pattern rules](span-and-pattern-rules.md).
-Filed in [questions/README.md](../../questions/README.md): which compare sense the pixel-memory probe's two outcomes are (command bit 16 and `AUX1` bit 8 are the header's COLORCOMP and COLORCOMPGT); what `CONFIGMODE` bits 31 and 22:13 are; the digits of the REX chip's part number; the
+Filed in [questions/README.md](../../questions/README.md): which compare sense the pixel-memory probe's two outcomes are (command bit 16 and `AUX1` bit 8 are the header's COLORCOMP and COLORCOMPGT; no shipped object reads the recorded outcome, so the meaning is **unknown** and a `gfxinfo` transcript from a real board or the chip data sheet would settle it); what `CONFIGMODE` bit 31 is (read as the video clock selection, above and in the register list) and which FIFO level raises the interrupt; the digits of the REX chip's part number; the
 format of `RWAUX1`'s memory-probe outcome.
 
 ## Independent check
@@ -322,7 +322,7 @@ and the IP20 `ide` image, re-disassembled from the shipped objects. Verdicts per
 - **Probe (CONFIRMED).** `lightProbe` and the PROM probe (0xbfc0f9a8) store 0x12345678 at +0xc, 0 at +0x0, read +0x800, read +0x14 and
   compare with 0x033c0000. 0x678 << 15 = 0x033c0000. The ide test confirms the derivation directly: it writes +0xc and reads +0x14
   expecting (value & 0xfff) << 15. Correction: the PROM probe calls a one-instruction return between the GO read and the compare, so it
-  has no real delay, as already written. Whether XSTARTI at +0xc itself reads back is **unknown**: neither the probe nor the ide test reads it.
+  has no real delay, as already written. Whether XSTARTI at +0xc itself reads back is **unknown**: neither the probe nor the ide test reads it; a read on a real board would settle it.
 - **SET/GO and busy (CONFIRMED).** `light_pnt2i` and the PROM fill/point routines store the command at SET and then *read* the GO alias;
   the fill/glyph/copy paths write GO. Busy is `CONFIGMODE` (0x47f8) bit 0 in every routine. The kernel's `lightProbe` wait is 300000 iterations of a
   1 microsecond delay and comes before the probe stores.
