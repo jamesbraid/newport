@@ -110,8 +110,8 @@ clears everything except bits 14:12 and 1:0 of the window's saved word (mask 0x7
 | 0 | set in the three pop-up and overlay entries the server initialises (DID 6 to 8); otherwise preserved by the server; the emulated trace shows it set on a double-buffered window's ID, and no shipped code tests it | role unknown; **inferred** to mark a narrow (four-bit) pixel whose nibble bit 1 picks, from that fit alone ([GL context state](../rex1/gl-context-state.md#aux1-and-the-double-buffer)) |
 | 3:2 | colour-map bank (0 to 3) | established as the server's field; that the chip passes it to the colour map is inferred |
 | 7:4 | high nibble of a colour-index offset (0x00, 0x30 or 0x40 in the shipped table) | established as the field; addition to the pixel is inferred (see [banks](../bt479/banks.md#where-each-bank-is-used)) |
-| 9:8 | always 11 once the server has written the entry; the kernel leaves 00 | role unknown |
-| 14:12 | preserved by the server, never set by anything read | role unknown |
+| 9:8 | always 11 once the server has written the entry; the kernel leaves 00 | unknown (role) |
+| 14:12 | preserved by the server, never set by anything read | unknown (role) |
 | 11:10, 15 | never set | unknown |
 
 The server writes the word to the kernel with private request 1017 (`rexChangeDIDCmap` +0x1f0 to +0x1fc); the kernel side is

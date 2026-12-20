@@ -13,9 +13,9 @@ and `sys/lg1.h`, **[inferred]** with its basis. No VC1 or colour-map data sheet 
 
 | Question | Answer | Grade |
 |---|---|---|
-| What is the cursor glyph format? | 256 bytes: two 128-byte bit planes of 32 rows by 32 pixels, four bytes per row, leftmost pixel in bit 31; pixel code = plane 1 bit << 1 \| plane 0 bit, 0 transparent. The X server keeps it at VC1 SRAM 0x0700; the kernel and the standalone library use 0x3000 through `CUR_EP`. [Glyph format](#glyph-format) | byte layout established; pixel rule inferred |
+| What is the cursor glyph format? | 256 bytes: two 128-byte bit planes of 32 rows by 32 pixels, four bytes per row, leftmost pixel in bit 31; pixel code = plane 1 bit << 1 \| plane 0 bit, 0 transparent. The X server keeps it at VC1 SRAM 0x0700; the kernel and the standalone library use 0x3000 through `CUR_EP`. [Glyph format](#glyph-format) | established (byte layout); inferred (pixel rule) |
 | What are the position registers? | `CUR_XL` 0x22/0x23 = x + 0x8c - hot x and `CUR_YL` 0x24/0x25 = y + 0x27 - hot y, high byte first (`CURSOR_XOFF` 140, `CURSOR_YOFF` 39); widths 11 and 12 bits. | established |
-| Which colour entries does the cursor use? | Bank 3, entries 0x21, 0x22, 0x23 for the X server (foreground, background, optional third), entries 1 and 2 for the PROM; the base is chosen by the submap field of `CUR_MODE` (see below). Cursor colours are in the main palette, not the overlay registers. [Colours](#colours) | stores established; selection inferred |
+| Which colour entries does the cursor use? | Bank 3, entries 0x21, 0x22, 0x23 for the X server (foreground, background, optional third), entries 1 and 2 for the PROM; the base is chosen by the submap field of `CUR_MODE` (see below). Cursor colours are in the main palette, not the overlay registers. [Colours](#colours) | established (stores); inferred (selection) |
 
 ## What the reviewed pages already said, and what is new
 

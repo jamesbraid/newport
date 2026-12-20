@@ -24,11 +24,11 @@ The Crimson also took an LG1; NetBSD says its register offsets differ significan
 
 | Chip | Evidence | Grade |
 |---|---|---|
-| REX1 raster engine | Software calls the chip "REX" (board info routines, the ide "REX register r/w test"); an LSI Logic gate array on the photographed board; part number not legible. | name established; marking unknown |
+| REX1 raster engine | Software calls the chip "REX" (board info routines, the ide "REX register r/w test"); an LSI Logic gate array on the photographed board; part number not legible. | established (name); unknown (marking) |
 | VC1 video controller | Package marked `L1A6654 VC1 REV B` in the photograph (`photos/sgistuff-indigo/indigo-lg1a-1001.jpg`); software and the ide test call it VC1 ("VC1 Chip Revison %d", "VC1 SRAM test") | established name; revision as read by software: see the VC1 page |
 | Colour map | Brooktree-marked package and a package marked `L1A6651 LUT1 REV A` on the photographed board; ide prints "Bt479 element" for the board-rev-below-2 path; the kernel calls the other variant `lg2` / LUT1 | name established per variant; which variant is on which board: inferred from the software's revision rule |
-| Pixel clock generator | Written with 17 bytes from a table, one table per board revision; chip: unknown (no printed name, no datasheet) | role inferred, chip unknown |
-| Frame buffer | Eight identical memory parts beside the REX on the photographed board; the ide VRAM test reports errors by chip reference (U2x); part type unknown | count observed; type unknown |
+| Pixel clock generator | Written with 17 bytes from a table, one table per board revision; chip: unknown (no printed name, no datasheet) | inferred (role); unknown (chip) |
+| Frame buffer | Eight identical memory parts beside the REX on the photographed board; the ide VRAM test reports errors by chip reference (U2x); part type unknown | observed (count); unknown (type) |
 | XMAP | The VC1 carries the display-mode (XMAP) table itself (a register window); there is no separate XMAP chip in any shipped software path | established that software addresses it through the VC1 |
 
 The board has two physical halves in the photograph (a GIO32 card with REX and the frame buffer, and a daughter card with
