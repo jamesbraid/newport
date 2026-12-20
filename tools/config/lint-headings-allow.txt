@@ -3,8 +3,6 @@ devices/rex1/README.md	heading-check-record	1	existing when the check was added
 devices/rex1/span-and-pattern-rules.md	label-line	1	existing when the check was added
 devices/vc1/cursor.md	heading-review	1	existing when the check was added
 devices/vc1/did-xmap.md	heading-dated	1	existing when the check was added
-devices/vc1/timing-tables.md	heading-dated	1	existing when the check was added
 platforms/lg1/README.md	heading-check-record	2	existing when the check was added
-questions/README.md	heading-dated	1	existing when the check was added
-references/irix-files.md	heading-dated	11	existing when the check was added
+references/irix-files.md	heading-dated	3	existing when the check was added
 references/irix-files.md	label-line	1	existing when the check was added

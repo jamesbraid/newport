@@ -33,7 +33,7 @@ The 6.5 objects are compiled for the n32 ABI. They were disassembled with a stan
 
 Checked 2026-11-23: the four IRIX 5.3 archives and the four 5.3 objects above were re-extracted from the IRIX 5.3 install disc image (SGI disk label, EFS partition, sha256 `a194caea63d280109c37d50be929c34a0f80a23c3e951c3cfa2af1315a0d8cad`) and every hash reproduced. For 6.5, `lg1.a` and `kernel.o` were seen in other held copies with the hashes listed; the 6.5 `lg1mc.so` and `Xsgi` hashes were not reproduced on that date. Reproduced 2026-11-29 from the extracted 6.5 base media: `lg1mc.so` `961f73ed...`, `Xsgi` `c28eaabc...`, `lg1.a` `4b5728a5...`, `kernel.o` `d67a044d...`, and the 6.5 `libgl.so` `1ccdbf47...` and `libGLcore.so` `7e0dcde0...` of the Entry arch, all equal to the values listed here. The disc image the extraction came from is still not named in this repository. The 6.5 base tree of the archive.org IRIX 6.4 for Origin, Onyx2 and OCTANE image holds different copies (its `lg1.a` is `2267869bb682b891c7b2544bebde41af392da18b9df12f53333ef8e392df9eb6`), so the 6.5 rows should name their disc before they are cited as 6.5.
 
-## Additional files read for gfxinit, the tile fill and the icons (2026-11-24)
+## Additional files read for gfxinit, the tile fill and the icons
 
 IRIX 5.3, from the same install disc image (`dist/eoe1.sw`, `dist/x_eoe.sw`, `dist/desktop_eoe.sw`, `dist/4Dwm.sw`), extracted by the record rule above (the repeated install paths were told apart by the next record's name).
 
@@ -82,7 +82,7 @@ Two SGI-labelled CD images, each a volume header and an EFS filesystem holding a
 
 The 6.2 objects are 32-bit big-endian MIPS ELF (the shared objects are stripped but export their routine names). The IRIX source files cited by the shaded-drawing pages are the ide GL test, the ide REX test, the ide VRAM test and the ide REX pattern test, from the 6.5.7 tree.
 
-## IP20 PROM read for the power-on test (2026-11-26)
+## IP20 PROM read for the power-on test
 
 | Item | SHA-256 |
 |---|---|
@@ -90,7 +90,7 @@ The 6.2 objects are 32-bit big-endian MIPS ELF (the shared objects are stripped 
 
 The ide source files cited with it are the ide colour-map test and the ide REX test, from the 6.5.7 tree.
 
-## REX3 specification read for the stipple registers (2026-11-26)
+## REX3 specification read for the stipple registers
 
 Used only for the layout and names of the sibling REX3 chip, never as a REX1 fact; each statement taken from it is marked as a sibling expectation where it is used.
 
@@ -98,7 +98,7 @@ Used only for the layout and names of the sibling REX3 chip, never as a REX1 fac
 |---|---|
 | REX3 Specification, revision 1.0 (Silicon Graphics, August 1993; the pages carry a proprietary and confidential banner) | `9abe890d1a806ed67c26647e9b7ab309072d4d2a8faf2c75af52cc1530b33917` |
 
-## Files read for the video-option page (2026-11-26)
+## Files read for the video-option page
 
 Already listed above and read again: the 5.3, 6.2 and 6.5 `lg1.a` and `lg1mc.so`, the 5.3 and 6.5 `kernel.o`, the 6.5 `gfxinit` and `Xsgi`, the 5.3 `Xsgi` (`ddxGetBoardInfo` only), the 6.2 and 6.5 `libgl.so` of the Entry arch (the board-info compatibility check) and the 4.0.5G PROM. New here:
 
@@ -110,7 +110,7 @@ Already listed above and read again: the 5.3, 6.2 and 6.5 `lg1.a` and `lg1mc.so`
 
 The IRIX source files cited with it are the PROM library's LG1 init routine and the video board's own diagnostics under the ide source directory, from the 6.5.7 tree, and the published `lg1.h` of the 6.2 media.
 
-## Files read for the dither pages (2026-11-26)
+## Files read for the dither pages
 
 | Item | SHA-256 |
 |---|---|
@@ -154,7 +154,7 @@ Public drivers: Linux v7.2-rc7 (`db2ddb87143519e20a95aa36c60b36107b736a58`) `inc
 `drivers/video/console/newport_con.c`; NetBSD tree `07004b2a9dac23a1cdd33b76dc45b65be56c6f1f` `sys/arch/sgimips/gio/newport.c`,
 `newportreg.h`.
 
-## IP24 PROM read for the Newport bring-up (2026-12-12)
+## IP24 PROM read for the Newport bring-up
 
 | Item | SHA-256 |
 |---|---|
@@ -177,7 +177,7 @@ the PROM's cursor header, the ide VC2 test and the MCO diagnostic header
 (constants only: it says it copies the kernel's VC2 header, which is not in the tree). Public drivers, same revisions as above: Linux
 `include/video/newport.h` and `drivers/video/console/newport_con.c`; NetBSD `newportreg.h` and `newport.c`.
 
-## Files read for the window origin and clip page (2026-11-29)
+## Files read for the window origin and clip page
 
 IRIX 6.5 base media: the held `lg1.a` (member `light.o`), `lg1mc.so` and the `usr/gfx/arch/IP20LG1MC` `libgl.so` and `libGLcore.so` listed above
 (`light.o` re-read for `lightValidateClip`, `lightComputeSmask1` and `lightComputeSmask2to4`; `lg1mc.so` for `rexValidateClip` and every `XYWIN` store;
@@ -189,7 +189,7 @@ IRIX 6.5 base media: the held `lg1.a` (member `light.o`), `lg1mc.so` and the `us
 
 The REX3 specification listed above was read again for the `LENGTH32` and `ZPATTERN` passages (sections 3.5.4.2 and 3.8.1); used only for the sibling chip.
 
-## Files read for the clear and pattern section (2026-12-04)
+## Files read for the clear and pattern section
 
 IRIX 6.5 base media: the held `usr/gfx/arch/IP20LG1MC/libgl.so` (`1ccdbf47...`, read for `clear`, `setpattern`, `defpattern` and `__sboxf`), `usr/sbin/bongo` (`0b195eb8...`,
 read in full: `init_objects`, `run`, the data words `patter` and `poff`), and the two IP20 PROMs listed above (command-word immediates only). New here, from `usr/share/catman/g_man/cat3/standard/` of the same media:

@@ -171,7 +171,7 @@ kernel's and the PROM's tables are different byte strings; both are **establishe
 count, sync polarity), and the 1024 by 768 timing they encode: **unknown**. Route tried: the entries share a
 repeating-record structure (header 0x0c .. 0x8c bytes then counted runs) with the Express board's table at the neighbouring
 PROM address (0xbfc4cf90 starts the table the LG1 code uses; the Express boards use a table after a monitor string just
-before it), but no VC1 datasheet is held and no shipped code interprets the bytes. The structure around the entries (program trailers, the frame table's three-byte records) is on [timing tables](timing-tables.md#how-the-tables-are-put-together-read-2026-11-29). Next route: the Library for the LSI Logic
+before it), but no VC1 datasheet is held and no shipped code interprets the bytes. The structure around the entries (program trailers, the frame table's three-byte records) is on [timing tables](timing-tables.md#how-the-tables-are-put-together). Next route: the Library for the LSI Logic
 VC1 data sheet, then the Express VC1 headers in the techomancer `gr2` repository (a public reference, whose reading counts as
 exposure for the Express family only).
 
@@ -249,7 +249,7 @@ The VC1 sits on the daughter card of the photographed board with the colour map,
 | revision differences | [Reset state and revisions](#reset-state-and-revisions) |
 | software expectations (IRIX, PROM, Linux) | [What the PROM does with it](#what-the-prom-does-with-it) |
 | pixel formats and arithmetic | [Glyph format](cursor.md#glyph-format) and [mode word layout](did-xmap.md#mode-word-layout) |
-| algorithms | [How the timing tables are put together](timing-tables.md#how-the-tables-are-put-together-read-2026-11-29) |
+| algorithms | [How the timing tables are put together](timing-tables.md#how-the-tables-are-put-together) |
 | errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
 | board wiring | [Wiring on the Entry board](#wiring-on-the-entry-board) |
 

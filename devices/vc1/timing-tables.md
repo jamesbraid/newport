@@ -143,7 +143,7 @@ rev below 2   c4 00 10 24 30 40 59 60 72 80 90 ad b6 d1 e0 f0 c4
 rev 2 and up  c4 0c 17 20 30 4f 51 60 71 80 90 ad b6 d1 e0 f0 c4
 ```
 
-## How the tables are put together (read 2026-11-29)
+## How the tables are put together
 
 Grades follow [AGENTS.md](../../AGENTS.md). Both tables were split by script from the byte dumps above (kernel and PROM), and every
 statement below is checked against both. The split is **inferred**: no code interprets the bytes, so the boundaries are the ones the data

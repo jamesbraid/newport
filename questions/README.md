@@ -23,7 +23,7 @@ The X server's stippled fills (spans and rectangles) store 0 in both repeat byte
 ### VC1 timing-program grammar and register fields
 
 Owning file: `devices/vc1/README.md` and `devices/vc1/timing-tables.md`. No VC1 data sheet is held. The frame table's three-byte records and the line programs' four-byte
-trailers are now read ([structure](../devices/vc1/timing-tables.md#how-the-tables-are-put-together-read-2026-11-29), inferred); the display-id line records were already settled. Open: the
+trailers are now read ([structure](../devices/vc1/timing-tables.md#how-the-tables-are-put-together), inferred); the display-id line records were already settled. Open: the
 grammar inside a line program, the unit of a line count, the frame table's trailing bytes, and the register fields. Routes tried: the Library by name and by part number
 `L1A6654`, the kernel and PROM tables, the shipped diagnostics' strings, and the Express `VC1.h` in the public gr2 repository (its word format does not fit the Entry byte
 stream). Next: the LSI Logic VC1 data sheet if it can be found outside the Library.
@@ -136,7 +136,7 @@ Owning file: [REX3 host pixels](../devices/rex3/host-pixels.md#open). All six im
 base word at offset 20 of a per-format record found through a table in the screen record; the records are filled elsewhere. Routes tried: the six routines, `rex3Init`, the visual setup
 by string and constant search. Next: decode the code that fills those records (the 24-bit visual setup).
 
-## Masked INT2 local0 bits and the Indigo board summary (2026-12-09)
+## Masked INT2 local0 bits and the Indigo board summary
 
 - **Does a masked local0 bit still show in the status word, or only on the output line?** Unknown here. [rex1/README.md](../devices/rex1/README.md) says `lightFIFO` clears the mask bit, waits for the status bit to fall and re-enables the mask, and says nothing about what a masked bit does to the status read. A reading that the mask gates only the CPU output, and that IRIX ANDs the status with the mask in software, is plausible but not established: `lightInitInfo` writing the status back with bit 4 cleared is one lead. Routes tried: the page's FIFO section and the `lightFIFO` description. Next route: read the status-read and `lightFIFO` code in the IRIX 6.2 LG1 objects in full and check each use of the status against the mask, then grade the result.
 - **Status of each Indigo graphics board in one place.** No page here holds it. LG1 window, probe and the 1024 by 768 by 8 mode are established ([platforms/lg1](../platforms/lg1/README.md)). REX1 has an unknown dither range (`ditherrange`, [rex1/registers.md](../devices/rex1/registers.md)), and logic-op and out-of-range colour behaviour are unknown; that is the first blocker for a bit-exact REX1. GR2, HQ2 and GE7 are in the gr2 repository, where their probe and window facts are graded; the HQ2 instruction set is partly unknown there. Next route: a short board table linking each repository's page, written once those pages are on main.
