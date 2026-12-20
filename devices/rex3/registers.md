@@ -10,7 +10,7 @@ Register file of the REX3 chip. Offsets are bytes from the REX3 base, which is 0
 Unit `rex3`, macro prefix `REX3`.
 Default source: Linux Newport framebuffer header (struct newport_rexregs or newport_cregs) and NetBSD sgimips Newport register header.
 
-Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Registers
 
