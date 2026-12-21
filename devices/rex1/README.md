@@ -64,8 +64,9 @@ offsets 0x4790 to 0x47ff and their GO aliases (0x4f90 to 0x4fff), and the PROM a
 Established. The engine has a busy flag at `CONFIGMODE` bit 0. Before every drawing sequence the kernel and the PROM spin
 reading it until it clears. The probe polls it up to 300000 times with a one microsecond delay each, and treats a board whose
 busy bit never clears as absent (`lightProbe`). Cursor and retrace code also wait for `CONFIGMODE` bits 28:24 to clear, which is
-**inferred** to be a count of commands still in the board's FIFO. A model that completes drawing synchronously (busy always
-reads 0) satisfies all shipped code.
+**inferred** to be a count of commands still in the board's FIFO. The X server polls a second five-bit count, bits 12:8, before a burst of
+stores and waits for it to fall to 21 minus its FIFO level setting, 14 at the default (inferred to be the FIFO fill level; [`CONFIGMODE`](registers.md#register-configmode)). A model that completes drawing synchronously (busy always
+reads 0, both counts 0) satisfies all shipped code; one that counts queued commands must let every count drain, and the depth and drain rate are unknown.
 
 The kernel has a FIFO-full interrupt on GIO line 0 (INT2 local 0 bit 0): `lightFIFO` clears the mask bit, spins until the status
 bit falls (up to 300000 microseconds), counts it in a statistics field and re-enables the mask; a timeout prints "lg1: REX fifo
@@ -83,7 +84,7 @@ All established from what the shipped code issues; the chip's behaviour for comm
   NetBSD's match routine. `SMASK1X/1Y` clip to a rectangle of 10-bit fields; the other three screen masks are for window
   context switches.
 - **Colour.** Foreground is an 8-bit index in `COLORREDI`. Background in `COLORBACK` is used only by NetBSD with ZOPAQUE.
-- **Write mask.** `RWMASK` (0xff from the probe in init) is the pixel write mask the ide graphics shell loads; the X server never writes it and keeps its mask in `XSTATE` bits 23:16 (see [tile fill](tile-fill.md)). While the desktop draws it holds 0: the kernel's context load writes it from a zero image, and the hardware is inferred not to gate host-data pixel writes with it ([colour-map install](../../platforms/lg1/colormap-install.md#4-rwmask)). `AUX2`'s top three bits are one plane-group code (`lightSetDestinationPlanes`): 0 none, 1 pixel planes, 2 overlay planes, 3 CID planes, names from the shipped header (**established** as names; effect **inferred**, see [overlay planes and bank 3](../../platforms/lg1/desktop-and-overlays.md)).
+- **Write mask.** `RWMASK` (0xff from the probe in init) is the pixel write mask the ide graphics shell loads; the X server never writes it and keeps its mask in `XSTATE` bits 23:16 (see [tile fill](tile-fill.md)). While the desktop draws it holds 0: the kernel's context load writes it from a zero image, and the hardware is inferred not to gate host-data pixel writes with it ([colour-map install](../../platforms/lg1/colormap-install.md#4-rwmask)). The PROM never stores `XSTATE`: no store at offset 0x8 of the board was found in the 4.0.5D or 4.0.5G board-info, initialisation, fill, point, glyph and copy routines, while the same search did find the `RWMASK` store (0xff at offset 0x78) and the `AUX1` stores, so it could hit. Its draws therefore run with `XSTATE` as it stands: unknown at reset and, in 4.0.5G, the 0xaaaaaaaa that the power-on register test leaves there, a mask of 0xaa against `RWMASK` 0xff (**inferred**; [the write-mask rule](gl-context-state.md)). `AUX2`'s top three bits are one plane-group code (`lightSetDestinationPlanes`): 0 none, 1 pixel planes, 2 overlay planes, 3 CID planes, names from the shipped header (**established** as names; effect **inferred**, see [overlay planes and bank 3](../../platforms/lg1/desktop-and-overlays.md)).
 - **Logic op.** Bits 31:28 of the command. The kernel, PROM and NetBSD issue only 3 (replace); the X server and the GL libraries issue all sixteen X raster operations, or leave the nibble empty and take the operation from `XSTATE` bits 27:24 (inferred; [span and pattern rules](span-and-pattern-rules.md)). The table of what the sixteen do is not from a manual.
 
 ### Commands the software issues (kernel, PROM and NetBSD)
@@ -110,6 +111,8 @@ YENDI = 767 through the stored 767 - y form). A pattern draw with ENZPATTERN and
 write: pattern bit 31 maps to the start x, bit 30 to x+1, and so on up to the span end; one-bits are painted with the
 foreground colour; zero-bits leave the pixel unchanged (no ZOPAQUE) in the shipped kernel and PROM, and take `COLORBACK` with
 ZOPAQUE (NetBSD only). After each `ZPATTERN` write y moves one row toward `YENDI` (see [Y origin](#y-origin)) and x returns to the start (the `XYCONTINUE` state). Established for the shipped use. The PROM and kernel glyph writers set `YENDI` to 0, so rows toward the edge stop there; what the engine does with a `ZPATTERN` write after the last row the range allows, including past stored row 0 or 767, is unknown, and no shipped caller was found that sends one (not checked for every caller). A board test of one extra `ZPATTERN` write past `YENDI` would settle it.
+
+The PROM's copy routine (0xbfc2d9f8 in 4.0.5D, read in full; **established** for the arithmetic) loads `XSTARTI` from its fourth argument and `XENDI` as that plus the width, stores `YSTARTI` and `YENDI` as 767 minus the rows (start above end when the y delta is positive), then the command 0x30080329 at SET and `XYMOVE` at GO: the x delta masked to 12 bits in bits 27:16 and the y delta masked to 16 bits in 15:0, where the x delta is the fourth argument minus the second and the y delta the fifth minus the third. Which argument pair is the source rests on the routine's callers, which were not found (the routine is reached through the console's function table at 0xbfc5405c; a search of 0xbfc2d000 to 0xbfc43000 for an indirect call through slot 0x1c of a table pointer found none), so the PROM's sign of the x delta is **unknown**. The X server and NetBSD fix it as source minus destination in both axes, and the model follows them. Reading the console scroll's call into that table would settle it.
 
 The copy: source x and y are the destination's plus the `XYMOVE` halves (source minus destination, settled by the X server's copy routine, which also runs the engine from `YSTARTI` to a smaller `YENDI` when the source is above the destination); the copy direction is chosen by software so
 overlapping copies work (the PROM and NetBSD arrange start and end y so that the engine runs the right way; the X server's window move sends start above end on either axis and orders its boxes as well, see [window moves](../../platforms/lg1/window-move.md)), so the model must walk each axis from start toward end, not in ascending order, and read source pixels as they stand.
@@ -191,8 +194,11 @@ shipped reader, so choosing one is inferred to state. The sgi-origami engine tak
 ## The off-chip ports
 
 Established. `WCLOCK`, `RWDAC` and `RWVC1` share `CONFIGSEL` as the register index. A write stores the byte in the port and in
-its GO alias; a read reads the GO alias, waits, then reads the SET alias (the PROM and NetBSD) or uses the GO read's value
-(the kernel colour-map reads). The three chips' registers are in their own pages; here only the REX side is modelled:
+its GO alias. A single-byte read is a GO read whose value is dropped, a wait, then a read of the SET alias (the PROM, NetBSD and the kernel's
+cursor and VC1 code); a run of bytes is one dropped GO read and then one GO read per byte (the kernel's colour-map, display-mode and scan read-back).
+Every sequence fits a one-deep pipeline: a GO read returns the byte the previous GO read fetched and starts the next fetch, and a SET read returns
+the last fetched byte (**inferred**; [RWVC1](registers.md#register-rwvc1), [VC1 read cycle](../vc1/README.md#readback-and-the-retrace-handler)). A port that returned the new byte
+from a GO read would lose the first byte of every run. The three chips' registers are in their own pages; here only the REX side is modelled:
 
 | Port | SET / GO | Behind it | Index values seen |
 |---|---|---|---|
@@ -323,8 +329,8 @@ and the IP20 `ide` image, re-disassembled from the shipped objects. Verdicts per
   compare with 0x033c0000. 0x678 << 15 = 0x033c0000. The ide test confirms the derivation directly: it writes +0xc and reads +0x14
   expecting (value & 0xfff) << 15. Correction: the PROM probe calls a one-instruction return between the GO read and the compare, so it
   has no real delay, as already written. Whether XSTARTI at +0xc itself reads back is **unknown**: neither the probe nor the ide test reads it; a read on a real board would settle it.
-- **SET/GO and busy (CONFIRMED).** `light_pnt2i` and the PROM fill/point routines store the command at SET and then *read* the GO alias;
-  the fill/glyph/copy paths write GO. Busy is `CONFIGMODE` (0x47f8) bit 0 in every routine. The kernel's `lightProbe` wait is 300000 iterations of a
+- **SET/GO and busy (CONFIRMED).** `light_pnt2i` and the PROM fill (0xbfc2d5c0, 4.0.5D) and point (0xbfc2d620) routines store the command at SET and then *read* the GO alias;
+  the kernel's `light_sboxfi` and the glyph paths write GO, and the PROM copy (0xbfc2d9f8) runs by its store of `XYMOVE` at the GO alias 0x834. Busy is `CONFIGMODE` (0x47f8) bit 0 in every routine. The kernel's `lightProbe` wait is 300000 iterations of a
   1 microsecond delay and comes before the probe stores.
 - **Commands (CONFIRMED).** 0x30000329, 0x30080329 (PROM copy at 0xbfc2d9f8: command at SET, XYMOVE written at 0x834), 0x30000001,
   0x300005b9 and the 0x300005a1/0x300005a9 piece loop are as listed. **WRONG** in the first version: the `light_sboxfi` row had the y stores swapped.
@@ -423,3 +429,16 @@ Read from `light.o`, `light_init.o` and `light_tp.o` in the IRIX 6.5 base media 
 | board wiring | [Wiring on the Entry board](#wiring-on-the-entry-board) |
 
 Checklist: complete
+
+## Cold read
+
+Last read at 1715bb7e9985 on 2026-12-21: 5 gaps fixed, 5 hardware-only, 8 model approximations listed below.
+
+- Reset values: the model resets `XSTATE` to 0x00ff0000, `AUX2` to 0x20000000 and `XYWIN` to 0x08000800 and every other register to 0; the page leaves all reset values unknown.
+- `XSTARTI` (offset 0xc) reads back its 12-bit value; the page says whether it reads back at all is unknown.
+- `CONFIGMODE`: the model counts queued commands in bits 12:8 (31 deep, one entry drains each 200 ns) and always reads bits 28:24 as 0; the page leaves the depth and drain rate unknown.
+- The model raises the GIO line 0 interrupt while the FIFO is full; the page says which level raises it is unknown and that a model may never assert it.
+- The write mask is `RWMASK` | `XSTATE` 23:16 for every draw, host data included; the page grades this inferred and the hardware rule unknown (the 4.0.5G PROM case above is the one shipped conflict).
+- The pixel-memory probe returns outcome 0 and does not model the colour compare; the page grades the choice inferred.
+- The retrace pulse runs at 1/60 s while video is on, and `WCLOCK` reads with bit 6 set; the page has no source for the first and infers the second.
+- The QEMU manual says the PROM clears the board with the empty-nibble command 0x329 and `XSTATE` at reset; the 4.0.5D and 4.0.5G fill routines store 0x30000329 (the kernel's `rexClear` and the X server use 0x329).
