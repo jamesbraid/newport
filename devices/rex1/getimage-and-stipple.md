@@ -41,8 +41,7 @@ them for an unaligned one. The start is XSTARTI itself: the server never aligns 
 x0 to x0 + 3. A partial last word of a row is fully read and the unused low bytes are dropped; the next row starts on a fresh word.
 **Inferred** from the consumed counts that the board pads each row to a whole word (the aligned path reads exactly `ceil(width / 4)` words per row and
 nothing re-synchronises it). **Unknown** whether the real chip pads rows or runs the stream on
-across rows; the aligned path only works if rows are padded. The unaligned destination path was not counted word for word. A
-model should pad rows to whole words.
+across rows; the aligned path only works if rows are padded. The path for a destination that is not word aligned (the host buffer, not `XSTARTI`) was counted in the 6.5 `lg1mc.so` (`rexReadImage`, 0x5f109224, the command stored at 0x5f109308): it reads one word, uses the part of it that fits the first destination word, then one word for each four further pixels, and reads a last word only when the leftover pixels of the previous read do not cover the row's tail, so it too consumes exactly `ceil(width / 4)` words a row (**established** [binary], checked by cases of width and alignment). Both paths therefore rely on padded rows, and the model should pad rows to whole words.
 
 ### If the board refuses or ignores the command
 

@@ -45,7 +45,7 @@
 {"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":111,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
 {"doc":"platforms/lg1/README.md#what-irix-does-65-ip20boot-lg1a","grade":"named-only","row":112,"section":"What IRIX does (6.5 IP20boot `lg1.a`)","state":"To do"}
 {"doc":"devices/vc1/README.md#display-mode-xmap-table","grade":"named-only","row":113,"section":"Display-mode (XMAP) table","state":"To do"}
-{"doc":"generated/c/rex1.h:657","grade":"named-only","row":118,"section":"","state":"To do"}
+{"doc":"generated/c/rex1.h:663","grade":"named-only","row":118,"section":"","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":119,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/bt479/README.md#colour-map-on-the-indigo-entry-graphics-board-bt479-board-revision-below-2-and-lut1-revision-2-and-up","grade":"named-only","row":120,"section":"Colour map on the Indigo Entry graphics board: Bt479 (board revision below 2) and LUT1 (revision 2 and up)","state":"To do"}
 {"doc":"devices/rex1/README.md#what-each-shipped-routine-does-per-call","grade":"named-only","row":121,"section":"What each shipped routine does per call","state":"To do"}
@@ -118,12 +118,14 @@
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":2010,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":2011,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#1-the-command-bits","grade":"named-only","row":2454,"section":"1. The command bits","state":"To do"}
+{"doc":"devices/rex1/gl-context-state.md#rwmask","grade":"named-only","row":2563,"section":"`RWMASK`","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":2849,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":2984,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":3082,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#2-colour-to-pixel-truncation-or-dither","grade":"named-only","row":3580,"section":"2. Colour to pixel: truncation or dither","state":"To do"}
 {"doc":"devices/rex1/true-lines.md#stippled-lines","grade":"named-only","row":4315,"section":"Stippled lines","state":"To do"}
 {"doc":"devices/rex1/gl-context-state.md#quick-answers","grade":"named-only","row":4350,"section":"Quick answers","state":"To do"}
+{"doc":"devices/rex1/gl-context-state.md#rwmask","grade":"named-only","row":4351,"section":"`RWMASK`","state":"To do"}
 {"doc":"devices/rex1/gl-context-state.md#rwmask","grade":"named-only","row":4358,"section":"`RWMASK`","state":"To do"}
 {"doc":"devices/rex1/gl-context-state.md#rwmask","grade":"named-only","row":4360,"section":"`RWMASK`","state":"To do"}
 {"doc":"devices/rex1/shaded-drawing.md#1-the-command-bits","grade":"named-only","row":4363,"section":"1. The command bits","state":"To do"}
@@ -226,7 +228,7 @@
 {"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":9266,"section":"X server: the drawing commands it issues","state":"To do"}
 {"doc":"devices/vc1/cursor.md#glyph-format","grade":"named-only","row":9270,"section":"Glyph format","state":"To do"}
 {"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":9272,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
-{"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":9273,"section":"X server: the drawing commands it issues","state":"To do"}
+{"doc":"devices/rex1/getimage-and-stipple.md#0x2000ab-host-pixel-read-rexreadimage-0x5e30e644","grade":"understood","row":9273,"section":"0x2000ab: host pixel read (`rexReadImage`, 0x5e30e644)","state":"Done"}
 {"doc":"platforms/lg1/README.md#x-server-the-drawing-commands-it-issues","grade":"named-only","row":9275,"section":"X server: the drawing commands it issues","state":"To do"}
 {"doc":"platforms/lg1/README.md#x-server-the-colour-map-vc1-and-cursor","grade":"named-only","row":9277,"section":"X server: the colour map, VC1 and cursor","state":"To do"}
 {"doc":"platforms/lg1/colormap-install.md#the-desktop-icons","grade":"named-only","row":9306,"section":"The desktop icons","state":"To do"}

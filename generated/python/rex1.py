@@ -1,7 +1,7 @@
 """generated from devices/rex1/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 8eb16f950da32fd0c7121c058c7a8121a0026b516e0666c3f2d35d9e65dd9fd3
+input sha256 2a5e6373d8a570958bb26b763b82bb3be4cf62b8e39faf50177012a5b2b837c3
 REX1 raster engine on the Indigo Entry graphics board (LG1)"""
 
 UNIT = 'rex1'

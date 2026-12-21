@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 8eb16f950da32fd0c7121c058c7a8121a0026b516e0666c3f2d35d9e65dd9fd3 */
+/* input sha256 2a5e6373d8a570958bb26b763b82bb3be4cf62b8e39faf50177012a5b2b837c3 */
 /* REX1 raster engine on the Indigo Entry graphics board (LG1) */
 #ifndef REX1_GEN_H
 #define REX1_GEN_H
@@ -243,8 +243,9 @@
 /*
  * Line-draw minor-axis slope. Never written by the shipped light code for
  * rectangles, text or points. Only the name (ide) and the slot between XSAVE
- * and XYMOVE support it. Offset established by the ide test. Written and read
- * back unmasked. Sign rule, from the ide REX test: 17 bits are kept, bit 31 is
+ * and XYMOVE support it. Offset established by the ide test. Sign rule, from
+ * the ide REX test (the shipped image and its source agree; the test writes
+ * four patterns, so the rule is read from those): 17 bits are kept, bit 31 is
  * the sign, bit 16 of a negative magnitude is ignored and the result is the
  * 17-bit two's complement. The GL writes 256.0 + m or -256.0 + m (0x43800000
  * plus the fraction), which gives 15 fraction bits; each step along the major
@@ -263,14 +264,19 @@
  * ascending when dx is not negative and descending when it is, and
  * YSTARTI..YENDI ascending when dy is not negative and descending when it is,
  * so the engine must honour either order of the two registers. That fixes the
- * sign for the X server and agrees with NetBSD. The only remaining doubt is the
- * PROM copy routine, whose callers were not found. For a destination x0 below 4
- * and dx negative the X server also stores XYWIN 0x07fc0800 around the copy
- * (see XYWIN). The ide mask 0x7ff07ff shows eleven bits kept per half. A qtest
- * can discriminate: write 0x00100005 at 0x34 and 0x80329 or 0x30080329 at 0,
- * then a copy from (x+16, y+5) happens when 0x800 is touched, and a rectangle
- * with YSTARTI greater than YENDI copies bottom row first. The IRIX 6.2 GL's
- * rectangle copy stores the same layout with the word 0x30280329.
+ * sign for the X server and agrees with NetBSD. The PROM's copy routine is the
+ * standalone text port's block move: its second and third arguments are the
+ * source, its fourth and fifth the destination rectangle, and y is source minus
+ * destination in stored coordinates like the X server; its x half is
+ * destination minus source, but its only caller, the console's one-line scroll,
+ * passes the same x for both, so x is 0 and the sign is never exercised (IRIX
+ * source, established). For a destination x0 below 4 and dx negative the X
+ * server also stores XYWIN 0x07fc0800 around the copy (see XYWIN). The ide mask
+ * 0x7ff07ff shows eleven bits kept per half. A qtest can discriminate: write
+ * 0x00100005 at 0x34 and 0x80329 or 0x30080329 at 0, then a copy from (x+16,
+ * y+5) happens when 0x800 is touched, and a rectangle with YSTARTI greater than
+ * YENDI copies bottom row first. The IRIX 6.2 GL's rectangle copy stores the
+ * same layout with the word 0x30280329.
  */
 /* xymove: rw32, reset unknown */
 #define REX1_XYMOVE_OFFSET                           0x34u /* established */
