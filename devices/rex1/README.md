@@ -432,7 +432,7 @@ Checklist: complete
 
 ## Cold read
 
-Last read at 1715bb7e9985 on 2026-12-21: 5 gaps fixed, 5 hardware-only, 8 model approximations listed below.
+Last read at 1715bb7e9985 on 2026-12-21: 5 gaps fixed, 5 hardware-only, 8 model approximations listed below. Partial: registers.md was read only for CONFIGMODE, XSTATE, XYMOVE and the commands, gl-context-state.md in part, and the other rex1 pages skimmed.
 
 - Reset values: the model resets `XSTATE` to 0x00ff0000, `AUX2` to 0x20000000 and `XYWIN` to 0x08000800 and every other register to 0; the page leaves all reset values unknown.
 - `XSTARTI` (offset 0xc) reads back its 12-bit value; the page says whether it reads back at all is unknown.
