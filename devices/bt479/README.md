@@ -11,8 +11,8 @@ calls `lg2` in its tables; NetBSD calls the second board "LG2" and says the REX 
 Grades follow [AGENTS.md](../../AGENTS.md). Sources: `lg1.a` members `light_init.o` (`initBt479`, `initLUT1`), `light_tp.o`
 (`lg1_mapcolor`, `lg2_mapcolor`), `light.o` (`light_read_bt_colormaps`, `light_read_lut_colormaps`, `lightReadDisplay`), the
 IP20 PROM 4.0.5D function at 0xbfc100e0 (and the helper it calls near 0xbfc0fb84), and the NetBSD sgimips `light.c` (public
-driver). A photograph of an LG1 board shows a Brooktree-marked package ("Bt", observed) and, separately, a package marked
-`L1A6651 LUT1 REV A` (observed): both appear on the board that the photo shows; which of the two a revision-below-2 board
+driver). A photograph of an LG1 board shows a Brooktree-marked package ("Bt", established) and, separately, a package marked
+`L1A6651 LUT1 REV A` (established): both appear on the board that the photo shows; which of the two a revision-below-2 board
 actually populates is not settled by the photograph, so the board-revision rule above is the software's, not a hardware
 fact (**inferred**). A legible photograph of a revision 0 or 1 board's colour-map package, or the Entry board's parts list, would settle it; none is held. The
 model's revision switch follows the software rule, which is all shipped code can tell apart. The Bt479 data sheet is the part's entry (document L479001 Rev. E, marked preliminary, pages 4-481 to 4-499) in the 1991 Brooktree Product Databook, held in the Library;
@@ -33,7 +33,7 @@ read the GO alias. The indices the shipped code uses:
 
 Index 4 and 5 are never used with the colour map by shipped code. Index 7 is not used at all.
 
-**Reads.** The data sheet (Table 1 and the control-register text, pages 4-482, 4-483 and 4-485) lets the processor read the address register at any time without changing it (selects 0 and 3 are the part's write-mode and read-mode views of the one register), the pixel read mask directly (select 2), and a control register (select 6) at the address the address register holds, which then steps by one. Established for the part. On the Bt479 path shipped code never reads selects 0, 2 or 6: the kernel, PROM and the colour-map test read only select 1, and only the ide command that prints one chosen element (`rbt`) can read any index, printing the byte with no expected value. So these three read results are the part's behaviour, not a software expectation (inferred for the board). A model that returns 0 for a select 6 read on this variant departs from the data sheet; no shipped reader sees it. The LUT1 path does read select 6 (see [LUT1 variant](#lut1-variant-revision-2-and-up)). The X server blanks the Bt479 path by writing the pixel mask (select 2) as 0 or 0xff; it never reads it.
+**Reads.** The data sheet (Table 1 and the control-register text, pages 4-482, 4-483 and 4-485) lets the processor read the address register at any time without changing it (selects 0 and 3 are the part's write-mode and read-mode views of the one register), the pixel read mask directly (select 2), and a control register (select 6) at the address the address register holds, which then steps by one. Established for the part. On the Bt479 path shipped code never reads selects 0, 2 or 6: the kernel, PROM and the colour-map test read only select 1, and only the ide command that prints one chosen element (`rbt`) can read any index, printing the byte with no expected value. So these three read results are the part's behaviour, not established (inferred for the board). A model that returns 0 for a select 6 read on this variant departs from the data sheet; no shipped reader sees it. The LUT1 path does read select 6 (see [LUT1 variant](#lut1-variant-revision-2-and-up)). The X server blanks the Bt479 path by writing the pixel mask (select 2) as 0 or 0xff; it never reads it.
 
 ## Bank select (Bt479 variant)
 
@@ -58,7 +58,7 @@ through the GO alias only (this variant accepts the byte there without a prior S
 256 x 3 bytes. `lg2_mapcolor` reads index 6, masks it with 0x3f (clearing the top two bits, the bank), writes it back, sets the
 index through selector 0, writes red, green, blue through selector 1 and 0xff to selector 2. `light_read_lut_colormaps` selects
 bank n by writing (n << 6) | monitor flag | 2 to selector 6, then selector 3 = 0, then reads 0x300 bytes from selector 1.
-So in this variant selector 6 bits 7:6 pick the bank and bit 1 is always set when reading. Selector 6 reads back what was written (software expectation: `lg2_mapcolor` and the X server's `rexSetColor` and `rexBlankScreen` read it and write it back modified). Bit 1 is **inferred** to be the blank (video enable) bit: the kernel always sets it and the X server's `rexBlankScreen` clears or sets it. Bit 0 is set unless the monitor type is 6 (as both set-up paths write it); its role is **unknown**. The remaining bits (5:2) are **unknown**; the LSI LUT1 data sheet would settle them (no copy is held in this repository).
+So in this variant selector 6 bits 7:6 pick the bank and bit 1 is always set when reading. Selector 6 reads back what was written (established: `lg2_mapcolor` and the X server's `rexSetColor` and `rexBlankScreen` read it and write it back modified). Bit 1 is **inferred** to be the blank (video enable) bit: the kernel always sets it and the X server's `rexBlankScreen` clears or sets it. Bit 0 is set unless the monitor type is 6 (as both set-up paths write it); its role is **unknown**. The remaining bits (5:2) are **unknown**; the LSI LUT1 data sheet would settle them (no copy is held in this repository).
 
 The four banks, which program loads which, and the bank-select rule the model needs are on [Colour-map banks](banks.md).
 

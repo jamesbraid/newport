@@ -23,7 +23,7 @@ agrees with them it says so, and nothing here rests on them. Nothing was measure
 
 ## Identity
 
-- Chip marking, **observed** in a photograph of an LG1 board (Library `photos/sgistuff-indigo/indigo-lg1a-1001.jpg`): an LSI
+- Chip marking, **established** in a photograph of an LG1 board (Library `photos/sgistuff-indigo/indigo-lg1a-1001.jpg`): an LSI
   Logic package printed `L1A6654 VC1 REV B`. A second LSI Logic part beside it reads `L1A6651 LUT1 REV A` (the colour map, see
   [Bt479 and LUT1](../bt479/README.md)). Board part number `030-8077-004 REV A` is printed on the board. Photographic
   reading of printed text; the revision letters are what the photo shows, not a statement about what software reads.
@@ -61,7 +61,7 @@ back and read them, and check the address reads back as 0x1237 (inferred increme
 
 ## SYS_CTL (`CONFIGSEL` 6)
 
-Established as a byte; bit roles from NetBSD (software expectation) and the kernel's use. `initVC1` ends by writing 0xfc. The
+Established as a byte; bit roles from NetBSD (established) and the kernel's use. `initVC1` ends by writing 0xfc. The
 PROM writes 0x03 first (video and cursor off), loads its tables, then writes 0xb9 at the end of its console initialisation;
 its unblank routine (called with an argument) then clears bit 2 for 1 and sets it for 0 using a read-modify-write
 (`CONFIGSEL` 6, read back, change bit 2, write back). The kernel's `initVC1` writes 3 first, then 0xfc.
@@ -69,7 +69,7 @@ its unblank routine (called with an argument) then clears bit 2 for 1 and sets i
 | Bit | Value | Role | Grade |
 |---|---|---|---|
 | 2 | 0x04 | video output on (clear: blank) | established for the sense: the PROM's blank clears it and NetBSD turns video off by clearing it |
-| 3 | 0x08 | display-ID generator enable (the per-pixel lookup into the [display-mode table](did-xmap.md)) | inferred: both shipped values, 0xfc and 0xb9, set it and 0x03 clears it, and no code changes it alone. The sgi-origami engine gates display-ID output on it, which is an approximation; the VC1 data sheet would settle it |
+| 3 | 0x08 | display-ID generator enable (the per-pixel lookup into the [display-mode table](did-xmap.md)) | inferred: both shipped values, 0xfc and 0xb9, set it and 0x03 clears it, and no code changes it alone. The sgi-origami engine gates display-ID output on it, which is inferred; the VC1 data sheet would settle it |
 | 4 | 0x10 | cursor generator (NetBSD name `CURSOR`) | inferred |
 | 5 | 0x20 | cursor displayed (NetBSD name `CURSOR_ON`) | inferred |
 | others | | 0xfc sets bits 7:2; 0x03 sets bits 1:0. Roles of bits 7:6 and 1:0: **unknown** | unknown |
@@ -180,7 +180,7 @@ exposure for the Express family only).
 Window 1 holds the per-pixel display-mode lookup: entries of two bytes, entry n at address 2 * n. **Established**:
 `lightSetDisplayMode` writes address 0 (high) / 2n (low) through selectors 5 and 4, then two bytes (high, low of a 16-bit
 mode value) through selector 1; `light_read_displaymodes` reads 0x40 entries (0x80 bytes); `initVC1` writes 0x40 zero bytes after setting
-the address to 0 (32 entries), and the retrace handler walks 32 swap slots. How many entries the chip has: the ide read-back test ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)) expects 64, all 16 bits wide (software expectation); more than 64: **unknown**. The first 32 start out zero, and the mode value's meaning is **unknown** except where [the mode-word layout](did-xmap.md) records it (bits 3:2 bank, 7:4 offset, 9:8 always set; bit 0 and bits 14:12 unknown), and one bit: the kernel's retrace handler (`lightRetraceHandler`, `light_retrace.o`) sets or clears bit 1 of the
+the address to 0 (32 entries), and the retrace handler walks 32 swap slots. How many entries the chip has: the ide read-back test ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)) expects 64, all 16 bits wide (established); more than 64: **unknown**. The first 32 start out zero, and the mode value's meaning is **unknown** except where [the mode-word layout](did-xmap.md) records it (bits 3:2 bank, 7:4 offset, 9:8 always set; bit 0 and bits 14:12 unknown), and one bit: the kernel's retrace handler (`lightRetraceHandler`, `light_retrace.o`) sets or clears bit 1 of the
 second byte of the entry that a pending swap-buffer request names, once the request counts down to zero at vertical retrace.
 Bit 1 of that byte selects between the two image buffers of a double-buffered window, **inferred** from its use only for
 `lightSchedSwapBuf` requests.

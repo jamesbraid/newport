@@ -2,7 +2,7 @@
  * the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 7151ee657289e6f8bdc1fb8c0d959fcad31a1fddc3a3b523a7bf166d932d014d */
+/* input sha256 8eb16f950da32fd0c7121c058c7a8121a0026b516e0666c3f2d35d9e65dd9fd3 */
 /* REX1 raster engine on the Indigo Entry graphics board (LG1) */
 #ifndef REX1_GEN_H
 #define REX1_GEN_H
@@ -48,17 +48,17 @@
  * and PutImage store 0x28 or 0x2c (DOUBLEBUF with DBLDST1, and DBLDST0 for
  * 0x2c) and its GetImage 0x30 (DOUBLEBUF with DBLSRC). The pixel-memory probe
  * stores COLORCOMPGT (bit 8) here before its second write. Software expects
- * only bits 9:0 (a software expectation; ten bits is inferred as the hardware
- * width): both the ide register test and the 4.0.5G PROM power-on test write a
- * 32-bit pattern and require the read-back to equal the pattern masked to 0x3ff
- * (0x155 for 0x55555555, 0x2aa for 0xaaaaaaaa), so a store keeps ten bits and a
- * read returns them. A model run that returned the whole word made the PROM
- * print 'Graphics diagnostic FAILED' on the Entry; that comes from a trace of
- * our own model, not from a board. A qtest can write 0x55555555 at 0x004 and
- * read 0x155. The IRIS GL library's context set-up stores 2 (FRACTION1 alone).
- * GL contexts use 0x202 (single-buffered, FRACTION1 and DITHERRANGE) or 0x222
- * plus buffer bits: GL_FRONT is DBLDST0 (0x226), GL_BACK DBLDST1 and DBLSRC
- * (0x23a), both 0x22e, the pair exchanged after each swap.
+ * only bits 9:0 (established; ten bits is inferred as the hardware width): both
+ * the ide register test and the 4.0.5G PROM power-on test write a 32-bit
+ * pattern and require the read-back to equal the pattern masked to 0x3ff (0x155
+ * for 0x55555555, 0x2aa for 0xaaaaaaaa), so a store keeps ten bits and a read
+ * returns them. A model run that returned the whole word made the PROM print
+ * 'Graphics diagnostic FAILED' on the Entry; that comes from a trace of our own
+ * model, not from a board. A qtest can write 0x55555555 at 0x004 and read
+ * 0x155. The IRIS GL library's context set-up stores 2 (FRACTION1 alone). GL
+ * contexts use 0x202 (single-buffered, FRACTION1 and DITHERRANGE) or 0x222 plus
+ * buffer bits: GL_FRONT is DBLDST0 (0x226), GL_BACK DBLDST1 and DBLSRC (0x23a),
+ * both 0x22e, the pair exchanged after each swap.
  * devices/rex1/gl-context-state.md.
  */
 /* aux1: rw32, reset unknown */
@@ -464,7 +464,7 @@
  * bits 7:4 read 0. A qtest can discriminate only by replaying that sequence,
  * which needs the draw unit to move words between RWAUX1 and the frame buffer;
  * any model that yields 0x01080909 or 0x09091020 satisfies every shipped
- * reader, and a choice between them is an approximation.
+ * reader, and a choice between them is inferred.
  */
 /* rwaux1: rw32, reset unknown */
 #define REX1_RWAUX1_OFFSET                           0x70u /* established */
@@ -605,11 +605,11 @@
  * cid) << 8 for CID-clipped windows; for four to ten visible rectangles
  * rexValidateClip sends the table entry for the obscured-rectangle count ANDed
  * with 0x00ffff1f, clearing polarity bits 7:5, so the enabled masks 1 to 3 have
- * the clear polarity (read as outside, a software expectation from that use and
- * the header names). GL and kernel window contexts use 0xff1 in the low twelve
- * bits (the X server's batches 0xf11): by the header's names screen mask enable
- * bit 0 (the first pair, SMASK1X and SMASK1Y) with inside polarity bit 4,
- * polarity bits 7:5 set on disabled masks, CID match nibble 1 = 0xf.
+ * the clear polarity (read as outside, established from that use and the header
+ * names). GL and kernel window contexts use 0xff1 in the low twelve bits (the X
+ * server's batches 0xf11): by the header's names screen mask enable bit 0 (the
+ * first pair, SMASK1X and SMASK1Y) with inside polarity bit 4, polarity bits
+ * 7:5 set on disabled masks, CID match nibble 1 = 0xf.
  * devices/rex1/gl-context-state.md.
  */
 /* aux2: rw32, reset unknown */

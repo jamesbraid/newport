@@ -1,7 +1,7 @@
 // @generated from devices/rex1/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 7151ee657289e6f8bdc1fb8c0d959fcad31a1fddc3a3b523a7bf166d932d014d
+// input sha256 8eb16f950da32fd0c7121c058c7a8121a0026b516e0666c3f2d35d9e65dd9fd3
 // REX1 raster engine on the Indigo Entry graphics board (LG1)
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]

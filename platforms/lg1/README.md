@@ -28,7 +28,7 @@ The Crimson also took an LG1; NetBSD says its register offsets differ significan
 | VC1 video controller | Package marked `L1A6654 VC1 REV B` in the photograph (`photos/sgistuff-indigo/indigo-lg1a-1001.jpg`); software and the ide test call it VC1 ("VC1 Chip Revison %d", "VC1 SRAM test") | established name; revision as read by software: see the VC1 page |
 | Colour map | Brooktree-marked package and a package marked `L1A6651 LUT1 REV A` on the photographed board; ide prints "Bt479 element" for the board-rev-below-2 path; the kernel calls the other variant `lg2` / LUT1 | name established per variant; which variant is on which board: inferred from the software's revision rule |
 | Pixel clock generator | Written with 17 bytes from a table, one table per board revision; chip: unknown (no printed name, no datasheet) | inferred (role); unknown (chip) |
-| Frame buffer | Eight identical memory parts beside the REX on the photographed board; the ide VRAM test reports errors by chip reference (U2x); part type unknown | observed (count); unknown (type) |
+| Frame buffer | Eight identical memory parts beside the REX on the photographed board; the ide VRAM test reports errors by chip reference (U2x); part type unknown | established (count); unknown (type) |
 | XMAP | The VC1 carries the display-mode (XMAP) table itself (a register window); there is no separate XMAP chip in any shipped software path | established that software addresses it through the VC1 |
 
 The board has two physical halves in the photograph (a GIO32 card with REX and the frame buffer, and a daughter card with
@@ -277,8 +277,8 @@ Independent review against `lg1.a`, the 4.0.5D and 4.0.5G PROMs, the IP20 `ide` 
 
 - **Probe, board order, revision rule (CONFIRMED).** The probe table at 0xbfc4d1f0 holds 0xbf3f0000, 0xbf3f8000, 0. `lightInit` chooses `initBt479` for revision below 2 and
   `initLUT1` otherwise, then `initVC1` only if the VC1 revision byte is above 0. Init order in the kernel: `initRex`, `rexClear`, `lightInitInfo`, `rexClear`, `initClock`, colour map, VC1.
-- **Chip markings (GRADE kept: observed).** The photograph reads `L1A6654 VC1 REV B` and `L1A6651 LUT1 REV A`, board `030-8077-004 REV A`: correct. The REX package, which the first
-  version called illegible, reads `LSI LOGIC`, a part-number line (L1A67x1, digits uncertain), `REX1.5`, `REV. A` (observed). The "Bt" package beside the LUT1 is observed but its
+- **Chip markings (GRADE kept: established).** The photograph reads `L1A6654 VC1 REV B` and `L1A6651 LUT1 REV A`, board `030-8077-004 REV A`: correct. The REX package, which the first
+  version called illegible, reads `LSI LOGIC`, a part-number line (L1A67x1, digits uncertain), `REX1.5`, `REV. A` (established). The "Bt" package beside the LUT1 is observed but its
   part type is not legible; its presence on a board that also carries the LUT1 means the photograph alone cannot say which variant a given revision uses.
 - **PROM console font and geometry (new, partly settled).** The PROM builds four font records at RAM 0xa8745720 (builder at 0xbfc318a8), 12 bytes each: bitmap pointer, glyph table
   pointer, then two halfwords (cell height and descent). Glyph records are 8 bytes: halfword offset into the bitmap in halfwords, width, height, signed x and y origin

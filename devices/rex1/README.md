@@ -12,7 +12,7 @@ Grades follow [AGENTS.md](../../AGENTS.md). Sources, in the order used: the IRIX
 (members `light.o`, `light_init.o`, `light_tp.o`, `light_retrace.o`, `light_dma.o`, decompiled in Ghidra through the retools
 submodule and cross-read as MIPS assembly), the IP20 PROMs 070-8116-004 (4.0.5D) and 070-8116-005 (4.0.5G), the IRIX `ide`
 diagnostic for the IP20 (the REX register test and its register-name strings), and the NetBSD sgimips `light.c`/`lightreg.h` (a
-public driver; software expectation). MAME's `light.cpp` was read afterwards as a note from another project; its offsets and
+public driver; established). MAME's `light.cpp` was read afterwards as a note from another project; its offsets and
 command values agree with what is written here and it supplied none of the established facts. The one exception is the offset and name of `DIAGVRAM`, which rest on it alone and are graded unknown; a REX1 data sheet or a register read on a real board would settle them. The chip's revision as read by software:
 `WCLOCK` bits 2:0, see below. Nothing was measured on a board.
 
@@ -28,7 +28,7 @@ command values agree with what is written here and it supplied none of the estab
 
 - **Chip marking, observed** in a photograph of an LG1 board (Library
   `photos/sgistuff-indigo/indigo-lg1a-1001.jpg`): the large LSI Logic gate-array package on the right-hand half of the board
-  (beside eight small memory parts) is marked "LSI LOGIC", "REX1.5", "REV. A" (**observed**, read at high magnification, text upside down on the board as photographed). The part number line above it reads L1A6761 or a near misprint of it: treat the digits as **unknown**; a sharper photograph of that package, a parts list for the board or an LSI Logic data sheet for the part would settle them. The software name "REX" (lightProbe's board info, the ide test's "REX register r/w test") is **established**.
+  (beside eight small memory parts) is marked "LSI LOGIC", "REX1.5", "REV. A" (**established**, read at high magnification, text upside down on the board as photographed). The part number line above it reads L1A6761 or a near misprint of it: treat the digits as **unknown**; a sharper photograph of that package, a parts list for the board or an LSI Logic data sheet for the part would settle them. The software name "REX" (lightProbe's board info, the ide test's "REX register r/w test") is **established**.
 - **Revision as software sees it.** `WCLOCK` read with `CONFIGSEL` = 4: bits 2:0 are a board revision. The kernel takes
   `rev < 2` to be an LG1 (Bt479 colour map, first clock table, `htp` function table `lg1_htp_fncs`) and `rev >= 2` an LG2
   (LUT1 colour map, second clock table, `lg2_htp_fncs`). Bits 5:3 are a monitor type (6 selects a variant of the colour map
@@ -100,7 +100,7 @@ All established from what the shipped code issues; the chip's behaviour for comm
 
 The X server issues more command words (0x329 and 0x80329 with the operation and colour in `XSTATE`, 0x1, 0x121, 0x921, 0x200121, 0x2000a9, 0x2000ab, 0x5a1 to 0x5b9 and others) and reads back more state; they are tabulated with their callers on the [board page](../../platforms/lg1/README.md#x-server-the-drawing-commands-it-issues) and the words are CMD_ constants in the [register list](registers.md).
 
-**Approximation: dither matrix.** REX1's own ordered-dither matrix is unknown ([shaded drawing](shaded-drawing.md#2-colour-to-pixel-truncation-or-dither)). The sgi-origami engine dithers with REX3's 4 by 4 Bayer matrix, which is also the table the generic software path of the IRIX library holds, so no shipped software tells it from the chip's. A REX1 data sheet or a captured frame of a dithered fill from a board would replace it.
+**Inferred: dither matrix.** REX1's own ordered-dither matrix is unknown ([shaded drawing](shaded-drawing.md#2-colour-to-pixel-truncation-or-dither)). The sgi-origami engine dithers with REX3's 4 by 4 Bayer matrix, which is also the table the generic software path of the IRIX library holds, so no shipped software tells it from the chip's. A REX1 data sheet or a captured frame of a dithered fill from a board would replace it.
 
 The IRIX 6.2 OpenGL library's shaded draws (colour modes, dither, the slope registers), its buffer, mask and clip state and its lines are on [shaded drawing](shaded-drawing.md), [GL context state](gl-context-state.md) and [true lines](true-lines.md).
 
@@ -133,7 +133,7 @@ Stored y is the display row counted from the top of the screen (origin top-left,
 3. **Consequence.** Console y up and stored y = 767 - console y give stored y smallest at the top of the screen. Rows in a glyph
    therefore go to lower stored y, which is why `YENDI` = 0 sits below every `YSTARTI`: the engine advances rows toward
    `YENDI`. (The older wording "y steps down" is wrong as a fixed direction.)
-4. **NetBSD agrees (public driver, software expectation).** `light.c` (d894b81) passes unflipped row numbers: glyph `YSTARTI` =
+4. **NetBSD agrees (public driver, established).** `light.c` (d894b81) passes unflipped row numbers: glyph `YSTARTI` =
    row x font height, `YENDI` = that plus height minus one, bitmap rows top first, and its block copy picks `YSTARTI` and
    `YENDI` by copy direction. Its stored y rises from row to row (`YENDI` above `YSTARTI`), the opposite of the PROM's, so the step
    direction must follow the order of the two registers and cannot be fixed. A model that always steps to higher stored y draws
@@ -177,7 +177,7 @@ Purpose: inferred to tell which of two pixel-memory arrangements, or none, the b
 reports itself through `CONFIGMODE` bits 7:4 on boards that can. No object read afterwards uses the byte (the kernel copies it out
 through the board-info call), and which arrangement each outcome means is unknown (a `gfxinfo` transcript from boards with each outcome, or the data sheet, would settle it). The PROM software names outcome 0x01080909 REX revision A and 0x09091020 revision B (see `CMD_PIXMEM_BIT16` in the [register list](registers.md)); what the revisions differ in is unknown (a REX1 data sheet or a photograph of a revision B board beside the revision A one would settle it). A model needs RWAUX1 as a data port for these
 three words, one 4-pixel quad at stored row 0 and the pair-select behaviour of the second write; outcome 0 or 1 both satisfy every
-shipped reader, so choosing one is an approximation to state. The sgi-origami engine takes outcome 0: the pair write replaces only the last two pixels of the quad. Its limitation is that command bit 16 and `AUX1` bit 8 are not modelled as a compare. A REX1 data sheet naming the compare, or a board-info consumer that reads the stored byte (none is known), would settle which arrangement each outcome means.
+shipped reader, so choosing one is inferred to state. The sgi-origami engine takes outcome 0: the pair write replaces only the last two pixels of the quad. Its limitation is that command bit 16 and `AUX1` bit 8 are not modelled as a compare. A REX1 data sheet naming the compare, or a board-info consumer that reads the stored byte (none is known), would settle which arrangement each outcome means.
 
 ### What each shipped routine does per call
 
@@ -253,7 +253,7 @@ The REX part (`0xbfc05f88` to `0xbfc06264`) runs twice, with the pattern 0x55555
 
 The XSTATE row (`0xbfc05f04`) flushes differently: it stores 0 three times at `+0x814`, the GO alias of `XSTART` (0x014), not of `XSTATE` (whose own alias is 0x808). A GO-alias store also runs the latched command, so the flush is the same (read in the 4.0.5G image, **established** [binary]).
 
-**AUX1 keeps ten bits (software expectation).** The power-on routine writes 0x55555555 and 0xaaaaaaaa to every row's register and expects 0x155 and 0x2aa back, so `AUX1` keeps only its low ten bits; the PROM shipped on working boards, which must pass this test. The VC1 read-back test (helper `0xbfc07400`, width table `0xbfc072b0`, 14 internal registers and entry 0 of window 1, each written
+**AUX1 keeps ten bits (established).** The power-on routine writes 0x55555555 and 0xaaaaaaaa to every row's register and expects 0x155 and 0x2aa back, so `AUX1` keeps only its low ten bits; the PROM shipped on working boards, which must pass this test. The VC1 read-back test (helper `0xbfc07400`, width table `0xbfc072b0`, 14 internal registers and entry 0 of window 1, each written
 with 0x5555 and 0xaaaa) was read in full against the 4.0.5G image and the ide source and its widths are listed and graded on the
 [VC1 page](../vc1/README.md#read-back-widths-the-prom-and-ide-power-on-tests): a model that keeps the VC1 registers as plain bytes fails
 the 11, 12 and 3-bit rows.
@@ -275,7 +275,7 @@ incoming window's, writing the drawing registers at their SET offsets and `CONFI
 MC's virtual DMA engine to move user pixels to the board, with `CONFIGMODE` = 0x807fe000 held for the transfer and restored
 afterwards; the board side of that DMA (which register the MC writes into) is not read, see the open questions.
 
-## Comparison with the NetBSD driver (public driver, software expectation)
+## Comparison with the NetBSD driver (public driver, established)
 
 NetBSD's `light.c` agrees with every register offset and command value above that it uses, and adds three things: it probes by
 reading `XYWIN` (0x08000800), it names the board revision register `WCLOCKREV` and the selector `CFGSEL`, and it uses ZOPAQUE

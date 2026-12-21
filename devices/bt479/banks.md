@@ -55,7 +55,7 @@ part and inferred for this board. The public OpenBSD `grtwo.c` and `grtworeg.h` 
   (0x5e3070a4) ORs `bank << 6` into the low nibble it read back, and the cursor colour routine ORs 0xc0.
 
 Model rule: keep `bank[4][256][3]`; remember the access bank from selector-6 writes made while the address register is 0x82 (bits 5:4),
-and select it for palette writes, reads and the read address until the next such write. The data sheet gives command register 0 (which holds the bank bits) no power-on value (README, Reset state), so any reset bank is a choice, not a fact; 0 is the value the init writes first (approximation).
+and select it for palette writes, reads and the read address until the next such write. The data sheet gives command register 0 (which holds the bank bits) no power-on value (README, Reset state), so any reset bank is a choice, not a fact; 0 is the value the init writes first (inferred).
 
 ## Where each bank is used
 
@@ -96,7 +96,7 @@ words.
   index 5 with three bytes 9, 9, 9. Read back bank 1 (0x82, 0x1f, selector 3 = 5, three reads) and bank 0: 1, 2, 3 and 9, 9, 9. The
   kernel's readback adds one discarded read before the data (see above), so a test of that exact sequence is a test of the model's choice, not of the part.
 - A selector-6 write with the address register at 0x84 must not change the access bank.
-- The access bank after reset is unspecified by the data sheet (see above); 0 is an approximation. The pixel read mask (selector 2) is whatever the program writes; no shipped code reads it.
+- The access bank after reset is unspecified by the data sheet (see above); 0 is inferred. The pixel read mask (selector 2) is whatever the program writes; no shipped code reads it.
 
 ## Open
 

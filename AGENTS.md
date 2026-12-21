@@ -13,7 +13,7 @@ Two generations of the same drawing engine:
 
 Each board revision and each host (Indy IP22, Indigo2 IP22/IP26/IP28, Indigo IP20) is its own configuration: a fact from one does not fill a gap in another. Block names (REX1, REX3, VC2, XMAP9, CMAP, Bt445) are names from the software and published manuals; each role stays unknown until a labelled description replaces it.
 
-Every fact is labelled **established** (read in full from a binary, the IRIX source or a published document, with function, offset or path), **observed** (what a published capture or dump from real hardware shows, for that machine only), **software expectation** (what shipped software or a public driver, read in full, expects the chip to do; it says the code is established, not the silicon), **inferred** (a reasoned reading, with the reasoning), **approximation** (a simplification with its limit stated) or **unknown**. Anything unlabelled is unknown. Do not fill gaps from memory, from other SGI graphics families or from other reimplementations.
+Every fact is labelled **established** (read in full from a binary, the IRIX source, a published document or a real-hardware capture (for what it literally shows), with function, offset or path), **inferred** (a reasoned reading, with the reasoning) or **unknown**. Anything unlabelled is unknown. Do not fill gaps from memory, from other SGI graphics families or from other reimplementations.
 
 ## Binaries
 

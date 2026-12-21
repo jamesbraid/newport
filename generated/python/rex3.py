@@ -1,7 +1,7 @@
 """generated from devices/rex3/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 934a14f3cf5cae80265835050a2e38811051c72f32ed0026cebf89ba942b2ef4
+input sha256 299536b17879455c17c6176c1a1de1b009a65b48e3aadfb71ea33e72dfc3174f
 REX3 raster engine (Indy and Indigo2 graphics)"""
 
 UNIT = 'rex3'
