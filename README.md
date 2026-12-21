@@ -21,7 +21,7 @@ Done is a role written, graded and cited; Partial is located but not yet explain
 Checklist key `e59f6984e7ce` (23 files in scope); cross-workspace check: gr2 0a0ee8c5c4ea, kona 4f7b988ce39e.
 <!-- re-status:end -->
 
-Nothing is written yet beyond the workspace layout. Every fact will note the binary, document or public driver it came from and whether it is established, inferred or unknown.
+Nothing is written yet beyond the workspace layout. Every fact will note the binary, document or public driver it came from and whether it is established, observed, software expectation, inferred, approximation or unknown.
 
 ## Layout
 

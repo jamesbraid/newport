@@ -1,8 +1,6 @@
 # Old findings of lint-ratings. PATH<TAB>RULE<TAB>COUNT<TAB>REASON; fix the page and lower the count.
-README.md	partial-list	1	existing when the check was added
 devices/bt479/banks.md	table-cell	2	existing when the check was added
 devices/bt479/command-bits.md	table-cell	4	existing when the check was added
-devices/cmap/README.md	partial-list	1	existing when the check was added
 devices/rex1/README.md	table-cell	1	existing when the check was added
 devices/rex1/shaded-drawing.md	table-cell	2	existing when the check was added
 devices/rex1/span-and-pattern-rules.md	table-cell	2	existing when the check was added

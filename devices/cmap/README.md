@@ -3,7 +3,7 @@
 Also looked up as: Newport colour map, CMAP0 and CMAP1, NG1 colour map, the Mosel Vitelic MS622424 8K by 24 colour map, Newport palette and gamma ramps, Newport LUT.
 
 The two CMAP chips (CMAP0 and CMAP1) turn the 24 bits that XMAP9 sends them into the 24-bit RGB value the RAMDAC takes, through an 8K by 24 palette.
-Labels as in [AGENTS.md](../../AGENTS.md): **established**, **inferred**, **unknown**. The second rating on a fact is the manual-page one (software
+Labels as in [AGENTS.md](../../AGENTS.md): **established**, **observed**, **software expectation**, **inferred**, **approximation** or **unknown**. The second rating on a fact is the manual-page one (software
 expectation for what drivers do; the rest are the same words).
 
 ## Which part
