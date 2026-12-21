@@ -40,7 +40,7 @@ adds `XYCONTINUE` and `BLOCK`), `...5b1` (the OpenGL stippled span and the X ser
 |---|---|
 | The IRIS GL sends one 32-bit word per row, however wide the row is, and the row is bounded by the end register, not by 32 pixels. | established [binary] |
 | The word it sends is the pattern row for the row's y, rotated left by the low five bits of the row's start x. | established [binary] |
-| The chip draws `XSTARTI` to the end, repeating the word every 32 pixels, with bit 31 on the first pixel. | inferred (established); no software reads the result back |
+| The chip draws `XSTARTI` to the end, repeating the word every 32 pixels, with bit 31 on the first pixel. | inferred (from software); no software reads the result back |
 | The pattern is anchored to the span start, not to the window x and not to the screen x. | inferred, strongly |
 | What the chip does if the word is not repeated (draws only the first 32 pixels, or stops) | unknown |
 
