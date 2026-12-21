@@ -431,7 +431,7 @@ Checklist: complete
 
 ## Cold read
 
-Last read at e1b4d9889483 on 2026-12-21: 13 gaps fixed, 6 hardware-only, 22 model approximations listed below.
+Last read at a74db074cfee on 2026-12-21: 13 gaps fixed, 6 hardware-only, 22 model approximations listed below.
 
 - Reset values: the model resets `XSTATE` to 0x00ff0000, `AUX2` to 0x20000000 and `XYWIN` to 0x08000800 and every other register to 0; the page leaves all reset values unknown.
 - `XSTARTI` (offset 0xc) reads back its 12-bit value; the page says whether it reads back at all is unknown.
