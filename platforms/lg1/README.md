@@ -32,7 +32,7 @@ The Crimson also took an LG1; NetBSD says its register offsets differ significan
 | XMAP | The VC1 carries the display-mode (XMAP) table itself (a register window); there is no separate XMAP chip in any shipped software path | established that software addresses it through the VC1 |
 
 The board has two physical halves in the photograph (a GIO32 card with REX and the frame buffer, and a daughter card with
-VC1 and the colour map); whether the video-option bit (WCLOCK bit 6, [board configuration byte](board-config-byte.md)) refers to that daughter card: **inferred**, and the optional video board the X server and the `ide` video tests drive is a separate GIO device, so it more likely names that board.
+VC1 and the colour map); whether the video-option bit (WCLOCK bit 6, [board configuration byte](board-config-byte.md)) refers to that daughter card or to the optional video board, a separate GIO device that the X server and the `ide` video tests drive: **inferred** to be the video board, because that is the device the software drives.
 
 ## Where it sits: GIO and addresses
 
