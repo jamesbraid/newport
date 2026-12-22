@@ -17,7 +17,7 @@ Grades follow [AGENTS.md](../../AGENTS.md).
 | [../xmap9/README.md](../xmap9/README.md) | The XMAP9 mode and overlay mapper: configuration register, mode table, pixel formats |
 | [../../platforms/newport/README.md](../../platforms/newport/README.md) | The board: how software finds the frame-buffer depth, and what an XL24 changes against an XL8 |
 
-LG1's REX1 is a different chip; see [REX1](../rex1/README.md) and the lineage notes in the [top README](../../README.md#rex1-and-rex3).
+LG1's REX1 is a different chip; see [REX1](../rex1/README.md) and the [lineage notes](../rex1/rex3-lineage.md).
 
 ## Quick answers
 
