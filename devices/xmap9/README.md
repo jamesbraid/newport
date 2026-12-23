@@ -184,3 +184,7 @@ Cursor and pop-up data are global: they ignore the window's display ID. The vide
 | board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
 
 Checklist: complete
+
+## Cold read
+
+Last read at ef1bd9980b19 on 2026-12-23: 0 gaps fixed, 6 hardware-only, 0 model approximations listed below. Partial: the dither pattern and the colour-bit wiring from the image-processor outputs to the chip are unresolved (the Library search for XMAP9 dither and RO1 returned no hits and public-inbox was unreachable); the newport model (`rust/sgi-lg1-engine`) has no XMAP9, so the page was judged alone.
