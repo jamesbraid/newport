@@ -127,10 +127,10 @@ Glyph evidence beyond the figure, **established** for what each writer stores un
   the fixed code is 01 on both pixel outputs (**established**, block diagram p. 37). The row is one line thick. Unknown: whether the
   column is one pixel wide or two (the outputs carry two pixels a clock); would be settled by a board running the ide crosshair mode or
   the chip's VHDL source (not held).
-- The origin is **31 pixels left of and 31 lines above** the visible screen (specification). A glyph at (0, 0) therefore shows only its
+- The origin is **31 pixels left of and 31 lines above** the visible screen (specification p. 13). A glyph at (0, 0) therefore shows only its
   bottom-right pixel in the screen's top-left corner, and a glyph at (31, 31) is fully visible in the corner. The offset exists so a
   cursor can sit partly off the top and left. The specification adds that the X origin can only sit an odd number of pixels from the
-  screen's left edge (29, 31 and 21 all are), and its timing text asserts `VPOS_VC` 32 lines and `HPOS_VC` from the next line before the
+  screen's left edge (specification p. 14; 29, 31 and 21 all are), and its timing text asserts `VPOS_VC` 32 lines and `HPOS_VC` from the next line before the
   first visible line, which is the 31-line Y origin.
 - The kernel's routine takes pointer position (x, y) and writes `x - hotx + 29` to index 2, then `y - hoty - (b164 - b168) + 31` to
   index 3, each masked to 16 bits and sent as the three-byte register write above. It reads `DCBMODE` first, waits for the display bus to
@@ -195,11 +195,11 @@ PROM and kernel write.
 |---|---|---|---|
 | 0 | VINTR enable | vertical interrupt | set at init |
 | 1 | display (blackout off) | 0 forces blanking to the DAC | set at init; the X server's `rex3BlankScreen` clears it to blank and sets it to unblank |
-| 2 | video timing enable | | kernel `initVC2` writes 4 first (0x44 for an interlaced mode) |
+| 2 | video timing enable | enables the timing tables; clearing it resets the timing FIFO and drives the timing channels to their default state (specification p. 12) | kernel `initVC2` writes 4 first (0x44 for an interlaced mode) |
 | 3 | DID function enable | | set at init |
 | 4 | **cursor function enable** | the VC2 reads cursor data; when clear, "undefined" cursor values | set at init; the X server sets and clears it with bit 7 |
-| 5 | gensync enable | | kernel `initVC2` sets it when timing-table flag 0x08 is set, and adds bit 10 when flag 0x10 is set as well |
-| 6 | interlace | | set from a timing flag |
+| 5 | gensync enable | with GENSYNC asserted, resets video timing to the start of frame without flushing its FIFO (specification p. 12) | kernel `initVC2` sets it when timing-table flag 0x08 is set, and adds bit 10 when flag 0x10 is set as well |
+| 6 | interlace | the host sets it to give the monitor type (specification p. 12) | set from a timing flag |
 | 7 | **Cursor Enable** | 0 drives zeros on the cursor lines, 1 drives the cursor; takes effect at once, not at the next retrace | set at init; the X server sets and clears it with bit 4 |
 | 8 | **cursor mode** | 0 glyph, 1 crosshair | X server sets it for the crosshair cursor, clears it for a glyph |
 | 9 | **cursor size** | 0 32 x 32 x 2, 1 64 x 64 x 1 (glyph mode only; specification section 3.1.3, PDF p.12) | only the ide `ng1vc2cursormode` command |
@@ -390,7 +390,7 @@ All **established** (specification p. 11 to 16, 24 and 25) unless marked.
 | timing and ordering | [Errors, timing and ordering](#errors-timing-and-ordering) |
 | revision differences | [Reset state and revisions](#reset-state-and-revisions) |
 | software expectations (IRIX, PROM, Linux) | [What a model has to do](#what-a-model-has-to-do) |
-| pixel formats and arithmetic | [Glyph format](#glyph-format) |
+| pixel formats and arithmetic | [Glyph format](#glyph-format) and [Colours](#colours) |
 | algorithms | [Table formats](#table-formats) and [Position](#position) |
 | errata and driver workarounds | [Errata and driver workarounds](#errata-and-driver-workarounds) |
 | board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
@@ -405,7 +405,7 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
   put the position channel 8 pixels later. Unknown: whether IRIX's cursor sits 8 pixels off on revision 3 (the kernel's tables are the `_r3` set there, [above](#where-the-constant-29-comes-from)),
   and the exact relation between the position-channel lead and the cursor origin. Would settle it: a revision 3 board running IRIX,
   or a published description of the VC2's internal pixel counter.
-- **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification allows a maximum of 2047 for X (its text, matching the 11-bit X field of the display-ID records; the register table's 4095 is read as the 16-bit register's range, **inferred**) and 2047 for Y. The chip starts the glyph when its pixel counter, cleared each horizontal blanking, equals the X register (specification p. 37,
+- **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification allows a maximum of 2047 for X (specification p. 14, matching the 11-bit X field of the display-ID records; the register table's 4095 is read as the 16-bit register's range, **inferred**) and 2047 for Y (register table p. 10). The chip starts the glyph when its pixel counter, cleared each horizontal blanking, equals the X register (**established**, specification p. 37,
   block diagram), so a value the counter never reaches should draw nothing (**inferred**). Unknown: how many bits the comparators
   take, and so what a larger or negative (wrapped) value does.
   IRIX can produce such values: a pointer at x = 0 with a hot spot of 31 gives -2 before the 16-bit mask. Would settle it: a board test that
@@ -423,7 +423,7 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
 
 ## Cold read
 
-Last read at 2891a34535bb on 2026-12-24: 8 gaps fixed, 8 hardware-only, 8 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3; how many bits the position comparators take, so where an out-of-range position lands; which code a 64 x 64 set bit drives; whether the crosshair column is one pixel wide or two; register and RAM values after power-on beyond Display Control, soft reset, slow clock and the timing channels; how many clocks a withheld acknowledge lasts; how many clocks cursor line processing takes before the error flag sets; and the lane rule on a little-endian CPU.
+Last read at 1276df724b4e on 2026-12-24: 8 gaps fixed, 9 hardware-only, 8 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3, and whether the position lead rather than the 29 sets the origin; how many bits the position comparators take, so where an out-of-range position lands; which code a 64 x 64 set bit drives; whether the crosshair column is one pixel wide or two; register and RAM values after power-on beyond Display Control, soft reset, slow clock and the timing channels; how many clocks a withheld acknowledge lasts; how many clocks cursor line processing takes before the error flag sets; the lane rule on a little-endian CPU; and the raw configuration word an Indy returns.
 
 - X origin: use 29 as IRIX does on every revision; the specification says 31.
 - Out-of-range position: draw nothing when X or Y exceeds 2047.
