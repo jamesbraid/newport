@@ -21,18 +21,18 @@ Sources (hashes and paths in [irix-files.md](../../references/irix-files.md)):
 - the 6.5 base media IP22 kernel archive `ng1.a` (`newport.o`: `newportPositionCursor`, `newportPrivate`; `newport_init.o`: `initVC2`,
   `initNg1Cursor`, `vc2LoadSRAM`, `newportInit`), disassembled and read for those functions;
 - the X server module `ng1.so` (`rex3DisplayCursor`, `rex3InstallCursor`, `rex3CursorOn`, `rex3DrawImage*`);
-- the IP22 PROM image `ip22prom-5.3revE.bin`: the cursor and display-enable routines at 0xbfc1d8c0 and 0xbfc1d2bc;
+- the IP22 PROM image `ip22prom-5.3revE.bin`: the cursor and display-enable routines at 0xbfc1d8c0 and 0xbfc1d2bc (the chips PROM map places the second inside its `Ng1RegisterInit` label, 0xbfc1d1ac to 0xbfc1d444);
 - Linux v7.2-rc7 `include/video/newport.h` and `drivers/video/console/newport_con.c`, and NetBSD `sys/arch/sgimips/gio/newport.c`
   and `newportreg.h` (revisions in the irix-files page).
 
-The colour-map (CMAP) specification is not held, so what the colour map does with the cursor colours rests on software.
+The Newport colour-map (CMAP) specification is not held. The Mosel MS622424 data sheet is held, and the [colour-map page](../cmap/README.md) takes it as the board's part by inference, so what the colour map does with the cursor colours rests on that data sheet and on software.
 
 ## Quick answers
 
 | Question | Answer | Grade |
 |---|---|---|
 | What does a real Indy return for the VC2 configuration read (revision bits 7:5, temporary high byte, soft reset) and the CMAP revision register? | Published `gfxinfo` transcripts of real Indys print the decoded revisions: VC2 revision A in every transcript found, with REX3 revision B, XMAP9 revision A, and CMAP revision C or D and Bt445 revision A or D (board revision 3 or 6), for example the R5000 Indy at [hardware.majix.org](https://hardware.majix.org/computers/sgi.indy/indy5k.shtml): "NG1 revision 6, REX3 revision B, VC2 revision A, MC revision C, xmap9 revision A, cmap revision D, bt445 revision D". Taking the printed letter as the code plus 'A', VC2 reads revision code 0 (matching the specification's 000 for the first revision). No transcript shows the raw configuration word, so its temperature field and the reset-state bits are unknown, as is which bit range the software keeps: the PROM and the standalone Newport library both keep `(config >> 2) & 0xf`, while the specification and a diagnostic header put the revision at bits 7:5. Unknown: the raw configuration word an Indy returns (revision field position, temperature byte, reset-state bits); would be settled by a published transcript that prints the raw VC2 register 0x1f (a hardware diagnostic dump), or by a read of index 0x1f on an Indy. The CMAP revision register is bits 2:0 chip revision and bits 7:4 board-revision straps on the first chip and the monitor type on the second ([colour map page](../cmap/README.md)). | revision letters observed (published transcripts); raw read value unknown |
-| What are the configuration register's low bits? | Bit 0 normal operation (0 holds soft reset), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, per the diagnostic header; the PROM writes 0x0001 to release reset. The specification gives the same bits 0 to 4 and puts the revision code in bits 7:5, so bits 5 and 6 are revision bits, not flags. A diagnostic's printed decode of bits 3 to three labels them as two display-ID underflow flags, a video-timing underflow flag and one revision bit; it contradicts both the specification and that diagnostic's own header, and no shipped software reads those bits except that diagnostic, so the specification governs. | established (specification, with the header and the kernel's use of bits 0 and 1); the diagnostic's decode is a mistake |
+| What are the configuration register's low bits? | Bit 0 normal operation (0 holds soft reset), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, per the diagnostic header; the PROM writes 0x0001 to release reset. The specification gives the same bits 0 to 4 and puts the revision code in bits 7:5, so bits 5 to 7 are revision bits, not flags. A diagnostic's printed decode of bits 3 to 6 reads them as two display-ID underflow flags, a video-timing underflow flag and one revision bit; it contradicts both the specification and that diagnostic's own header, and no shipped software reads those bits except that diagnostic, so the specification governs. | established (specification, with the header and the kernel's use of bits 0 and 1); the diagnostic's decode is a mistake |
 | How does the cursor y term enter the position? | The kernel writes `y - hoty - (b164 - b168) + 31` to the Cursor Y register (index 3) and `x - hotx + 29` to index 2; the two bookkeeping words start equal and `b164` is rewritten as 1024 minus a timing field, so the term is 0 for a 1024-line mode and shifts the cursor with the visible-line offset otherwise. [Position](#position) | established for the code; purpose inferred |
 
 ## Answer
@@ -93,7 +93,7 @@ Word addresses, **established** for the values written. The bounds of each table
 - Row *r* of the bit-1 plane is words `64 + 2r` and `64 + 2r + 1`.
 - Equivalent byte view for a big-endian memory image loaded two bytes at a time: 128 bytes of plane 0, each row four bytes with the
   leftmost pixel in bit 7 of the first byte, then 128 bytes of plane 1.
-- Pixel code = `(plane-1 bit << 1) | plane-0 bit`. Code 0 shows the frame buffer.
+- Pixel code = `(plane-1 bit << 1) | plane-0 bit`, **inferred** (see [Colours](#colours)). Code 0 shows the frame buffer.
 - The specification's internal note says the chip reads each row's four words at offsets +0, +1, +0x40 and +0x41 from a running pointer,
   which is the same layout.
 
@@ -101,15 +101,15 @@ Word addresses, **established** for the values written. The bounds of each table
 (specification figure). Only the ide diagnostic `ng1vc2cursormode` writes the mode; it loads 256 words at 0x500 and sets
 control bit 9. Which pixel code a set bit gives is **unknown** (see [open](#open)). The specification's block diagram shows the same two-bit output for both sizes and gives no 64 x 64 path; the diagnostic loads a glyph and sets the mode bit, loads no colours and prints nothing about the result, so no shipped code settles it.
 
-Glyph evidence beyond the figure, **established** as established:
+Glyph evidence beyond the figure, **established** for what each writer stores unless marked:
 
 - The PROM's arrow (16 x 16, rows of two bytes in `vc1_ptr_bits` and `vc1_ptr_ol_bits` in the PROM library's VC1 cursor code) is stored with the
   first byte at the row start in each plane, and its hot spot is column 3, row 1 (the PROM's cursor header). That point is the arrow's tip, with the
   outline on both sides of it, only when the leftmost column is the most significant bit; this agrees with the figure. Plane 0 holds the
-  fill and plane 1 the outline, so the fill is code 1 and the outline code 2.
+  fill and plane 1 the outline, so the fill is code 1 and the outline code 2 (**inferred**, with the code mapping above).
 - Linux sets words 92 and 94 to 0xff00 and clears the rest of 128: plane 1, rows 14 and 15, columns 0 to 7. It is an eight-pixel
-  underline in colour code 2 for an 8 x 16 character cell, positioned with Y + 31, which again fits column 0 = bit 15.
-- The X server builds the glyph in a 256-byte buffer when a cursor is first realized (`nfbRealizeCursor`, 6.5 `ng1.so` 0x5e8c15f4; `rex3DisplayCursor` calls it through the screen's function table the first time a cursor is shown). The buffer is zeroed first (a fill with value 0 and length 256 at 0x5e8c1674), then `min(height, 32)` rows are written with the leftmost pixel in bit 31 and the right edge masked to the cursor width, so rows below a shorter cursor stay code 0. Plane 0 is `source AND mask` and plane 1 is `NOT source AND mask`, so a source-set pixel is code 1 and a mask-only pixel is code 2. **Established** [binary]. The builder has no second layout (no plane 0 = source, plane 1 = source XOR mask form), so the 6.5 server never builds a code 3 glyph (the 6.2 build is not held and was not compared). The cursor record's third-colour pointer (offset 4) is zero after realizing, and `rex3DisplayCursor` then sends zero for the third colour. What else sets that pointer was not found: **unknown**; the 6.2 `ng1.so` is not held. `rex3InstallCursor` then loads the 128 words (256 bytes) at 0x500 with the cursor switched off, restores the control word and reports the hot spot.
+  underline in colour code 2 (**inferred**, with the code mapping above) for an 8 x 16 character cell, positioned with Y + 31, which again fits column 0 = bit 15.
+- The X server builds the glyph in a 256-byte buffer when a cursor is first realized (`nfbRealizeCursor`, 6.5 `ng1.so` 0x5e8c15f4; `rex3DisplayCursor` calls it through the screen's function table the first time a cursor is shown). The buffer is zeroed first (a fill with value 0 and length 256 at 0x5e8c1674), then `min(height, 32)` rows are written with the leftmost pixel in bit 31 and the right edge masked to the cursor width, so rows below a shorter cursor stay code 0. Plane 0 is `source AND mask` and plane 1 is `NOT source AND mask`, so a source-set pixel is code 1 and a mask-only pixel is code 2. **Established** [binary] for the planes; the code names rest on the **inferred** mapping. The builder has no second layout (no plane 0 = source, plane 1 = source XOR mask form), so the 6.5 server never builds a code 3 glyph (the 6.2 build is not held and was not compared). The cursor record's third-colour pointer (offset 4) is zero after realizing, and `rex3DisplayCursor` then sends zero for the third colour. What else sets that pointer was not found: **unknown**; the 6.2 `ng1.so` is not held. `rex3InstallCursor` then loads the 128 words (256 bytes) at 0x500 with the cursor switched off, restores the control word and reports the hot spot.
 
 ## Position
 
@@ -135,7 +135,7 @@ Glyph evidence beyond the figure, **established** as established:
   touching the VC2. `newportInitialize` and `newportSetVideoTiming` set the word to 1 around their work and clear it; the pixel DMA
   code clears it and then calls the routine with the saved position. **Established** for the code, **inferred** for the purpose (keeping
   cursor writes off the display bus during those operations).
-- Linux positions the console cursor at `col * 8 + 29` and `row * 16 + 31` (21 instead of 29 on board revision 3).
+- **Established** for Linux's code: Linux positions the console cursor at `col * 8 + 29` and `row * 16 + 31` (21 instead of 29 on board revision 3).
 
 ### Where the constant 29 comes from
 
@@ -246,7 +246,7 @@ no acknowledge, chip-select width 4) and a byte store of **7** at `DCBDATA0`+3; 
 and send the three colours back to back before the 3. The X server (`rex3DisplayCursor`) repeats the whole 7, address, colour, 3 sequence
 for each of its three entries. **Established** (kernel `initNg1Cursor`, X server, and the PROM routine at 0xbfc1d9ac to 0xbfc1dac0). The PROM source comments say writing the table needs the
 composite blanking disabled and calls 7 that state, and 3 the normal one ("trip on half full"), so CRS 3 is the colour-map command
-register with a bit that holds blanking off during a load: **inferred** from comments for what the board wires to the forced input, and **established** for the register itself by the colour-map part's data sheet ([command values 7 and 3](../cmap/README.md#host-access)). The address increments after each blue byte, **established** by the same data sheet (the PROM and kernel rely on it for entries 0x1CE0 to 0x1CE2).
+register with a bit that holds blanking off during a load: **inferred** from comments for what the board wires to the forced input, and **established** for the register itself by the Mosel MS622424 data sheet, which the [colour-map page](../cmap/README.md#host-access) takes as the board's part by inference (command values 7 and 3). The address increments after each blue byte, **established** by the same data sheet (the PROM and kernel rely on it for entries 0x1CE0 to 0x1CE2).
 
 ## What a model has to do
 
@@ -282,7 +282,7 @@ register with a bit that holds blanking off during a load: **inferred** from com
 | 0x10 | Display Control | 16 | [Enable and mode](#enable-and-mode) |
 | 0x1f | Configuration | 16 | bit 0 soft reset (0 resets), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, bits 7:5 revision, bits 15:8 temporary high byte (read only: the high byte of the last CRS 1 access) |
 
-All registers except the index are 16 bits; the configuration and index registers answer after power-up, every other register and the RAM only after the soft reset is released. The specification's register table gives 4095 as the Cursor X maximum but its text says the maximum allowable value is 2047; this page takes 2047 as the limit (see [Position](#position)). The three error flags are set by the chip and cleared by writing 0.
+All registers except the index are 16 bits; the configuration and index registers answer after power-up, every other register and the RAM only after the soft reset is released. The specification's register table gives 4095 as the Cursor X maximum but its text says the maximum allowable value is 2047; this page takes 2047 as the limit (see [Open](#open)). The three error flags are set by the chip and cleared by writing 0.
 
 ## Reset state and revisions
 
@@ -409,3 +409,17 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
   Linux prints the field, but its header defines the register as 0x20 where the specification and NetBSD use 0x1f; a 5-bit index would
   read the Video Entry Pointer instead, so the revision Linux prints is **inferred** to be unreliable. Differences between revisions are
   not described anywhere read.
+
+## Cold read
+
+Last read at 2b29badf0ef6 on 2026-12-24: 11 gaps fixed, 3 hardware-only, 9 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3; what the chip does with an out-of-range position; which code a 64 x 64 set bit gives; the crosshair's width and extent; the register and RAM values after power-on; when the cursor error flag and FIFO underflow fire; how long a withheld acknowledge stalls; the lane rule on a little-endian CPU; and how to recover from an enable before its tables.
+
+- X origin: the model writes 29 as IRIX does, where the specification gives 31. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3.
+- Out-of-range position: the model clamps X and Y to 0 to 2047. Partial: what the chip does with an out-of-range or wrapped value.
+- 64 x 64 x 1 mode: the model draws the one plane as code 1. Partial: which code the set bit gives and whether it uses CURA or CURB.
+- Crosshair: the model draws a one-pixel full-screen cross in code 1. Partial: its width, its extent and its colour code.
+- Power-on state: the model starts registers and RAM at zero. Partial: every register and RAM value after power-on.
+- Error flags: the model never sets configuration bits 2 to 4. Partial: when the cursor error and FIFO underflow flags fire.
+- Acknowledge: the model acknowledges each access at once. Partial: how long the chip withholds the acknowledge while a write commits.
+- Byte lanes: the model uses the big-endian rule on every host. Partial: the lane rule on a little-endian CPU.
+- Bad programming: the model never hangs the chip or the display bus. Partial: how to recover without a soft reset.
