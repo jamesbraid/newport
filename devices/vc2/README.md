@@ -43,7 +43,7 @@ The Newport colour-map (CMAP) specification is not held. The Mosel MS622424 data
 | Bit order | Each row is two 16-bit words, left half first. In a word, the leftmost column is bit 15. The plane for pixel-code bit 0 comes first (words 0 to 63), then the plane for bit 1 (words 64 to 127). | **established**: the specification's figure (columns 0 to 15 printed under bit labels 15 to 0), and the same layout in the PROM glyph, the kernel and the X server |
 | Where the glyph lives | VC2 RAM word address **0x500**, set through the Cursor Entry Pointer (index 1). Same in the PROM, the kernel, the X server and the ide diagnostic. Linux defines the constant (`VC2_CGLYPH_ADDR`) but loads its glyph at whatever the entry pointer already holds. | **established** |
 | How it is loaded | Index 7 (RAM Address) is written with 0x500, then each 16-bit word is stored to the RAM data register (CRS 3); the address auto-increments after every word. | **established** (specification, kernel, PROM, X server, Linux) |
-| Cursor position | Index 2 (X) then index 3 (Y), written in that order; the VC2 latches both at the Y write. Position is the glyph's top-left corner and is measured from a point left of and above the visible screen. IRIX adds **29** to X and **31** to Y after subtracting the hot spot. | **established** for the registers, order and IRIX constants; the origin of 29 is **inferred** |
+| Cursor position | Index 2 (X) then index 3 (Y), written in that order; the Y write copies X into Current Cursor X, and the pair takes effect at the next vertical blanking. Position is the glyph's top-left corner and is measured from a point left of and above the visible screen. IRIX adds **29** to X and **31** to Y after subtracting the hot spot. | **established** for the registers, order and IRIX constants; the origin of 29 is **inferred** |
 | Enable and mode | Display Control Register (index 0x10): bit 4 cursor function, bit 7 Cursor Enable, bit 8 crosshair instead of glyph, bit 9 64 x 64 glyph. | **established** (specification, plus macro values from the MCO header and the kernel's `0x9b` constant) |
 | Colours | The VC2 drives a 2-bit code per pixel. The XMAP9 turns it into colour-map address `(CRS3 << 5) \| code`; IRIX sets CRS 3 to 0xE7, so **0x1CE0 to 0x1CE3**. Code 0 is transparent. | **established** for the address; that code 1 is the bit-0 plane and 2 the bit-1 plane is **inferred** |
 | Hot spot | Not in hardware. The kernel subtracts a per-board hot spot, set by the X server through kernel request 21001, from the pointer position. | **established** |
@@ -82,6 +82,8 @@ Word addresses, **established** for the values written. The bounds of each table
 | 0x0600 | display-ID frame table (DID Entry Pointer, index 5) | PROM, kernel |
 | 0x0f00 | one halfword, the display control value `newportInit` has just written (outside every table; purpose unknown) | kernel |
 | 0x1000 | display-ID line table | PROM, kernel |
+
+A 64 x 64 glyph (256 words, [Glyph format](#glyph-format)) would run from 0x0500 to 0x05ff; this map puts nothing else in the extra half, 0x0580 to 0x05ff.
 
 ## Glyph format
 
@@ -296,7 +298,7 @@ All registers except the index are 16 bits; the configuration and index register
 ## Reset state and revisions
 
 - **System reset** (power-on): resets the whole chip, including the soft-reset bit, which comes up 0, so the VC2 starts in soft reset. The slow-clock bit clears (soft reset clears it too, p. 11). Display Control clears: video timing, display-ID and cursor functions are off and the screen is blacked out. The video-timing channels come up high, which is inactive for the active-low channels; a channel programmed active high powers up active. **Established** (specification p. 11, 12, 16 and 19). Every other register, the internal register file and the external RAM are not stated to have a value: "the programmer should not assume the state of any registers". Unknown value beyond these; would be settled by a read after power-on, which no software does (every user writes before use).
-- **Soft reset** (configuration bit 0 cleared): resets everything except the display-bus interface and the programmable registers (specification p. 15); hold it whenever the pixel clock changes. Registers other than index and configuration, and the RAM, must not be touched while it is asserted: the VC2 does not answer and may hang the display bus too. The PROM and the standalone library both clear it before the Bt445 clock changes and set it afterwards ([PROM steps 34 and 46](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)). **Established** (specification p. 11 and 15; PROM and library code).
+- **Soft reset** (configuration bit 0 cleared): resets everything except the display-bus interface and the programmable registers (specification p. 15), but it does clear the slow-clock bit, which lives in the configuration register (specification p. 11). Hold soft reset whenever the pixel clock changes. Registers other than index and configuration, and the RAM, must not be touched while it is asserted: the VC2 does not answer and may hang the display bus too. The PROM and the standalone library both clear it before the Bt445 clock changes and set it afterwards ([PROM steps 34 and 46](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)). **Established** (specification p. 11 and 15; PROM and library code).
 - **Revision.** Configuration bits 7:5, `000` for the first revision (specification). Published `gfxinfo` transcripts show VC2 revision A on every Indy found, matching `000` ([quick answers](#quick-answers)). The part is the Toshiba TC160G gate array, SGI part 099-8918-001, vendor part number S0895, 144-pin quad flat pack (specification p. 2). No differences between revisions are described anywhere read; the PROM keeps bits 5:2 of the word instead of 7:5, so what it stores in its board record is [unknown](../../platforms/newport/prom-bringup.md#unknowns).
 
 ## Bring-up sequence
@@ -423,13 +425,13 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
 
 ## Cold read
 
-Last read at 1276df724b4e on 2026-12-24: 8 gaps fixed, 9 hardware-only, 8 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3, and whether the position lead rather than the 29 sets the origin; how many bits the position comparators take, so where an out-of-range position lands; which code a 64 x 64 set bit drives; whether the crosshair column is one pixel wide or two; register and RAM values after power-on beyond Display Control, soft reset, slow clock and the timing channels; how many clocks a withheld acknowledge lasts; how many clocks cursor line processing takes before the error flag sets; the lane rule on a little-endian CPU; and the raw configuration word an Indy returns.
+Last read at f847a1d64c54 on 2026-12-24: 3 gaps fixed, 10 hardware-only, 8 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3, and whether the position lead rather than the 29 sets the origin; how many bits the position comparators take, so where an out-of-range position lands; which code a 64 x 64 set bit drives; whether the crosshair column is one pixel wide or two; register and RAM values after power-on beyond those the page settles; how many clocks a withheld acknowledge lasts; how many clocks cursor line processing takes before the error flag sets; the lane rule on a little-endian CPU; and the raw configuration word an Indy returns.
 
-- X origin: use 29 as IRIX does on every revision; the specification says 31.
-- Out-of-range position: draw nothing when X or Y exceeds 2047.
-- 64 x 64 x 1 mode: draw the one plane as code 1.
-- Crosshair: draw the column one pixel wide.
-- Power-on state: start unspecified registers and RAM at zero.
+- X origin: use 29 as IRIX does on every revision; the specification says 31. Partial: the board revision 3 offset and the lead-or-29 question above.
+- Out-of-range position: draw nothing when X or Y exceeds 2047. Partial: what a wrapped (negative) value does.
+- 64 x 64 x 1 mode: draw the one plane as code 1. Partial: which code a set bit drives.
+- Crosshair: draw the column one pixel wide. Partial: whether it is one pixel or two.
+- Power-on state: start unspecified registers and RAM at zero. Partial: values after power-on beyond the page's settled ones.
 - Error flags: never set configuration bits 2 to 4, and never hang on an enable before its tables.
-- Acknowledge: complete each access at once.
+- Acknowledge: complete each access at once. Partial: the length of a withheld acknowledge.
 - Byte lanes: use the big-endian rule.
