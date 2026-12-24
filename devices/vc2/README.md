@@ -60,9 +60,10 @@ specification says all words are big-endian pairs of bytes: first byte (high) th
 | Read a register | `DCBMODE` 0x00841009 (one byte, CRS 0, auto-increment), byte store of the index at `DCBDATA0`+3; then `DCBMODE` 0x0084101a (two bytes, CRS 1, auto-increment) and a halfword load of the value. | **established** (kernel `newportInit` reads the control register this way, PROM at 0xbfc1d2bc) |
 | Write RAM | Index 7 written with the start address as above. Then `DCBMODE` = **0x00841032** (`DCBCRS` 3, `DATAWIDTH` 2, no auto-increment), and one halfword store at `DCBDATA0`+2 per 16-bit word. | **established** (kernel `vc2LoadSRAM`, X server `rex3InstallCursor`, PROM routine at 0xbfc1cd44, Linux `newport_reset`) |
 | Flow control | The kernel's `vc2LoadSRAM` checks REX3 `STATUS` bit 4 (backend busy) before it starts and after every 16 words, spinning until it clears. | **established** for the kernel; the specification gives the display-bus FIFO depth no role here, so the interval is **inferred** to track that FIFO |
+| Stall inside the chip | A write that needs the chip's internal controller (the low byte of a register other than index and configuration, or of a RAM word) is acknowledged, and the chip then withholds the acknowledge of the next access until the controller has committed it; the high byte of a read waits for the controller too. Index and configuration accesses are served by the bus interface alone when no write is pending. The controller serves video-timing refills and cursor line and frame processing before host requests, and display-ID requests after them; end-of-line processing for video timing and display IDs goes ahead of everything. | **established** (specification p. 27 to 29, 34 and 35). Unknown: the length of the stall in clocks; would be settled by the VC2 state tables (not held) or a measurement on a board |
 
 Byte positions for the byte and halfword stores follow the big-endian rule in [byte lanes](../rex3/byte-lanes.md). On a little-endian
-CPU the lane rule is **unknown** there.
+CPU the lane rule is **unknown** there; [byte lanes](../rex3/byte-lanes.md#the-little-endian-question) says what would settle it.
 
 Other facts from the specification: a write to RAM Address (index 7) resets the high-byte/low-byte phase, the chip must have its soft
 reset released (Configuration register bit 0 set) before any register but index and configuration is touched, and the Cursor Entry
@@ -121,6 +122,11 @@ Glyph evidence beyond the figure, **established** for what each writer stores un
   cursor to be disabled when the pointer (Cursor Entry Pointer) or mode changes together with the position.
 - Glyph mode: the position is the glyph's upper-left corner. Crosshair mode: the position is the crosshair's centre (the specification;
   no shipped code sets a crosshair position other than through the same registers).
+- Crosshair shape: the chip drives the crosshair when its pixel counter matches X (on every line) or its vertical line counter matches Y
+  (along the whole line), and zeros elsewhere, so it is a full-height column and a full-width row (**established**, specification p. 25);
+  the fixed code is 01 on both pixel outputs (**established**, block diagram p. 37). The row is one line thick. Unknown: whether the
+  column is one pixel wide or two (the outputs carry two pixels a clock); would be settled by a board running the ide crosshair mode or
+  the chip's VHDL source (not held).
 - The origin is **31 pixels left of and 31 lines above** the visible screen (specification). A glyph at (0, 0) therefore shows only its
   bottom-right pixel in the screen's top-left corner, and a glyph at (31, 31) is fully visible in the corner. The offset exists so a
   cursor can sit partly off the top and left. The specification adds that the X origin can only sit an odd number of pixels from the
@@ -172,6 +178,9 @@ and `_r4` tables, 14 in the `_r3` ones and 17 in `n1024_70_r3`, so one unit is t
   stores them in the board record (at `+136`, `+138`) and immediately repositions the cursor from the last pointer position it saw, so a
   cursor image change takes effect without waiting for the mouse.
 - Every later position update subtracts them as shown above. The X server's crosshair path passes (0, 0).
+- Neither side adjusts for the board revision: `rex3InstallCursor` passes its two hot-spot arguments to request 21001 unchanged (6.5 `ng1.so`
+  0x5e8bc60c to 0x5e8bc728), and the 6.5.22 IP22 kernel stores them unchanged and adds a fixed 29 (`ng1.a` member `newport.o` +0x1724 and
+  +0x590, sha256 of `ng1.a` `2aa65c265760170447a5fccd1ea7ecfe43dff39d1a1aeb6c84217549bbc74b0c`). **Established** [binary].
 - The X server does not write the VC2 position registers. `newportPositionCursor` is also referenced from a data table in `newport.o`
   (offset 0x60 of `.data`), **inferred** to be the board's cursor-position entry that the generic graphics layer calls with the pointer
   position.
@@ -258,8 +267,8 @@ register with a bit that holds blanking off during a load: **inferred** from com
    board revision 3); a model that follows the specification should use 31, or use 29 as IRIX does and accept a 2-pixel difference.
    Linux's 21 on revision 3 is not matched by IRIX (see where the constant 29 comes from). Read both planes from the entry pointer; code 0
    shows the frame buffer and codes 1 to 3 give the colour-map entry `(XMAP9 CRS 3 << 5) + code`.
-4. In crosshair mode draw a crosshair through (X, Y); the colour code is **inferred** to be 1 (the specification's block diagram feeds the
-   crosshair into the same two-bit output as code 01).
+4. In crosshair mode draw a full-height column and a full-width row through (X, Y) in code 1
+   ([Position](#position)); the column's width is a model's choice.
 5. Keep position and pointer latched until the next vertical blanking.
 
 ## Register map
@@ -280,13 +289,13 @@ register with a bit that holds blanking off during a load: **inferred** from com
 | 0x08 to 0x0a, 0x0c to 0x0f | running pointers and counters of the video-timing, cursor and display-ID blocks | 16 | diagnostic only; never written in normal operation |
 | 0x0b | Vertical Line Counter | 16 | read; starts 31 lines before the visible frame |
 | 0x10 | Display Control | 16 | [Enable and mode](#enable-and-mode) |
-| 0x1f | Configuration | 16 | bit 0 soft reset (0 resets), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, bits 7:5 revision, bits 15:8 temporary high byte (read only: the high byte of the last CRS 1 access) |
+| 0x1f | Configuration | 16 | bit 0 soft reset (0 resets), bit 1 slow clock, bit 2 cursor error, bit 3 display-ID error, bit 4 video-timing error, bits 7:5 revision, bits 15:8 temporary high byte (read only: the high byte of the last CRS 1 access to registers 0x00 to 0x10) |
 
 All registers except the index are 16 bits; the configuration and index registers answer after power-up, every other register and the RAM only after the soft reset is released. The specification's register table gives 4095 as the Cursor X maximum but its text says the maximum allowable value is 2047; this page takes 2047 as the limit (see [Open](#open)). The three error flags are set by the chip and cleared by writing 0.
 
 ## Reset state and revisions
 
-- **System reset** (power-on): resets the whole chip, including the soft-reset bit, which comes up 0, so the VC2 starts in soft reset. The slow-clock bit clears. Display Control clears: video timing, display-ID and cursor functions are off and the screen is blacked out. The video-timing channels come up high, which is inactive for the active-low channels; a channel programmed active high powers up active. **Established** (specification p. 11, 12, 16 and 19). Every other register, the internal register file and the external RAM are not stated to have a value: "the programmer should not assume the state of any registers". Unknown value beyond these; would be settled by a read after power-on, which no software does (every user writes before use).
+- **System reset** (power-on): resets the whole chip, including the soft-reset bit, which comes up 0, so the VC2 starts in soft reset. The slow-clock bit clears (soft reset clears it too, p. 11). Display Control clears: video timing, display-ID and cursor functions are off and the screen is blacked out. The video-timing channels come up high, which is inactive for the active-low channels; a channel programmed active high powers up active. **Established** (specification p. 11, 12, 16 and 19). Every other register, the internal register file and the external RAM are not stated to have a value: "the programmer should not assume the state of any registers". Unknown value beyond these; would be settled by a read after power-on, which no software does (every user writes before use).
 - **Soft reset** (configuration bit 0 cleared): resets everything except the display-bus interface and the programmable registers (specification p. 15); hold it whenever the pixel clock changes. Registers other than index and configuration, and the RAM, must not be touched while it is asserted: the VC2 does not answer and may hang the display bus too. The PROM and the standalone library both clear it before the Bt445 clock changes and set it afterwards ([PROM steps 34 and 46](../../platforms/newport/prom-bringup.md#phase-d-per-board-bring-up-0xbfc18f10)). **Established** (specification p. 11 and 15; PROM and library code).
 - **Revision.** Configuration bits 7:5, `000` for the first revision (specification). Published `gfxinfo` transcripts show VC2 revision A on every Indy found, matching `000` ([quick answers](#quick-answers)). The part is the Toshiba TC160G gate array, SGI part 099-8918-001, vendor part number S0895, 144-pin quad flat pack (specification p. 2). No differences between revisions are described anywhere read; the PROM keeps bits 5:2 of the word instead of 7:5, so what it stores in its board record is [unknown](../../platforms/newport/prom-bringup.md#unknowns).
 
@@ -327,11 +336,13 @@ The VC2 is not a bus master; it reads three tables in its own RAM, which the hos
 All **established** (specification p. 11 to 16, 24 and 25) unless marked.
 
 - **Clocks.** The cursor, display-ID and video-timing back end and the display-bus interface run at half the pixel clock (at most 70 MHz); the master controller runs at a quarter of it for pixel clocks of 70 MHz or more and at half below. The slow-clock bit tells the chip which.
-- **Display-bus accesses.** The chip synchronises the chip select and answers with an acknowledge, so the protocol is asynchronous (REX3 `ENASYNCACK`). RAM and register words are two bytes, most significant first, and must not be split ([RAM and register access](#the-cursor-ram-and-how-to-reach-it)). While a write is being committed the chip withholds the acknowledge for the next access, so back-to-back accesses stall rather than fail. A write to RAM Address resets the byte phase.
+- **Display-bus accesses.** The chip synchronises the chip select and answers with an acknowledge, so the protocol is asynchronous (REX3 `ENASYNCACK`). RAM and register words are two bytes, most significant first, and must not be split ([RAM and register access](#the-cursor-ram-and-how-to-reach-it)). While a write is being committed the chip withholds the acknowledge for the next access, so back-to-back accesses stall rather than fail ([stall inside the chip](#the-cursor-ram-and-how-to-reach-it)). A write to RAM Address resets the byte phase.
 - **FIFO underflow.** The video-timing FIFO (16 words of 28 bits, refilled when it falls below 12) and display-ID FIFO (64 by 21 bits, refilled below 58) are refilled from RAM during operation. An empty read is an error: for video timing the chip recovers once the FIFO refills; for display IDs it recovers at the next vertical retrace. The flags are configuration bits 4 and 3. Too many display-ID transitions on a line, or a table too slow to read, cause it.
-- **Cursor error.** Configuration bit 2: the cursor position channel arrived before the line's cursor data was ready.
+- **Cursor error.** Configuration bit 2: the cursor position channel arrived before the line's cursor data was ready. The next line's glyph
+  row is read when `HPOS_VC` deasserts, so the deadline is the horizontal blanking up to its next assertion (p. 11 and 35). Unknown: how many
+  clocks the read takes under video-timing load; would be settled by the VC2 state tables.
 - **Table writes during use.** Changing display-ID entries while the chip reads them may give wrong IDs for a frame; the next vertical retrace flushes the FIFO and corrects it. The Cursor Entry Pointer and the cursor position are latched at vertical blanking, so a change shows on the next frame and never tears; disable the cursor when pointer, mode and position change together. The DID Entry Pointer takes effect after the next vertical retrace. Cursor Enable and the blackout bit act at once.
-- **Bad programming.** A video-timing enable before a valid table and entry pointer, or any enable before its tables, may leave the chip in an unknown state or hang it and the display bus. Unknown: how to recover short of a soft reset; would be settled by the VC2 state tables (a related document the specification names and the Library does not hold).
+- **Bad programming.** A video-timing enable before a valid table and entry pointer, or any enable before its tables, may leave the chip in an unknown state or hang it and the display bus. The board's reset input resets the whole chip, including the bus interface and Display Control, which soft reset leaves alone (**established**, p. 30). Clearing the soft-reset bit is a configuration write that the bus interface takes by itself, so it recovers the chip as long as no earlier write is still pending; with one pending the write stalls like any other (**inferred** from the write state machine, p. 29), and only the board reset remains. Display Control keeps its enable bits through a soft reset, so a bad enable is still set on release. That the Indy's memory-controller graphics reset ([PROM step 1](../../platforms/newport/prom-bringup.md)) drives that input is **inferred**.
 - **Pixel clock range.** 12 to 140 MHz (an NTSC clock of 12.27 MHz at the low end).
 
 ## Wiring on the Newport board
@@ -394,16 +405,16 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
   put the position channel 8 pixels later. Unknown: whether IRIX's cursor sits 8 pixels off on revision 3 (the kernel's tables are the `_r3` set there, [above](#where-the-constant-29-comes-from)),
   and the exact relation between the position-channel lead and the cursor origin. Would settle it: a revision 3 board running IRIX,
   or a published description of the VC2's internal pixel counter.
-- **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification allows a maximum of 2047 for X (its text, matching the 11-bit X field of the display-ID records; the register table's 4095 is read as the 16-bit register's range, **inferred**) and 2047 for Y. What the chip does with a larger or negative (wrapped) value is unknown.
+- **Out-of-range position.** The kernel's routine sends a 16-bit value with no clamp; the specification allows a maximum of 2047 for X (its text, matching the 11-bit X field of the display-ID records; the register table's 4095 is read as the 16-bit register's range, **inferred**) and 2047 for Y. The chip starts the glyph when its pixel counter, cleared each horizontal blanking, equals the X register (specification p. 37,
+  block diagram), so a value the counter never reaches should draw nothing (**inferred**). Unknown: how many bits the comparators
+  take, and so what a larger or negative (wrapped) value does.
   IRIX can produce such values: a pointer at x = 0 with a hot spot of 31 gives -2 before the 16-bit mask. Would settle it: a board test that
   writes X values above 2047 and values just below zero (0xfffe) and watches where the glyph appears, or the VC2 state tables, which are not held.
 - **64 x 64 x 1 colour.** Which two-bit code a set bit in the one plane drives, and which of `CURA` and `CURB` bit it uses. The
   specification does not say. Only the ide diagnostic uses the mode. Would settle it: a board running that diagnostic and a look at which
   of the cursor colour-map entries 0x1CE1 to 0x1CE3 the glyph shows, or the VC2 state tables (not held).
-- **Crosshair appearance.** Line width, whether the full screen is covered in both axes, and its colour code are specified only as
-  "full screen crosshair". The X server's selection of the mode is inferred. The one hardware fact is the specification's block diagram, which feeds
-  the crosshair into the same two-bit output as code 01, so code 1 is **inferred**; the ide command that selects the mode loads no colours, and the
-  X server loads the three cursor colours whenever it changes the cursor. A board running either would settle it.
+- **Crosshair column width.** One pixel or two ([Position](#position)). The ide command that selects the mode loads no colours; the X
+  server loads the three cursor colours whenever it changes the cursor. A board running either would settle it, as would the chip's VHDL source (not held).
 - **Third cursor colour in the X server.** What sets the third-colour pointer in the cursor record (zero after realizing). Would settle it: the 6.2 `ng1.so` or any caller that stores to that record.
 - **Configuration revision.** The VC2 revision comes from index 0x1f bits 7 to 5 (000 for the first revision per the specification);
   Linux prints the field, but its header defines the register as 0x20 where the specification and NetBSD use 0x1f; a 5-bit index would
@@ -412,14 +423,13 @@ Entered in [questions](../../questions/README.md#vc2-cursor).
 
 ## Cold read
 
-Last read at 2b29badf0ef6 on 2026-12-24: 11 gaps fixed, 3 hardware-only, 9 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3; what the chip does with an out-of-range position; which code a 64 x 64 set bit gives; the crosshair's width and extent; the register and RAM values after power-on; when the cursor error flag and FIFO underflow fire; how long a withheld acknowledge stalls; the lane rule on a little-endian CPU; and how to recover from an enable before its tables.
+Last read at 2891a34535bb on 2026-12-24: 8 gaps fixed, 8 hardware-only, 8 model approximations listed below. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3; how many bits the position comparators take, so where an out-of-range position lands; which code a 64 x 64 set bit drives; whether the crosshair column is one pixel wide or two; register and RAM values after power-on beyond Display Control, soft reset, slow clock and the timing channels; how many clocks a withheld acknowledge lasts; how many clocks cursor line processing takes before the error flag sets; and the lane rule on a little-endian CPU.
 
-- X origin: the model writes 29 as IRIX does, where the specification gives 31. Partial: whether IRIX's cursor sits 8 pixels off on board revision 3.
-- Out-of-range position: the model clamps X and Y to 0 to 2047. Partial: what the chip does with an out-of-range or wrapped value.
-- 64 x 64 x 1 mode: the model draws the one plane as code 1. Partial: which code the set bit gives and whether it uses CURA or CURB.
-- Crosshair: the model draws a one-pixel full-screen cross in code 1. Partial: its width, its extent and its colour code.
-- Power-on state: the model starts registers and RAM at zero. Partial: every register and RAM value after power-on.
-- Error flags: the model never sets configuration bits 2 to 4. Partial: when the cursor error and FIFO underflow flags fire.
-- Acknowledge: the model acknowledges each access at once. Partial: how long the chip withholds the acknowledge while a write commits.
-- Byte lanes: the model uses the big-endian rule on every host. Partial: the lane rule on a little-endian CPU.
-- Bad programming: the model never hangs the chip or the display bus. Partial: how to recover without a soft reset.
+- X origin: use 29 as IRIX does on every revision; the specification says 31.
+- Out-of-range position: draw nothing when X or Y exceeds 2047.
+- 64 x 64 x 1 mode: draw the one plane as code 1.
+- Crosshair: draw the column one pixel wide.
+- Power-on state: start unspecified registers and RAM at zero.
+- Error flags: never set configuration bits 2 to 4, and never hang on an enable before its tables.
+- Acknowledge: complete each access at once.
+- Byte lanes: use the big-endian rule.
