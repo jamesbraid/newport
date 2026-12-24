@@ -63,7 +63,7 @@ back and read them, and check the address reads back as 0x1237 (inferred increme
 
 Established as a byte; bit roles from NetBSD (established) and the kernel's use. `initVC1` ends by writing 0xfc. The
 PROM writes 0x03 first (video and cursor off), loads its tables, then writes 0xb9 at the end of its console initialisation;
-its unblank routine (called with an argument) then clears bit 2 for 1 and sets it for 0 using a read-modify-write
+its blank/unblank routine (0xbfc2d430 in 4.0.5D) then clears bit 2 (blank) for a nonzero argument and sets it (unblank) for 0 using a read-modify-write
 (`CONFIGSEL` 6, read back, change bit 2, write back). The kernel's `initVC1` writes 3 first, then 0xfc.
 
 | Bit | Value | Role | Grade |
@@ -83,7 +83,7 @@ consecutive bytes as one 16-bit big-endian value is inferred from the order they
 
 | Offset | Written by | Value at init | Reading |
 |---|---|---|---|
-| 0x00 (2 bytes) | `initVC1` | 0x88, 0x00 | pointer to the first video timing entry (in a form where the high byte's top bit is set) - **inferred** from its position before the 0x14 write and the 0x4000/0x3000 neighbours below |
+| 0x00 (2 bytes) | `initVC1` | 0x88, 0x00 | pointer to the video timing frame table (`VID_EP`): 0x8800 with its top bit cleared is 0x0800, where that table is loaded ([SRAM layout](#sram-layout)) - **inferred**; what bit 15 means is unknown, and the data sheet would settle it |
 | 0x14 (2 bytes) | `initVC1` | 0x1d, 0x00 | video enable control - **unknown** role beyond the write |
 | 0x20 (2 bytes) | `initLg1Cursor` | 0x30, 0x00 | cursor glyph pointer: 0x3000 is the SRAM address `initLg1Cursor` clears, **inferred**; the X server sets 0x07, 0x00 (SRAM 0x0700), see [cursor](cursor.md) |
 | 0x22 (2 bytes) | `lightPositionCursor` | x + 0x8c - x hotspot, high byte then low | cursor x position (high, low); **established** as the location and the added constant 0x8c |
@@ -180,7 +180,7 @@ exposure for the Express family only).
 Window 1 holds the per-pixel display-mode lookup: entries of two bytes, entry n at address 2 * n. **Established**:
 `lightSetDisplayMode` writes address 0 (high) / 2n (low) through selectors 5 and 4, then two bytes (high, low of a 16-bit
 mode value) through selector 1; `light_read_displaymodes` reads 0x40 entries (0x80 bytes); `initVC1` writes 0x40 zero bytes after setting
-the address to 0 (32 entries), and the retrace handler walks 32 swap slots. How many entries the chip has: the ide read-back test ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)) expects 64, all 16 bits wide (established); more than 64: **unknown**. The first 32 start out zero, and the mode value's meaning is **unknown** except where [the mode-word layout](did-xmap.md) records it (bits 3:2 bank, 7:4 offset, 9:8 always set; bit 0 and bits 14:12 unknown), and one bit: the kernel's retrace handler (`lightRetraceHandler`, `light_retrace.o`) sets or clears bit 1 of the
+the address to 0 (32 entries), and the retrace handler walks 32 swap slots. How many entries the chip has: the ide read-back test ([widths](#read-back-widths-the-prom-and-ide-power-on-tests)) expects 64, all 16 bits wide (established); more than 64: **unknown**. The first 32 start out zero, and the mode value's meaning is **unknown** except where [the mode-word layout](did-xmap.md) records it (bits 3:2 bank, 7:4 offset; bits 9:8 are 11 in every word the X server writes and 00 in the kernel's; bit 0 and bits 14:12 unknown), and one bit: the kernel's retrace handler (`lightRetraceHandler`, `light_retrace.o`) sets or clears bit 1 of the
 second byte of the entry that a pending swap-buffer request names, once the request counts down to zero at vertical retrace.
 Bit 1 of that byte selects between the two image buffers of a double-buffered window, **inferred** from its use only for
 `lightSchedSwapBuf` requests.
@@ -259,3 +259,18 @@ Checklist: complete
 
 See the open questions list in [questions/README.md](../../questions/README.md): the table entry format, the register map's
 remaining fields and the SRAM size.
+
+## Cold read
+
+Last read at 2b29badf0ef6 on 2026-12-24: 2 gaps fixed, 2 hardware-only, 10 model approximations listed below.
+
+- SRAM: the model holds 32 KiB and wraps the counter at 0x8000; the [cursor page](cursor.md#what-a-model-must-do) asks for 64 KiB. Partial: the part size, which no shipped code states.
+- Reset: every register, the counter and SYS_CTL start at 0, so video, cursor and display IDs are off; the page leaves reset values unknown. Hardware-only.
+- Revision: the test read returns 2, so software sees revision 1; what a real rev B returns is unknown. Hardware-only.
+- Register 0x80 always reads the last byte a data window moved; whether the chip has that register is unknown.
+- Cursor colours are always bank 3 entries 0x21 to 0x23; the submap bits of CUR_MODE are ignored. Partial: whether the submap field picks the colour base.
+- Mode word bit 0 turns a pixel into a nibble chosen by bit 1; the [mode-word layout](did-xmap.md#mode-word-layout) calls bit 0's role unknown and gives this only as an inferred fit. Partial: what bit 0 does on a double-buffered window.
+- With SYS_CTL bit 3 clear, pixels use DID 0's mode word, not bank 0 with offset 0 as the [display-ID page](did-xmap.md) says.
+- Writes to CONFIGSEL 3 and 7, and reads of 7, are reported as unimplemented; the page leaves them unknown. Partial: what the chip does with CONFIGSEL 7.
+- Window 1 stores 256 bytes, and scan-out reads only the 32 even-half entries, never the odd half. Partial: what selects the odd half, and the entry count above 64.
+- The retrace pulse fires every 1/60 s while video is on; the page has no source for the rate or the pulse's origin. Partial: the rate and what generates the pulse.
