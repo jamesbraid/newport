@@ -40,7 +40,7 @@ part and inferred for this board. The public OpenBSD `grtwo.c` and `grtworeg.h` 
   stores into the one the address register names and then advances the address, so the server's second write (0x84) leaves the
   monitor-dependent byte at 0x83 alone. The model must therefore treat a selector-6 write as "control register at address register",
   not as "set bank" unconditionally.
-- **Inferred** that bits 5:4 of control register 0x82 pick the bank that selectors 0, 1 and 3 reach (the access bank): the readback
+- **Established for the part** (data sheet page 4-495: command register 0 bits 7:4 pick the palette segment the MPU reaches, with 0000 to 0011 defined), so bits 5:4 of control register 0x82 pick the bank that selectors 0, 1 and 3 reach (the access bank); the board's use is **inferred**. The readback
   routine depends on it. `bt479Init` ends on bank 0; the normal-map install and store routines leave the bank they wrote selected, `rexSetColor` selects bank 0 itself, and the pop-up pair and the cursor colour routine write 0x0f back
   ([install page](../../platforms/lg1/colormap-install.md#the-palette-load-rexinstallnormalmap-and-rexstorenormalcolors-binary-established)). **Inferred** that it is not the bank
   being displayed: the server loads banks 1 to 3 while windows that use bank 0 are on screen, and no write order can keep both

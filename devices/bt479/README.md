@@ -88,7 +88,7 @@ All **established** for the part (data sheet pages 4-483 to 4-499); the board's 
 
 ## Reset state
 
-**Established** (data sheet pages 4-493 to 4-497): the window registers, both command registers and the flood registers are "not initialized"; the data sheet gives no power-on value for them, for the palette RAM or for the address register. So no reset value exists to model: software must write them, which both the kernel and the PROM do before first use ([bring-up](#bring-up-sequence)). The pins that fix mode are the 479/471* input (low makes the part a Bt471 with the control registers ignored) and SETUP (the blanking pedestal).
+**Established** (data sheet pages 4-493 to 4-497): the window registers, both command registers and the flood registers are "not initialized"; the data sheet gives no power-on value for them, for the palette RAM or for the address register. So no reset value exists to model: software must write them, which both the kernel and the PROM do before first use ([bring-up](#bring-up-sequence)). The pixel read mask has no stated power-on value either (**unknown**); `initBt479` and the PROM's set-up routine (4.0.5D, `0xbfc0fbc0`) both write it 0xff, so neither relies on one. The pins that fix mode are the 479/471* input (low makes the part a Bt471 with the control registers ignored) and SETUP (the blanking pedestal).
 
 ## Bring-up sequence
 
@@ -96,7 +96,7 @@ All **established** for the part (data sheet pages 4-483 to 4-499); the board's 
 
 ## Byte order and width
 
-The data bus is one byte wide with no byte-order choice: colour is always red, green, blue in that order, and a 16-bit window coordinate is written low byte first then high byte (data sheet pages 4-482 and 4-493). On this board each byte is one `RWDAC` store, taken from the byte lane the REX1 port defines ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); 6-bit colour mode, selected by command register 1 bit 1, uses the low six data bits and zeros the top two on reads. The kernel selects 8-bit.
+The data bus is one byte wide with no byte-order choice: colour is always red, green, blue in that order, and each 12-bit window coordinate is written low byte first, then high byte; the x1 and x2 high bytes also carry the four palette-select bits (data sheet pages 4-482, 4-493 and 4-494). On this board each byte is one `RWDAC` store, taken from the byte lane the REX1 port defines ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); 6-bit colour mode, selected by command register 1 bit 1, uses the low six data bits and zeros the top two on reads. The kernel selects 8-bit.
 
 ## Errors, timing and ordering
 
@@ -104,7 +104,7 @@ The data bus is one byte wide with no byte-order choice: colour is always red, g
 
 - The interface is asynchronous to the pixel clock. Palette and overlay transfers to the output registers happen between processor accesses, and the part holds the previous output colour while one is in progress (anti-sparkle), so a palette write during active video shows no flicker.
 - The window, command and flood registers are transparent latches: writing them during active video can cause artefacts unless the data is stable for the whole write strobe, so they are written in vertical retrace. The part treats 2048 clocks of blank as vertical retrace.
-- Read and write strobes must not be asserted together. Writes to reserved addresses are ignored.
+- Read and write strobes should not be asserted together (data sheet page 4-499). Writes to reserved addresses are ignored.
 - The board's read-then-discard sequence is the REX1 port's ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); the part itself returns the first entry's red on the first read after the address is loaded, so a model of the part should not skip a byte.
 
 **Inferred:** the discarded read is the REX1 port's one-deep read pipeline, not a colour-map behaviour: the same discarded GO read precedes the VC1 bulk reads, where no colour map is involved ([RWVC1](../rex1/registers.md)). A bus trace of the port, or the REX1 data sheet, would settle it.
@@ -115,7 +115,7 @@ The data bus is one byte wide with no byte-order choice: colour is always red, g
 
 - Each clock the part latches eight pixel inputs (ANDed with the read mask), four overlay inputs (ANDed with the command register 0 mask), blank and sync, and outputs the 24-bit colour through three DACs, with composite sync and a 0 or 7.5 IRE pedestal. 6-bit and 8-bit data can be mixed; the 6-bit full-scale current is about 1.5 percent lower.
 - **Normal mode** (command register 1 bit 0 clear): the 10-bit palette address is overlay inputs 3 and 2 (high) plus the pixel; overlay inputs 1 and 0 non-zero select overlay colour 1 to 3 instead (Table 5, page 4-488).
-- **Windows mode** (bit 0 set): 16 rectangular windows by x1, x2, y1, y2, priority by window number (0 highest); the highest-priority window under the beam, with the pixel, addresses the palette: sixteen 4-bit palettes, sixteen 6-bit palettes or four 8-bit palettes (Table 4). Equal x1 and x2, or y1 and y2, means the window is not shown; a flood bit fills that window with the flood colour (used when moving a window).
+- **Windows mode** (bit 0 set): 16 rectangular windows by x1, x2, y1, y2, priority by window number (0 highest); the highest-priority window under the beam, with the pixel, addresses the palette: sixteen 4-bit palettes, sixteen 6-bit palettes or four 8-bit palettes (Table 4). Equal x1 and x2, or y1 and y2, means the window is not shown; a flood bit fills that window with the flood colour (used when moving a window). With no window covering the pixel, palette 0 (RAM `$000` to `$0FF`) is addressed by the pixel alone (data sheet page 4-484).
 - Output levels follow RS-343A (75 ohm) or the PS/2 levels, set by the reference resistor and pedestal.
 
 The kernel and X server use only normal mode with the pixel and the overlay mask enabled; windows mode and the overlay registers are never written by shipped code ([banks](banks.md#where-each-bank-is-used)). **Unknown:** how the board drives the overlay inputs; would be settled by the board schematic.
@@ -130,7 +130,7 @@ No errata are stated in the data sheet. Driver workarounds: none specific to the
 
 ## Wiring on the board
 
-Seen in the code and the data sheet, **inferred** unless noted: `CONFIGSEL` carries RS2:RS0 (see [command bits](command-bits.md#1-the-register-selects)); the data bus is the `RWDAC` byte; the 479/471* pin is tied high (the control registers have an effect). The pixel and overlay inputs, blank, sync and the clock come from the VC1 and the frame-buffer path ([VC1 display IDs](../vc1/did-xmap.md)); which board signal drives each is **unknown**, would be settled by the board schematic. Board position, slot and chip list: [LG1 board page](../../platforms/lg1/README.md#chips-on-the-board).
+Seen in the code and the data sheet, **inferred** unless noted: `CONFIGSEL` carries RS2:RS0 (see [command bits](command-bits.md#1-the-register-selects)); the data bus is the `RWDAC` byte; the 479/471* pin is tied high (the control registers have an effect; the data sheet says the pin must not float, page 4-499). The pixel and overlay inputs, blank, sync and the clock come from the VC1 and the frame-buffer path ([VC1 display IDs](../vc1/did-xmap.md)); which board signal drives each is **unknown**, would be settled by the board schematic. Board position, slot and chip list: [LG1 board page](../../platforms/lg1/README.md#chips-on-the-board).
 
 ## qtest hooks
 
@@ -164,3 +164,15 @@ the PROM console's visible colours and IRIX.
 | board wiring | [Wiring on the board](#wiring-on-the-board) |
 
 Checklist: complete
+
+## Cold read
+
+Last read at 2b29badf0ef6 on 2026-12-24: 6 gaps fixed, 4 hardware-only, 7 model approximations listed below. Partial: whether the first GO read the kernel discards before its readback is the REX1 one-deep pipeline or a palette advance (a bus trace of the RWDAC port would settle it); the role of LUT1 selector-6 bits 5:0, where bit 1 is only inferred to blank (the LSI LUT1 data sheet is not in the Library).
+
+- Two address pointers: the model keeps separate write and read pointers; the data sheet has one address register with a read/write mode (page 4-483).
+- Window registers at 0x00 to 0x7f are not stored; the model drops writes and reads zero (data sheet page 4-493).
+- Windows mode, overlay and flood registers are not modelled; the display bank comes from the caller, not from overlay inputs OL3 and OL2.
+- Command register 1 bits for 6-bit colour, sync enables and test mode are stored but not acted on.
+- The pixel read mask starts at 0, so pixels show palette entry 0 until it is written; the data sheet gives no power-on value.
+- Palette, control, address and bank state all start at zero; the data sheet gives no power-on values.
+- LUT1 path: bits 7:6 pick the bank and the byte is stored; bit 1 does not blank the output.
