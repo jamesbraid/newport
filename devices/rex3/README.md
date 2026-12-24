@@ -68,7 +68,7 @@ REX3 has no descriptor format and no DMA engine of its own: it is a GIO slave an
 | stride block DMA write | yes | per row | | 0, 0 |
 | stride block DMA read | no | per row | no | 1, 0 |
 
-The start-byte count is 0 to 7 for 64-bit transfers (0 to 3 for 32-bit), and a linear block's length is a multiple of 8 (of 4 for 32-bit). A span that crosses a page boundary costs an extra burst. A read DMA cannot be context-switched while preempted. Pixel packing for the host port is in [host-pixels.md](host-pixels.md). The IRIX kernel has a pixel-DMA request (`Ng1PixelDma` in `newport_dma.o`, IP22 `ng1.a`) that programs only the memory controller's DMA registers and sets no REX3 draw register itself; the X server's Newport module issues it for large image transfers. Its image draws (`rex3DrawImage` and the 12- and 24-bit variants) store `DRAWMODE0` 0x46 (draw, block, colour from host, `STOPONX` and `STOPONY` clear) when an image is 16384 pixels or more, and its reads (`rex3ReadImage`) store 0x145 (read, block, colour from host, `STOPONX` set), which are the write and read rows of the table above (**established** [binary], IRIX 6.5 `ng1.so` and `ng1.a`; read in disassembly, both paths).
+The start-byte count is 0 to 7 for 64-bit transfers (0 to 3 for 32-bit), and a linear block's length is a multiple of 8 (of 4 for 32-bit). A span that crosses a page boundary costs an extra burst. A read DMA cannot be context-switched while preempted. Pixel packing for the host port is in [host-pixels.md](host-pixels.md). The IRIX kernel has a pixel-DMA request (`Ng1PixelDma` in `newport_dma.o`, IP22 `ng1.a`) that programs only the memory controller's DMA registers and sets no REX3 draw register itself; the X server's Newport module issues it for large image transfers. Its image draws (`rex3DrawImage` and the 12- and 24-bit variants) store `DRAWMODE0` 0x46 (draw, block, colour from host, `STOPONX` and `STOPONY` clear) for puts of every size: under 16384 bytes the server then writes the pixels itself, and at 16384 bytes or more it issues the pixel-DMA request ([how the X server uses it](host-pixels.md#how-the-x-server-uses-it)). Its reads (`rex3ReadImage` and variants) store 0x45 (read, block, colour from host) below 7000 bytes and 0x145 (the same with `STOPONX` set) from 7000 bytes up, where they also use the request. The 0x46 and 0x145 stores are the write and read rows of the table above (**established** [binary], IRIX 6.5 `ng1.so` and `ng1.a`; read in disassembly, both paths).
 
 ## Errors, timing and ordering
 
@@ -106,7 +106,7 @@ Software workarounds seen in shipped code, driver expectation only: the IRIX ker
 ## Wiring on the Newport board
 
 - **GIO slot and address.** REX3 sees only the two low slot bits and assumes the two high ones are 1, so a board answers at 0x1f000000, 0x1f400000, 0x1f800000 or 0x1fc00000 (slots C to F; the Indy's graphics slot and the two PROM-probed bases are on [the Newport page](../../platforms/newport/README.md) and [the PROM page](../../platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base)). Up to four heads (specification p. 84, **established**).
-- **Display bus.** `DCBADDR` decode, **established** (p. 82): 0 VC2; 1 both colour maps (write only); 2 colour map 0; 3 colour map 1; 4 both XMAP9 (write only); 5 XMAP9 0; 6 XMAP9 1; 7 RAMDAC; 8 and 9 the two video-option channels; 10 to 14 undefined; 15 reserved. Indigo2 boards also answer at 0xa, a board register, see [the Newport page](../../platforms/newport/README.md#open) and [the kernel table](#display-bus-mode-words-in-the-kernel).
+- **Display bus.** `DCBADDR` decode, **established** (p. 82): 0 VC2; 1 both colour maps (write only); 2 colour map 0; 3 colour map 1; 4 both XMAP9 (write only); 5 XMAP9 0; 6 XMAP9 1; 7 RAMDAC; 8 and 9 the two video-option channels; 10 to 14 undefined; 15 reserved. Linux's register names give 10 and 11 to LG3 chips, names the specification does not give ([registers.md](registers.md#enum-dcbaddr), inferred). Indigo2 boards also answer at 0xa, a board register, see [the Newport page](../../platforms/newport/README.md#open) and [the kernel table](#display-bus-mode-words-in-the-kernel).
 - **Interrupt and reset lines.** [Interrupts](#interrupts) above; the graphics reset is a bit in the memory controller (Indy) or the port-configuration word (Indigo2), in the [chips repository](https://github.com/jamesbraid/chips/blob/main/platforms/ip22/graphics-reset-and-retrace-latch.md).
 - **Transceivers.** The Indy PROM leaves `EXTREGXCVR` clear and the Indigo2 sets it ([PROM page, phase B](../../platforms/newport/prom-bringup.md#phase-b-probe-each-rex3-base)): **established** as what the PROM writes, **unknown** which board has which physical part; would be settled by the board's schematic, which is not held.
 
@@ -229,3 +229,7 @@ The kernel's mode words are the PROM's, decoded in [the PROM page](../../platfor
 | board wiring | [Wiring on the Newport board](#wiring-on-the-newport-board) |
 
 Checklist: complete
+
+## Cold read
+
+Last read at 2b29badf0ef6 on 2026-12-24: 2 gaps fixed, 8 hardware-only, 0 model approximations listed below.
