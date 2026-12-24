@@ -29,8 +29,8 @@ part and inferred for this board. The public OpenBSD `grtwo.c` and `grtworeg.h` 
   cursor colour routine at 0x5e308640 (bank 3), X `bt479Init` (0x5e31b308, all four banks in turn and a final 0x0f), and the kernel's
   `light_read_bt_colormaps` (`light.o` +0x16bc, reads bank n by `(n << 4) | 0x0f`, then selector 0 = 0x82 again, then selector 3 = 0,
   selects selector 1, makes one read of the GO alias whose value it discards (+0x68), and then reads 768 bytes through the GO alias, for
-  n = 0 to 3; **established** for the sequence. The discarded read is the REX1 port's one-deep read pipeline, the same as for VC1 ([RWVC1](../rex1/registers.md)), **inferred**; the part itself returns the first entry on the first read after the address is loaded, so a model that advances the palette's read pointer on the discarded read hands the kernel's readback a
-  byte stream shifted by one). The kernel's own `initBt479` (`light_init.o` +0x25c) uses 0x00, 0x10, 0x20, 0x30
+  n = 0 to 3; **established** for the sequence. The discarded read is the REX1 port's one-deep read pipeline, the same as for VC1 ([RWVC1](../rex1/registers.md)), **inferred**; the part itself returns the first entry on the first read after the address is loaded, so a model must latch the byte the discarded read fetches and return it on the next GO read; one that hands it to the discarded read
+  gives the kernel's readback a byte stream shifted by one). The kernel's own `initBt479` (`light_init.o` +0x25c) uses 0x00, 0x10, 0x20, 0x30
   (no low nibble) and clears banks 1 to 3 to zero.
 - **Established** (X `bt479Init`, whole store sequence traced): after the 128-address clear loop the X server writes address 0x82 with
   selector-6 byte 0x0f, address 0x84 with two selector-6 bytes 0x00, 0x00, the pixel mask 0xff through selector 2, then the four banks

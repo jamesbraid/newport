@@ -58,7 +58,11 @@ through the GO alias only (this variant accepts the byte there without a prior S
 256 x 3 bytes. `lg2_mapcolor` reads index 6, masks it with 0x3f (clearing the top two bits, the bank), writes it back, sets the
 index through selector 0, writes red, green, blue through selector 1 and 0xff to selector 2. `light_read_lut_colormaps` selects
 bank n by writing (n << 6) | monitor flag | 2 to selector 6, then selector 3 = 0, then reads 0x300 bytes from selector 1.
-So in this variant selector 6 bits 7:6 pick the bank and bit 1 is always set when reading. Selector 6 reads back what was written (established: `lg2_mapcolor` and the X server's `rexSetColor` and `rexBlankScreen` read it and write it back modified). Bit 1 is **inferred** to be the blank (video enable) bit: the kernel always sets it and the X server's `rexBlankScreen` clears or sets it. Bit 0 is set unless the monitor type is 6 (as both set-up paths write it); its role is **unknown**. The remaining bits (5:2) are **unknown**; the LSI LUT1 data sheet would settle them (no copy is held in this repository).
+So in this variant selector 6 bits 7:6 pick the bank and bit 1 is always set when reading. Selector 6 reads back what was written (established: `lg2_mapcolor` and the X server's `rexSetColor` and `rexBlankScreen` read it and write it back modified). The bits:
+
+- **Bit 1, display enable: 0 blanks.** Established as the software's use. In the 6.5 `lg1mc.so`, `rexBlankScreen` (`0x5f18d6b8`) takes one flag for both variants: when it is set, the Bt479 path writes pixel mask 0 and the LUT1 path clears bit 1; when it is clear, they write mask 0xff and set bit 1.
+- **Bit 0, sync on green.** Established as the software's use: 1 unless the monitor type is 6. The PROM library's LG1 init routine annotates that value as sync on green, and the ide colour-map test builds the bit from the same monitor-type test (**[source]**).
+- **Bits 5:2.** **Unknown:** shipped code never sets them (`initLUT1` stores 2 or 3, the X server keeps bits 3:0 and supplies the bank in 7:6). The LSI Logic LUT1 data sheet would settle them; no copy is held.
 
 The four banks, which program loads which, and the bank-select rule the model needs are on [Colour-map banks](banks.md).
 
@@ -107,7 +111,7 @@ The data bus is one byte wide with no byte-order choice: colour is always red, g
 - Read and write strobes should not be asserted together (data sheet page 4-499). Writes to reserved addresses are ignored.
 - The board's read-then-discard sequence is the REX1 port's ([the off-chip ports](../rex1/README.md#the-off-chip-ports)); the part itself returns the first entry's red on the first read after the address is loaded, so a model of the part should not skip a byte.
 
-**Inferred:** the discarded read is the REX1 port's one-deep read pipeline, not a colour-map behaviour: the same discarded GO read precedes the VC1 bulk reads, where no colour map is involved ([RWVC1](../rex1/registers.md)). A bus trace of the port, or the REX1 data sheet, would settle it.
+**Inferred:** the discarded read is the REX1 port's one-deep read pipeline, not a colour-map behaviour. A GO read starts a read cycle on the part and returns what the previous cycle left in the port, so the discarded read does advance the part's read counter, and the byte it fetches (the first entry's red) comes back on the next GO read. The part needs no dummy read of its own: it copies the entry to its output registers when the address is loaded (data sheet page 4-482). The same discard precedes the VC1 bulk reads, where no colour map is involved ([RWVC1](../rex1/registers.md)), and the PROM library's LG1 init routine waits between a port's GO read and SET read, giving a REX read-interlock bug as the reason (**[source]**). A bus trace of the port, or the REX1 data sheet, would confirm it.
 
 ## Pixel path and windows
 
@@ -122,7 +126,7 @@ The kernel and X server use only normal mode with the pixel and the overlay mask
 
 ## Revisions and variants
 
-The part is the Bt479 on board revisions below 2 and the LSI LUT1 on revision 2 and up (rule at the top of this page), with different control writes ([LUT1 variant](#lut1-variant-revision-2-and-up)). The data sheet is marked preliminary, revision E, and describes one revision. **Unknown:** differences between Bt479 silicon revisions, if any; would be settled by a later Brooktree data sheet or errata note. **Unknown:** the LUT1's register behaviour; would be settled by the LSI Logic LUT1 data sheet.
+The part is the Bt479 on board revisions below 2 and the LSI LUT1 on revision 2 and up (rule at the top of this page), with different control writes ([LUT1 variant](#lut1-variant-revision-2-and-up)). The data sheet is marked preliminary, revision E, and describes one revision. **Unknown:** differences between Bt479 silicon revisions, if any; would be settled by a later Brooktree data sheet or errata note. **Unknown:** the LUT1's behaviour beyond what shipped code uses ([LUT1 variant](#lut1-variant-revision-2-and-up)); would be settled by the LSI Logic LUT1 data sheet.
 
 ## Errata and driver workarounds
 
@@ -167,7 +171,7 @@ Checklist: complete
 
 ## Cold read
 
-Last read at 2b29badf0ef6 on 2026-12-24: 6 gaps fixed, 4 hardware-only, 7 model approximations listed below. Partial: whether the first GO read the kernel discards before its readback is the REX1 one-deep pipeline or a palette advance (a bus trace of the RWDAC port would settle it); the role of LUT1 selector-6 bits 5:0, where bit 1 is only inferred to blank (the LSI LUT1 data sheet is not in the Library).
+Last read at 2891a34535bb on 2026-12-24: 3 gaps fixed, 4 hardware-only, 7 model approximations listed below. Partial: what bits 5:2 of the LUT1's selector-6 command byte do.
 
 - Two address pointers: the model keeps separate write and read pointers; the data sheet has one address register with a read/write mode (page 4-483).
 - Window registers at 0x00 to 0x7f are not stored; the model drops writes and reads zero (data sheet page 4-493).
@@ -175,4 +179,4 @@ Last read at 2b29badf0ef6 on 2026-12-24: 6 gaps fixed, 4 hardware-only, 7 model 
 - Command register 1 bits for 6-bit colour, sync enables and test mode are stored but not acted on.
 - The pixel read mask starts at 0, so pixels show palette entry 0 until it is written; the data sheet gives no power-on value.
 - Palette, control, address and bank state all start at zero; the data sheet gives no power-on values.
-- LUT1 path: bits 7:6 pick the bank and the byte is stored; bit 1 does not blank the output.
+- LUT1 path: bits 7:6 pick the bank and the byte is stored; clearing bit 1 does not blank the output.
