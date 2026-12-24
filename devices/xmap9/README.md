@@ -142,7 +142,7 @@ overlay mask 0xffff00, show the aux planes are interleaved bit-pairs of one plan
 8. underlay data, if enabled;
 9. otherwise video when the mode is video replace (whatever the key says: the last resort the specification names "consistent with XMAP5/7"), else the pixel.
 
-Cursor and pop-up data are global: they ignore the window's display ID. The video path out of the chip is always 24-bit RGB; the video select block offers full 24-bit, spatially dithered 12-bit or truncated 12-bit (section 5.4, p. 27). The spatial dither takes its position from the blanking signal and the even/odd-pixel bit (section 4.3, p. 23). In Starter mode the colour map's 24-bit output is dithered to 4 bits per colour with a 4 by 4 spatial matrix unless the mode entry's bypass bit 14 is set (section 3.4.7, p. 22; the bit, p. 14): each colour is first scaled by 15/16, then dithered against a 4-bit weight chosen by screen position (block diagram, p. 28), and the matrix position restarts at the end of blanking on each line (section 6.5.5, p. 31). **Established.** Unknown: the 16 matrix values, their order and the exact rounding of the scale and compare; would be settled by the XMAP9 netlist or a captured Starter-mode video output of a known ramp (neither held).
+Cursor and pop-up data are global: they ignore the window's display ID. The video path out of the chip is always 24-bit RGB; the video select block offers full 24-bit, spatially dithered 12-bit or truncated 12-bit (section 5.4, p. 27). The spatial dither takes its position from the blanking signal and the even/odd-pixel bit (section 4.3, p. 23). In Starter mode the colour map's 24-bit output is dithered to 4 bits per colour with a 4 by 4 spatial matrix unless the mode entry's bypass bit 14 is set (section 3.4.7, p. 22; the bit, p. 14): each colour is first scaled by 15/16, then dithered against a 4-bit weight chosen by screen position (block diagram, p. 28), and the matrix position restarts at the end of blanking on each line (section 6.5.5, p. 31). **Established.** Unknown: the 16 matrix values, their order and the exact rounding of the scale and compare; would be settled by the XMAP9 netlist or a captured Starter-mode video output of a known ramp (neither held). No software loads them: the register summary (specification table 3a, p. 11), which lists the host-accessible registers, has no matrix register, so the matrix is fixed in the chip (**inferred**).
 
 ## Frame-buffer pixel layouts
 
@@ -189,4 +189,4 @@ Checklist: complete
 
 ## Cold read
 
-Last read at 2b29badf0ef6 on 2026-12-24: 1 gaps fixed, 5 hardware-only, 0 model approximations listed below. Partial: the 16 values and order of the video dither matrix and the rounding of its 15/16 scale and compare.
+Last read at 2891a34535bb on 2026-12-24: 0 gaps fixed, 5 hardware-only, 0 model approximations listed below. Partial: the 16 values and order of the Starter-mode video dither matrix and the rounding of its 15/16 scale and compare.
