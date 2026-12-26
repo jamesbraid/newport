@@ -24,7 +24,7 @@ Done is a role written, graded and cited; Partial is located but not yet explain
 | ucode | 0 | 0 | 0 | 0 | 0.0 | - |
 | spec-registers | 0 | 0 | 0 | 0 | 0.0 | - |
 
-Checklist key `1d3b6909eb8c` (23 files in scope); cross-workspace check: gr2 0a0ee8c5c4ea, kona 4f7b988ce39e.
+Checklist key `7b4866ad7b90` (23 files in scope); cross-workspace check: gr2 0a0ee8c5c4ea, kona 4f7b988ce39e.
 <!-- re-status:end -->
 
 The REX3 register map, the REX1 and LG1 board, the VC2 cursor, XMAP9 and CMAP and both boards are written up. The

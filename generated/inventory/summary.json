@@ -1,5 +1,5 @@
 {
-  "checklist_key": "1d3b6909eb8cf14f1f470bde562b7d3b517a47f72c574ad3ee39b18a7eb9ad78",
+  "checklist_key": "7b4866ad7b909982735ac5758e3ed7714440d608a24fde6ca2d03b3ad94acc61",
   "functions_in": [
     {
       "address_unknown": 0,
@@ -581,8 +581,7 @@
       "templated": 0,
       "to_do": 0,
       "understood_distinct": 77,
-      "understood_with_open": 0,
-      "unresolved_sites": 0
+      "understood_with_open": 0
     },
     {
       "done": 0,

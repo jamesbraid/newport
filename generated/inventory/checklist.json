@@ -2,17 +2,18 @@
   "elf_images": 19,
   "families": {},
   "images": 23,
-  "key": "1d3b6909eb8cf14f1f470bde562b7d3b517a47f72c574ad3ee39b18a7eb9ad78",
+  "key": "7b4866ad7b909982735ac5758e3ed7714440d608a24fde6ca2d03b3ad94acc61",
   "parts": {
+    "access": "241026d661fba4d5b8ade41431eaa155b22236708c75075f3cc3c1b50cddc3d6",
     "config": "3a8481da506cd95168225dc0e3cb7e4ae7def74e57549e482e47c9a518972931",
     "families": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "inputs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "manifest": "a75886373cdb62541eba5b84a3fc4ebdf289d1336f79c6d5e46a9cef2e6f2e4e",
     "schema": 2,
-    "tool": "89b13acece38ca6ea34bdc8b191e4b085d1f9fe129eb9e093981d51892113c23",
+    "tool": "9c35ae2ca3a68e4da55576bd8d3a5a9f5fbf567c4a265d4ed89587c2e1539aeb",
     "toolchain": "GNU objdump (GNU Binutils for Debian) 2.44; dwarfdump /usr/bin/dwarfdump [Mar 24 2025 07:54:16 (libdwarf 1.11.1 dwarfdump 1.11.1)]; pyelftools 0.32; pefile 2024.8.26; capstone 5.0.6"
   },
-  "resolved_sites": 1535,
+  "resolved_sites": 1567,
   "root_files": 14,
   "rows": {
     "binaries": 23,
@@ -26,16 +27,14 @@
   "schema": 2,
   "scope_report": [],
   "sha256": {
-    "binaries.jsonl": "ba8f0272209aa5144b877ad091b32c1e58fc935677eb685e6bf1fdb0512bd382",
+    "binaries.jsonl": "c666204b7454e05d43263baadbeb880ef294b8b0e55ac03016849fb574c5b275",
     "families-check.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "functions.jsonl": "fc1a5b6231793a8073a3ca5b6f294234eceec5cfbfa4b7f8b60da7a3747d40e7",
     "ioctls.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "mmio.jsonl": "dab8c9ff3287b02e78c840fe8829ae4a821c42d89621bfc51254ee4b0c608bda",
+    "mmio.jsonl": "43d2e030a1e904ad6635cd702d46c1df7077411e8c05c38b31a9b50fcc05a8ba",
     "spec-registers.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tokens.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "ucode.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "truncated": [],
-  "unresolved_by_window": {},
-  "unresolved_sites": 0
+  "truncated": []
 }
